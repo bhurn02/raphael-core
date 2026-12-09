@@ -8,7 +8,7 @@ import { sceneSvg, speakAmp } from '../hooks/scene'
 import { fit, measure } from '../hooks/text'
 import { toBase64, toneWav } from '../hooks/wav'
 
-const START = { cwd: '/work/rafael-core', surface: 'desktop', isInteractive: true } as const
+const START = { cwd: '/work/raphael-core', surface: 'desktop', isInteractive: true } as const
 const CMD = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
 
 test('both palettes paint on desktop', async () => {
@@ -46,12 +46,12 @@ test('the pulse follows the envelope with the launcher easing', async () => {
 
 test('the band fits its caption and shows the status', async () => {
   const long = 'A very long reply summary that would never fit in the caption strip of the band above the prompt'
-  const svg = hudSvg(PALETTES.gold, { mode: 'speaking', project: 'rafael-core', sub: { tag: 'Answer', text: long } })
+  const svg = hudSvg(PALETTES.gold, { mode: 'speaking', project: 'raphael-core', sub: { tag: 'Answer', text: long } })
   expect(svg.length < 131072).toBe(true)
   expect(svg.includes('class="bar"')).toBe(true)
   expect(fit('medium', long, 21, 300).endsWith('…')).toBe(true)
   expect(measure('medium', fit('medium', long, 21, 300), 21) <= 300).toBe(true)
-  const idle = hudSvg(PALETTES.gold, { mode: 'standby', project: 'rafael-core', sub: null })
+  const idle = hudSvg(PALETTES.gold, { mode: 'standby', project: 'raphael-core', sub: null })
   expect(idle.includes('class="bar"')).toBe(false)
 })
 
@@ -60,22 +60,22 @@ test('the tone is a WAV', async () => {
 })
 
 test('session start sets the look, the command answers help', async ($, on) => {
-  on('command.register', () => ({ value: { command: 'rafael-spike' } }))
-  on('tool.register', () => ({ value: { tool: 'mcp__rafael-core__spike' } }))
+  on('command.register', () => ({ value: { command: 'raphael-spike' } }))
+  on('tool.register', () => ({ value: { tool: 'mcp__raphael-core__spike' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   await $.session.start(START)
-  const out = await $.command.run({ command: 'rafael-spike', args: 'nope', ...CMD })
+  const out = await $.command.run({ command: 'raphael-spike', args: 'nope', ...CMD })
   expect(out.text).toBe(HELP)
-  const reading = await $.command.run({ command: 'rafael-spike', args: 'reading', ...CMD })
+  const reading = await $.command.run({ command: 'raphael-spike', args: 'reading', ...CMD })
   expect(reading.text).toBe('reading')
 })
 
 test('the backdrop and the band draw on desktop', async $ => {
   for (const surface of ['desktop', 'mobile'] as const) {
-    const bd = await $.ui.mount({ plugin: 'rafael-core', surface, component: 'Backdrop', requestId: 'bd', props: { scene: SCENE } } as never)
+    const bd = await $.ui.mount({ plugin: 'raphael-core', surface, component: 'Backdrop', requestId: 'bd', props: { scene: SCENE } } as never)
     expect(await bd.find({ type: 'Svg' })).toBeDefined()
     await bd.unmount()
-    const band = await $.ui.mount({ plugin: 'rafael-core', surface, component: 'AbovePrompt', props: { hasSurvey: false } } as never)
+    const band = await $.ui.mount({ plugin: 'raphael-core', surface, component: 'AbovePrompt', props: { hasSurvey: false } } as never)
     expect(await band.find({ type: 'Svg' })).toBeDefined()
     await band.unmount()
   }
@@ -90,7 +90,7 @@ test('the side layout pins the core in its own square in the right margin', asyn
 
 test('a sent prompt shows the affirmative; a slash command does not', async ($, on) => {
   on('prompt.submit', (_, e) => ({ text: (e as { text: string }).text }) as never)
-  const band = { plugin: 'rafael-core', surface: 'desktop', component: 'AbovePrompt', props: { hasSurvey: false } } as never
+  const band = { plugin: 'raphael-core', surface: 'desktop', component: 'AbovePrompt', props: { hasSurvey: false } } as never
   await $.prompt.submit({ text: '/help' } as never)
   let ui = await $.ui.mount(band)
   expect(JSON.stringify(await ui.find({ type: 'Svg' })).includes('Affirmative')).toBe(false)

@@ -42,12 +42,12 @@ test('every clip has an envelope that matches its length at 30 fps', async () =>
 
 test('paths follow lemo-opuscar on each OS', async () => {
   const R = String.raw
-  const w = layout(R`C:\Users\me\lemo-opuscar`, true, R`C:\mods\rafael-core`, R`C:\data\rafael`)
+  const w = layout(R`C:\Users\me\lemo-opuscar`, true, R`C:\mods\raphael-core`, R`C:\data\raphael`)
   expect(w.kokoroPython).toBe(R`C:\Users\me\lemo-opuscar\.venv\Scripts\python.exe`)
   expect(w.jaPython).toBe(R`C:\Users\me\lemo-opuscar\.venv-ja\Scripts\python.exe`)
   expect(w.modelDir).toBe(R`C:\Users\me\lemo-opuscar\core\tts`)
-  expect(w.bridge).toBe(R`C:\mods\rafael-core\bridge\rafael_bridge.py`)
-  const u = layout('/home/me/lemo-opuscar', false, '/mods/rafael-core', '/data/rafael')
+  expect(w.bridge).toBe(R`C:\mods\raphael-core\bridge\raphael_bridge.py`)
+  const u = layout('/home/me/lemo-opuscar', false, '/mods/raphael-core', '/data/raphael')
   expect(u.kokoroPython).toBe('/home/me/lemo-opuscar/.venv/bin/python')
 })
 

@@ -10,10 +10,10 @@ export function playerArgv(wav: string, windows: boolean, mac = false): { argv: 
     }
   }
   if (mac) return { argv: ['afplay', wav] }
-  return { argv: ['sh', '-c', 'paplay "$1" 2>/dev/null || aplay -q "$1"', 'rafael-play', wav] }
+  return { argv: ['sh', '-c', 'paplay "$1" 2>/dev/null || aplay -q "$1"', 'raphael-play', wav] }
 }
 
-/** One playing clip; `stop()` cuts it off (a new prompt while Rafael speaks). */
+/** One playing clip; `stop()` cuts it off (a new prompt while Raphael speaks). */
 export type Playing = { done: Promise<void>; stop: () => void }
 
 export function play($: EngineInterface, wav: string, windows: boolean): Playing {

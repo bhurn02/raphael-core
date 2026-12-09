@@ -1,14 +1,14 @@
-# Rafael Core PRD
+# Raphael Core PRD
 
 **Version:** 0.1 · **Updated:** 2026-12-09 21:15:42 · **Status:** Locked 2026-12-09
 
 ## 1. Summary
 
-Rafael Core is a Claude desktop mod that gives Claude the Rafael Voice Core identity from the Rafael TV launcher (`C:\System\rafael-launcher`) and the "TV Home Screen · Rafael HUD" design canvas (Voice core artboard). It themes the app, keeps an animated Voice Core panel beside the chat, and has Rafael speak a one-line summary of each reply in a local Kokoro voice. Like the launcher, Rafael speaks Japanese and shows an English subtitle; "Call me Sensei" is on by default, and turning it off switches the voice to English.
+Raphael Core is a Claude desktop mod that gives Claude the Raphael Voice Core identity from the Raphael TV launcher (`C:\System\rafael-launcher`) and the "TV Home Screen · Raphael HUD" design canvas (Voice core artboard). It themes the app, keeps an animated Voice Core panel beside the chat, and has Raphael speak a one-line summary of each reply in a local Kokoro voice. Like the launcher, Raphael speaks Japanese and shows an English subtitle; "Call me Sensei" is on by default, and turning it off switches the voice to English.
 
 ## 2. Problem and current state
 
-- Rafael exists today as an Android TV launcher with its own voice, captions and animated core. Claude, where the owner does most of their work, has none of it.
+- Raphael exists today as an Android TV launcher with its own voice, captions and animated core. Claude, where the owner does most of their work, has none of it.
 - Claude's desktop app shows plain text; replies are silent.
 - The launcher already has the pieces worth reusing: the palette and type in `THEME.md` and `design/tokens.json`, recorded voice lines in `app/assets/voice/` (English plus seven `_ja` Sensei takes with `env.txt` envelopes), the Kokoro voices `af_heart` and `jf_alpha`, and the misaki phoneme pipeline for Japanese (launcher ADR-010).
 
@@ -20,14 +20,14 @@ One role: the **owner**, a single person using Claude in the desktop app (Code t
 
 Goals:
 
-1. Claude's desktop app looks like Rafael: the Voice Core palette, Rajdhani and Share Tech Mono, dark ground.
-2. The Voice Core lives in the backdrop behind the conversation, like a full-window theme scene (core framed so the chat column stays readable), and shows Rafael's state: STANDBY, READING (a prompt was sent: Rafael says an affirmative and reads while Claude works), SPEAKING, and LISTENING only while Claude's mic is toggled on (ADR-013). If the backdrop cannot pulse with speech smoothly, the core moves to a pane beside the chat.
-3. When Claude finishes a reply, Rafael says a one-line summary of it, with a caption tagged like the launcher (Notice, Answer, Report, Warning, Tip).
-4. A Rafael settings surface, modelled on the launcher's: voice on or off, Call me Sensei, motion, palette.
-5. Japanese by default: with Call me Sensei on (the default), Rafael speaks Japanese, addresses the owner as 先生, and shows the English subtitle with its tag, as in the launcher. Off: English voice, same subtitle.
+1. Claude's desktop app looks like Raphael: the Voice Core palette, Rajdhani and Share Tech Mono, dark ground.
+2. The Voice Core lives in the backdrop behind the conversation, like a full-window theme scene (core framed so the chat column stays readable), and shows Raphael's state: STANDBY, READING (a prompt was sent: Raphael says an affirmative and reads while Claude works), SPEAKING, and LISTENING only while Claude's mic is toggled on (ADR-013). If the backdrop cannot pulse with speech smoothly, the core moves to a pane beside the chat.
+3. When Claude finishes a reply, Raphael says a one-line summary of it, with a caption tagged like the launcher (Notice, Answer, Report, Warning, Tip).
+4. A Raphael settings surface, modelled on the launcher's: voice on or off, Call me Sensei, motion, palette.
+5. Japanese by default: with Call me Sensei on (the default), Raphael speaks Japanese, addresses the owner as 先生, and shows the English subtitle with its tag, as in the launcher. Off: English voice, same subtitle.
 6. Runs on Windows 11 first and on macOS and Linux without changes, like other Claude theme mods: no Windows-only paths or players in the desktop path.
-7. Microphone: the owner talks to Rafael through the app's built-in dictation (the mic in the prompt box; the terminal's voice dictation where the build has it). Typing and dictated text do not change the core (the desktop app does not show them to mods). LISTENING shows only while Claude's mic is toggled on, once the app exposes that toggle to mods; on send, Rafael answers with an affirmative and goes to READING (ADR-013).
-8. A terminal version: a simple Jarvis-style core in the row above the prompt (block-character or raster core that pulses while Rafael speaks, state label, subtitle), with the same voice.
+7. Microphone: the owner talks to Raphael through the app's built-in dictation (the mic in the prompt box; the terminal's voice dictation where the build has it). Typing and dictated text do not change the core (the desktop app does not show them to mods). LISTENING shows only while Claude's mic is toggled on, once the app exposes that toggle to mods; on send, Raphael answers with an affirmative and goes to READING (ADR-013).
+8. A terminal version: a simple Jarvis-style core in the row above the prompt (block-character or raster core that pulses while Raphael speaks, state label, subtitle), with the same voice.
 
 Non-goals:
 
@@ -46,10 +46,10 @@ v0.1 ships theme, panel and voice together.
 |---|---|---|
 | D1 | Theme | `$.theme.set` at session start; "Ultimate gold" by default, "Wise One teal" as the alternative; dark only |
 | D2 | Voice Core backdrop | Animated SVG core behind the conversation (layout like a full-window theme scene), pulsing with speech, still under reduced motion |
-| D3 | HUD overlay | RAFAEL title, state label, subtitle strip with tag; in the backdrop, or a pane beside the chat if the spike says so |
+| D3 | HUD overlay | RAPHAEL title, state label, subtitle strip with tag; in the backdrop, or a pane beside the chat if the spike says so |
 | D4 | Reply voice | On reply completion, one model call returns an English subtitle, its tag and a Japanese line; Kokoro renders the spoken line, the mod plays it, shows the subtitle and pulses the core |
 | D5 | Fixed lines | Recorded launcher clips for session start (boot) and notices; `_ja` take when Sensei is on |
-| D6 | Settings | Voice, Call me Sensei (on by default), motion, palette; a `/rafael` command opens them |
+| D6 | Settings | Voice, Call me Sensei (on by default), motion, palette; a `/raphael` command opens them |
 | D8 | Terminal core | `AbovePrompt` row: animated core (Raster or block characters), state, subtitle; audio through a per-OS player command, since the terminal's own player is silent on Windows and Linux |
 | D9 | Prompt acknowledgement | `prompt.submit` plays the affirmative line and sets READING until the reply; LISTENING only from the mic toggle when the app exposes it (ADR-013) |
 | D7 | TTS bridge | Python script that takes text and a voice, runs Kokoro (misaki phonemes for Japanese), returns WAV plus an envelope |
@@ -61,7 +61,7 @@ v0.1 ships theme, panel and voice together.
 ```mermaid
 sequenceDiagram
   participant App as Claude desktop
-  participant Mod as Rafael mod
+  participant Mod as Raphael mod
   App->>Mod: session.start
   Mod->>App: theme.set (palette from settings)
   Mod->>App: open Voice Core pane
@@ -74,7 +74,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   participant Owner
-  participant Mod as Rafael mod
+  participant Mod as Raphael mod
   participant TTS as Kokoro bridge
   Owner->>Mod: prompt.submit (affirmative line, state READING)
   Note over Mod: Claude works
@@ -86,11 +86,11 @@ sequenceDiagram
   Mod->>Owner: back to STANDBY when playback ends
 ```
 
-A new prompt while Rafael speaks cuts the speech off.
+A new prompt while Raphael speaks cuts the speech off.
 
 ### 6.3 Settings
 
-The owner runs `/rafael` or opens the panel's settings, changes a toggle, and the change applies at once (palette re-sends the theme; Sensei switches the voice and fixed clips).
+The owner runs `/raphael` or opens the panel's settings, changes a toggle, and the change applies at once (palette re-sends the theme; Sensei switches the voice and fixed clips).
 
 ### 6.4 States and moments
 
@@ -111,12 +111,12 @@ stateDiagram-v2
 
 What the owner sees follows the launcher, not the Voice core artboard's demo label (owner, 2026-12-09). STANDBY, LISTENING and SPEAKING are internal state names only; on screen the launcher's conventions apply:
 
-- **Header:** `RAFAEL` (Rajdhani Light, wide letter spacing) with a `//` scan line under it, as the launcher's `// HOME SCAN · HISENSE A4` (`MainActivity.java:243-246`); here `// CLAUDE · <project>`.
+- **Header:** `RAPHAEL` (Rajdhani Light, wide letter spacing) with a `//` scan line under it, as the launcher's `// HOME SCAN · HISENSE A4` (`MainActivity.java:243-246`); here `// CLAUDE · <project>`.
 - **Status line:** `SYSTEM NOMINAL` in the line color, or `ATTENTION REQUIRED` in gold when something needs the owner (`MainActivity.java:837-838`).
 - **Reading:** after a prompt is sent, the affirmative line with the caption 《Answer》 Affirmative., then the core pulses as the launcher does while a line plays, until the reply finishes (ADR-013).
 - **Listening:** only while Claude's mic is toggled on: the core's listening rings plus the caption 《Listening》 Speak now… (`MainActivity.java:94, 113`). Listening captions are not logged (`MainActivity.java:645`).
 - **Speaking:** the caption 《Notice》, 《Answer》, 《Report》, 《Warning》 or 《Tip》 with its line while the core pulses with the voice (`notice`, `showSub`).
-- **Idle:** the last caption fades; a long idle may show `RAFAEL // STANDBY`, as the launcher's screensaver (`RafaelDream.java:42`).
+- **Idle:** the last caption fades; a long idle may show `RAPHAEL // STANDBY`, as the launcher's screensaver (`RafaelDream.java:42`).
 
 States on each surface:
 
@@ -124,7 +124,7 @@ Desktop placement (ADR-014, ADR-015): the core sits in the right margin of the b
 
 | State or case | Desktop backdrop | HUD band above the prompt | Terminal row |
 |---|---|---|---|
-| Idle (STANDBY) | Core turns slowly, low glow | RAFAEL, `// CLAUDE · <project>`, `SYSTEM NOMINAL`; last caption fades out | Small dim core, `SYSTEM NOMINAL` |
+| Idle (STANDBY) | Core turns slowly, low glow | RAPHAEL, `// CLAUDE · <project>`, `SYSTEM NOMINAL`; last caption fades out | Small dim core, `SYSTEM NOMINAL` |
 | Reading (READING) | Core pulses while Claude responds, with the launcher's own pulse for a line playing with no loudness read (`0.45 + 0.4 x abs(sin 9t x sin 2.3t)`) | 《Answer》 Affirmative. | Core brightens, 《Answer》 Affirmative. |
 | Listening (LISTENING, mic toggled only) | Listening tick rings, faster glow | 《Listening》 Speak now… | Core brightens, 《Listening》 |
 | Speaking (SPEAKING) | Core and rays pulse with the clip's envelope | 《tag》 caption with level bars | Core pulses with the envelope, 《tag》 caption |
@@ -135,7 +135,7 @@ Desktop placement (ADR-014, ADR-015): the core sits in the right margin of the b
 
 Moments:
 
-| Moment | What Rafael does |
+| Moment | What Raphael does |
 |---|---|
 | Session start | Theme set, core drawn, boot line (`boot_ja` with Sensei on), caption 《Notice》 System online. Welcome back. |
 | Typing or dictating | Nothing changes (not visible to mods on the desktop) |
@@ -161,11 +161,11 @@ Moments:
 - No redesign. The look, core geometry, palette, type, voice lines and clips come from the launcher (`THEME.md`, `design/tokens.json`, `web/voice-core/voice-core.js`, `app/assets/`). A component the launcher lacks is built with the skills the launcher used, so it matches: lemo-opuscar's hologram-hud style, `url-to-motion-design`, video-shotcraft motion references and `frontend-design` (launcher `docs/rafael-hub/04-launch-plan.md`, Credits).
 - Reduced motion: the core holds still and stays readable.
 - Kokoro on CPU takes a few seconds per line; the summary stays to one line to keep that short.
-- The repo is private (`bhurn02/rafael-core`) until the owner decides otherwise.
+- The repo is private (`bhurn02/raphael-core`) until the owner decides otherwise.
 
 ## 9. Success measures
 
-- On a reply, Rafael's voice starts within a few seconds of the text finishing (to be measured on this PC in Phase 1).
+- On a reply, Raphael's voice starts within a few seconds of the text finishing (to be measured on this PC in Phase 1).
 - With Sensei on (the default), every spoken line is Japanese with an English subtitle; with it off, every spoken line is English.
 - The theme passes `makeColors` with no "Desktop won't paint this theme" line.
 

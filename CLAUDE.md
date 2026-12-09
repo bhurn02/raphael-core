@@ -1,4 +1,4 @@
-# Rafael Core Engineering & ICM Memory Workflow
+# Raphael Core Engineering & ICM Memory Workflow
 
 ## Mandatory Knowledge Graph Search Protocol
 Before using `Read`, `Grep`, `Glob`, or `Bash` to explore the codebase:
@@ -15,8 +15,8 @@ Read the active project memory and specification files before modifying code:
 Before the first change of a session, read `docs/memory/04-current-sprint.md` and search `docs/memory/02-decisions.md` for `queued` and for the current task or batch. Read `docs/memory/01-architecture.md` and `docs/memory/05-backlog.md` when the task touches structure or priorities, then open only the detail files (`decisions/`, `architecture/`, `log/`) the task needs. A skill's "read the ledger only" rule never replaces these reads. `graphify-out/GRAPH_REPORT.md` (if present) for graph context.
 
 ### 2. Product Specifications
-- `docs/rafael-core/01-prd.md` (PRD v0.1, section 6.4 is the state and moment map in place of a user journey)
-- `docs/rafael-core/02-delivery-plan.md` (phased delivery plan)
+- `docs/raphael-core/01-prd.md` (PRD v0.1, section 6.4 is the state and moment map in place of a user journey)
+- `docs/raphael-core/02-delivery-plan.md` (phased delivery plan)
 - Specs per deliverable go in a `specs` folder beside the PRD when one is needed; future-phase work is tracked in `docs/memory/05-backlog.md`
 - `C:\System\rafael-launcher` (`THEME.md`, `design/tokens.json`, `web/voice-core/`, `app/assets/`): source of truth for look and voice
 

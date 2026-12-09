@@ -1,4 +1,4 @@
-# Rafael Core Current Sprint
+# Raphael Core Current Sprint
 
 **Updated:** 2026-12-09 22:23:50
 **Branch:** main
@@ -29,8 +29,8 @@
 
 ## Active: Phase 4, Settings
 
-- [x] 4.1 to 4.2 settings ([log](log/2026-12.md)): voice, Call me Sensei, motion, palette, core side and voice folder in `$.store`, applied at once; `/rafael` and a RAFAEL // CONFIG pane
-- [ ] Settings not yet tried in the app (stopped for the usage limit): `/rafael`, the pane, palette teal, side left, motion off
+- [x] 4.1 to 4.2 settings ([log](log/2026-12.md)): voice, Call me Sensei, motion, palette, core side and voice folder in `$.store`, applied at once; `/raphael` and a RAPHAEL // CONFIG pane
+- [ ] Settings not yet tried in the app (stopped for the usage limit): `/raphael`, the pane, palette teal, side left, motion off
 
 ## Next: Phase 5, Terminal
 

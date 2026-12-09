@@ -1,9 +1,9 @@
 // The owner's settings (PRD 6.3, D6), kept in $.store across sessions and
 // mirrored into session state so the core and the band redraw at once.
 
-import type { RafaelSettings as Settings } from '../types'
+import type { RaphaelSettings as Settings } from '../types'
 
-// voice: Rafael speaks; off, captions only and the core stays idle after a reply.
+// voice: Raphael speaks; off, captions only and the core stays idle after a reply.
 // sensei: Call me Sensei, Japanese voice and the _ja takes; off, English (ADR-004).
 // motion: off, a still core and still level bars.
 // side: which margin the core sits in (ADR-015).
@@ -31,9 +31,9 @@ const ON = new Set(['on', 'yes', 'true', '1'])
 const OFF = new Set(['off', 'no', 'false', '0'])
 
 export const USAGE =
-  'Usage: /rafael [voice on|off] [sensei on|off] [motion on|off] [palette gold|teal] [side right|left] [path <lemo-opuscar folder>|auto]'
+  'Usage: /raphael [voice on|off] [sensei on|off] [motion on|off] [palette gold|teal] [side right|left] [path <lemo-opuscar folder>|auto]'
 
-/** Applies one `/rafael` argument line; returns the patch, or the reason it is not one. */
+/** Applies one `/raphael` argument line; returns the patch, or the reason it is not one. */
 export function parseArgs(args: string): { patch: Partial<Settings> } | { error: string } {
   const [name = '', ...rest] = args.trim().split(/\s+/)
   const value = rest.join(' ').trim()

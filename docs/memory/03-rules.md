@@ -1,4 +1,4 @@
-# Rafael Core Engineering Rules
+# Raphael Core Engineering Rules
 
 **Updated:** 2026-12-09 21:41:32 (initial scaffold)
 **Apply before generating or merging code.** Review every session.

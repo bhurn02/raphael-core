@@ -1,4 +1,4 @@
-# Rafael Core Delivery Plan
+# Raphael Core Delivery Plan
 
 **Version:** 0.1 · **Updated:** 2026-12-09 21:33:19 · **Status:** Draft · **Source:** `01-prd.md` (locked 2026-12-09), section 6.4 in place of a user journey
 
@@ -33,7 +33,7 @@ Each phase ends with working software that can be checked on this PC. The mod li
 
 | Task | Files | Check |
 |---|---|---|
-| 3.1 Bridge: text + voice in, WAV + envelope out (`af_heart`, `jf_alpha` through misaki), warm service (ADR-016) | `mod/bridge/rafael_bridge.py` | Renders one English and one Japanese line; envelope matches the launcher's `env.txt` rule |
+| 3.1 Bridge: text + voice in, WAV + envelope out (`af_heart`, `jf_alpha` through misaki), warm service (ADR-016) | `mod/bridge/raphael_bridge.py` | Renders one English and one Japanese line; envelope matches the launcher's `env.txt` rule |
 | 3.2 Glossary: launcher lines and clips with envelopes, plus `ack` / `ack_ja` trimmed from the launcher's `analysis` clips (ADR-013) | `mod/assets/voice/*`, `mod/hooks/glossary.ts` | A matching reply plays the clip, no model call |
 | 3.3 Haiku summary: subtitle, tag, Japanese line | `mod/hooks/summary.ts` | One call per unmatched reply; JSON shape tested |
 | 3.4 Reply flow and state machine from PRD 6.4 (STANDBY, READING, SPEAKING; LISTENING dormant), affirmative on submit, cut-off on new prompt, failure fallbacks | `mod/hooks/register.tsx` | Test per state and failure row |
@@ -45,7 +45,7 @@ Each phase ends with working software that can be checked on this PC. The mod li
 | Task | Files | Check |
 |---|---|---|
 | 4.1 Settings in `$.store`: voice, Call me Sensei (on), motion, palette, venv path | `mod/types/index.d.ts`, `mod/hooks/settings.ts` | Survive a restart |
-| 4.2 `/rafael` command | same | Each toggle applies at once (PRD 6.3) |
+| 4.2 `/raphael` command | same | Each toggle applies at once (PRD 6.3) |
 
 ## Phase 5: Terminal (D8)
 

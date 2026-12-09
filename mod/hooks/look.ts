@@ -70,7 +70,7 @@ const ROLES = {
 
 export function themeColors(palette: PaletteName): { theme: ThemeColors; problems: string[] } {
   return makeColors({
-    label: palette === 'gold' ? 'Rafael, Ultimate gold' : 'Rafael, Wise One teal',
+    label: palette === 'gold' ? 'Raphael, Ultimate gold' : 'Raphael, Wise One teal',
     only: 'dark',
     roles: ROLES[palette],
     dark: { gray: { anchors: SURFACES[palette] } },

@@ -178,7 +178,7 @@ export function geometry(cx = CX, cy = CY): Geo {
 // Loudness per state, the launcher's own formulas (VoiceCore.dc.html loop()).
 const IDLE = (t: number) => 0.15 + 0.1 * Math.sin(t * 1.3)
 const LISTEN = (t: number) => 0.4 + 0.22 * Math.sin(t * 4.2) + 0.1 * Math.sin(t * 11)
-// Reading: Rafael has the prompt and Claude responds. The launcher's own pulse
+// Reading: Raphael has the prompt and Claude responds. The launcher's own pulse
 // for a line playing with no loudness read yet (VoiceCore.dc.html, mode speak).
 const READ = (t: number) => 0.45 + 0.4 * Math.abs(Math.sin(t * 9) * Math.sin(t * 2.3))
 

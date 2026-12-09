@@ -29,7 +29,7 @@ export function layout(base: string, windows: boolean, root: string, data: strin
     kokoroPython: py('.venv'),
     jaPython: py('.venv-ja'),
     modelDir: join(base, 'core', 'tts'),
-    bridge: join(root.replace(/[\\/]+$/, ''), 'bridge', 'rafael_bridge.py'),
+    bridge: join(root.replace(/[\\/]+$/, ''), 'bridge', 'raphael_bridge.py'),
     data: data.replace(/[\\/]+$/, ''),
   }
 }

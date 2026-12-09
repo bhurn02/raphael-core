@@ -1,3 +1,3 @@
-# Rafael Core
+# Raphael Core
 
-A Claude desktop mod: the Rafael Voice Core theme, panel and voice.
+A Claude desktop mod: the Raphael Voice Core theme, panel and voice.

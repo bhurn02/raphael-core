@@ -4,7 +4,7 @@ import { PALETTES } from '../hooks/look'
 import { sceneSvg } from '../hooks/scene'
 import { DEFAULTS, USAGE, coerce, describe, parseArgs } from '../hooks/settings'
 
-const START = { cwd: '/work/rafael-core', surface: 'desktop', isInteractive: true } as const
+const START = { cwd: '/work/raphael-core', surface: 'desktop', isInteractive: true } as const
 const CMD = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
 
 test('stored settings keep only valid fields over the defaults', async () => {
@@ -17,7 +17,7 @@ test('stored settings keep only valid fields over the defaults', async () => {
   expect(s.sensei).toBe(true)
 })
 
-test('/rafael arguments', async () => {
+test('/raphael arguments', async () => {
   expect(parseArgs('sensei off')).toEqual({ patch: { sensei: false } })
   expect(parseArgs('VOICE on')).toEqual({ patch: { voice: true } })
   expect(parseArgs('palette teal')).toEqual({ patch: { palette: 'teal' } })
@@ -37,19 +37,19 @@ test('motion off draws a still core with no animation', async () => {
   expect(sceneSvg(PALETTES.gold, { mode: 'reading', layout: 'right' }).includes('@keyframes')).toBe(true)
 })
 
-test('/rafael changes a setting at once and stores it', async ($, on) => {
+test('/raphael changes a setting at once and stores it', async ($, on) => {
   mock.store(on, { settings: { ...DEFAULTS, sensei: false } })
-  on('command.register', () => ({ value: { command: 'rafael' } }))
-  on('tool.register', () => ({ value: { tool: 'mcp__rafael-core__spike' } }))
+  on('command.register', () => ({ value: { command: 'raphael' } }))
+  on('tool.register', () => ({ value: { tool: 'mcp__raphael-core__spike' } }))
   on('theme.set', () => ({ value: { isDrawn: true, requestId: 't' } }) as never)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   await $.session.start(START)
-  const shown = await $.command.run({ command: 'rafael', args: 'motion off', ...CMD })
+  const shown = await $.command.run({ command: 'raphael', args: 'motion off', ...CMD })
   expect(shown.text?.includes('Motion: off')).toBe(true)
   expect(shown.text?.includes('Call me Sensei: off')).toBe(true)
-  const after = await $.command.run({ command: 'rafael', args: 'palette teal', ...CMD })
+  const after = await $.command.run({ command: 'raphael', args: 'palette teal', ...CMD })
   expect(after.text?.includes('Motion: off')).toBe(true)
   expect(after.text?.includes('Wise One teal')).toBe(true)
-  const bad = await $.command.run({ command: 'rafael', args: 'palette pink', ...CMD })
+  const bad = await $.command.run({ command: 'raphael', args: 'palette pink', ...CMD })
   expect(bad.text?.startsWith('palette takes gold or teal')).toBe(true)
 })

@@ -38,8 +38,8 @@ export function hudSvg(P: ScenePalette, s: HudState): string {
   const mid = HUD_H / 2
   let body = ''
 
-  // Header: RAFAEL and the scan line (artboard: 56 px Light, 22 px tracking; mono 18 px).
-  body += textSvg('light', 'RAFAEL', 18, 30, 26, P.text, 10)
+  // Header: RAPHAEL and the scan line (artboard: 56 px Light, 22 px tracking; mono 18 px).
+  body += textSvg('light', 'RAPHAEL', 18, 30, 26, P.text, 10)
   const scan = fit('mono', `// CLAUDE · ${s.project.toUpperCase()}`, 11, 200, 1.6)
   body += textSvg('mono', scan, 19, 50, 11, P.hot, 1.6)
 

@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { Caption, CoreMode, RafaelSettings as Settings, Speech } from '../types'
+import type { Caption, CoreMode, RaphaelSettings as Settings, Speech } from '../types'
 import { ensureBridge, queueDir, renderLine, type BridgeState } from './bridge'
 import { clip, match, type Pick } from './glossary'
 import { HUD_H, HUD_W, hudSvg } from './hud'
@@ -12,15 +12,15 @@ import { sceneSvg } from './scene'
 import { DEFAULTS, STORE_KEY, USAGE, coerce, describe, parseArgs } from './settings'
 import { summarize, type Line } from './summary'
 
-export const SCENE = 'rafael-core'
+export const SCENE = 'raphael-core'
 
-const mode = atom({ plugin: 'rafael-core', key: 'mode' } as const, 'standby' as CoreMode, { shape: 'mode-1' })
-const sub = atom({ plugin: 'rafael-core', key: 'sub' } as const, null as Caption | null, { shape: 'sub-1' })
-const speech = atom({ plugin: 'rafael-core', key: 'speech' } as const, null as Speech | null, { shape: 'speech-1' })
-const project = atom({ plugin: 'rafael-core', key: 'project' } as const, 'claude', { shape: 'project-1' })
-const attention = atom({ plugin: 'rafael-core', key: 'attention' } as const, false, { shape: 'attention-1' })
-const settings = atom({ plugin: 'rafael-core', key: 'settings' } as const, DEFAULTS as Settings, { shape: 'settings-1' })
-const CONFIG = 'rafael-config'
+const mode = atom({ plugin: 'raphael-core', key: 'mode' } as const, 'standby' as CoreMode, { shape: 'mode-1' })
+const sub = atom({ plugin: 'raphael-core', key: 'sub' } as const, null as Caption | null, { shape: 'sub-1' })
+const speech = atom({ plugin: 'raphael-core', key: 'speech' } as const, null as Speech | null, { shape: 'speech-1' })
+const project = atom({ plugin: 'raphael-core', key: 'project' } as const, 'claude', { shape: 'project-1' })
+const attention = atom({ plugin: 'raphael-core', key: 'attention' } as const, false, { shape: 'attention-1' })
+const settings = atom({ plugin: 'raphael-core', key: 'settings' } as const, DEFAULTS as Settings, { shape: 'settings-1' })
+const CONFIG = 'raphael-config'
 
 /** The player starts about this long after it is asked (powershell start-up). */
 const PLAYER_LAG_MS = 350
@@ -95,7 +95,7 @@ async function warn($: EngineInterface, why: string) {
   await update($, attention, () => true)
   if (warned) return
   warned = true
-  $.ui.toast(`Rafael: ${why}. Replies show as subtitles only.`)
+  $.ui.toast(`Raphael: ${why}. Replies show as subtitles only.`)
 }
 
 /** The reply flow (PRD 6.2): glossary clip, or summary line rendered by Kokoro. */
@@ -134,7 +134,7 @@ async function speakReply($: EngineInterface, reply: string, mine: number) {
 }
 
 export const HELP = [
-  'Usage: /rafael-spike <look | standby | reading | speaking | listening | boot | reply TEXT>',
+  'Usage: /raphael-spike <look | standby | reading | speaking | listening | boot | reply TEXT>',
   'look: set the theme and Voice Core backdrop',
   'standby, reading, listening: show that core state; speaking and boot: play the boot line',
   'reply TEXT: run the reply flow on TEXT (summary, Kokoro, player)',
@@ -169,10 +169,10 @@ async function act($: EngineInterface, line: string): Promise<string> {
       const s = await read($, sub)
       return `reply spoken after ${Math.round(performance.now() - t)} ms: ${s?.tag}: ${s?.text}`
     }
-    case 'rafael': {
-      // The same path as /rafael, for checks: no arguments opens the pane.
+    case 'raphael': {
+      // The same path as /raphael, for checks: no arguments opens the pane.
       if (rest.length === 0) {
-        await $.ui.open({ id: CONFIG, title: 'RAFAEL // CONFIG', closeOnEscape: true })
+        await $.ui.open({ id: CONFIG, title: 'RAPHAEL // CONFIG', closeOnEscape: true })
         return describe(await read($, settings))
       }
       const r = parseArgs(rest.join(' '))
@@ -213,18 +213,18 @@ export const register: Register = on => {
     await update($, settings, () => coerce(stored))
     await setLook($)
     await $.command.register({
-      name: 'rafael',
-      description: 'Rafael settings: voice, Call me Sensei, motion, palette, core side, voice folder',
+      name: 'raphael',
+      description: 'Raphael settings: voice, Call me Sensei, motion, palette, core side, voice folder',
       argumentHint: 'voice|sensei|motion on|off, palette gold|teal, side right|left, path <folder>|auto',
     })
     await $.command.register({
-      name: 'rafael-spike',
-      description: 'Rafael Core checks: theme, core states, voice',
+      name: 'raphael-spike',
+      description: 'Raphael Core checks: theme, core states, voice',
       argumentHint: 'look | standby | reading | listening | boot | reply TEXT',
     })
     await $.tool.register({
       name: 'spike',
-      description: 'Rafael Core checks. action: look | standby | reading | speaking | listening | boot | "reply <text>" | "rafael [setting value]".',
+      description: 'Raphael Core checks. action: look | standby | reading | speaking | listening | boot | "reply <text>" | "raphael [setting value]".',
       inputSchema: { type: 'object', properties: { action: { type: 'string' } }, required: ['action'] },
       isDeferred: false,
     })
@@ -274,11 +274,11 @@ export const register: Register = on => {
     return r
   })
 
-  // /rafael alone opens the settings pane; /rafael <name> <value> changes one at once.
-  on('command.run', { command: 'rafael' }, async ($, e) => {
+  // /raphael alone opens the settings pane; /raphael <name> <value> changes one at once.
+  on('command.run', { command: 'raphael' }, async ($, e) => {
     const args = e.args.trim()
     if (!args) {
-      await $.ui.open({ id: CONFIG, title: 'RAFAEL // CONFIG', closeOnEscape: true })
+      await $.ui.open({ id: CONFIG, title: 'RAPHAEL // CONFIG', closeOnEscape: true })
       return { text: describe(await read($, settings)) }
     }
     const r = parseArgs(args)
@@ -294,7 +294,7 @@ export const register: Register = on => {
     const toggle = (k: 'voice' | 'sensei' | 'motion') => () => void applySettings($, { [k]: !s[k] })
     return (
       <Box flexDirection="column" gap={1} padding={1}>
-        <Text mono color={P.hot}>RAFAEL // CONFIG</Text>
+        <Text mono color={P.hot}>RAPHAEL // CONFIG</Text>
         <Button key="voice" label={`Voice: ${onOff(s.voice)}`} onPress={toggle('voice')} />
         <Button key="sensei" label={`Call me Sensei: ${onOff(s.sensei)}`} onPress={toggle('sensei')} />
         <Button key="motion" label={`Motion: ${onOff(s.motion)}`} onPress={toggle('motion')} />
@@ -325,9 +325,9 @@ export const register: Register = on => {
     )
   })
 
-  on('command.run', { command: 'rafael-spike' }, async ($, e) => ({ text: await act($, e.args) }))
+  on('command.run', { command: 'raphael-spike' }, async ($, e) => ({ text: await act($, e.args) }))
 
-  on('tool.run', { tool: 'mcp__rafael-core__spike' as never }, async ($, e: unknown) => ({
+  on('tool.run', { tool: 'mcp__raphael-core__spike' as never }, async ($, e: unknown) => ({
     result: await act($, (e as { action?: string }).action ?? ''),
   }))
 
@@ -339,7 +339,7 @@ export const register: Register = on => {
     const s = await read($, speech)
     const cfg = await read($, settings)
     const source = sceneSvg(PALETTES[cfg.palette], { mode: m, env: s?.env, delayMs: s?.delayMs, clock: clock(), layout: cfg.side, motion: cfg.motion })
-    return <Svg source={source} alt={`Rafael voice core, ${m}`} />
+    return <Svg source={source} alt={`Raphael voice core, ${m}`} />
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
@@ -353,6 +353,6 @@ export const register: Register = on => {
       sub: await read($, sub),
       attention: await read($, attention),
     })
-    return <Svg source={source} alt="Rafael status" width={HUD_W} height={HUD_H} />
+    return <Svg source={source} alt="Raphael status" width={HUD_W} height={HUD_H} />
   })
 }

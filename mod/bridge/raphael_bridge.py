@@ -1,10 +1,10 @@
-"""Rafael Core TTS bridge: text and a voice in, WAV and an envelope out (ADR-001, ADR-003).
+"""Raphael Core TTS bridge: text and a voice in, WAV and an envelope out (ADR-001, ADR-003).
 
 Runs in the Kokoro venv (kokoro_onnx, numpy, soundfile). Japanese goes through
 misaki phonemes from a helper in the Japanese venv (ja_phonemes.py).
 
-    python rafael_bridge.py render --model-dir DIR [--ja-python PY] --voice af_heart --out x.wav  < text
-    python rafael_bridge.py serve  --model-dir DIR [--ja-python PY] --dir QUEUE [--idle 1800]
+    python raphael_bridge.py render --model-dir DIR [--ja-python PY] --voice af_heart --out x.wav  < text
+    python raphael_bridge.py serve  --model-dir DIR [--ja-python PY] --dir QUEUE [--idle 1800]
 
 render prints one JSON line {"wav", "env", "seconds"}. serve keeps Kokoro loaded and
 answers request files: QUEUE/<id>.req.json {"text", "voice"} becomes QUEUE/<id>.wav and
@@ -152,7 +152,7 @@ def serve(queue: Path, render, idle: float, poll: float = 0.05) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(prog='rafael_bridge')
+    ap = argparse.ArgumentParser(prog='raphael_bridge')
     ap.add_argument('mode', choices=['render', 'serve'])
     ap.add_argument('--model-dir', required=True)
     ap.add_argument('--ja-python')
@@ -164,7 +164,7 @@ def main(argv: list[str] | None = None) -> None:
     voice = Voice(args.model_dir, args.ja_python)
     if args.mode == 'render':
         text = sys.stdin.buffer.read().decode('utf-8').strip()
-        print(json.dumps(voice.render(text, args.voice, Path(args.out or 'rafael.wav'))))
+        print(json.dumps(voice.render(text, args.voice, Path(args.out or 'raphael.wav'))))
     else:
         serve(Path(args.dir), voice.render, args.idle)
 

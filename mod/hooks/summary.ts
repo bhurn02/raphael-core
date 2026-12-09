@@ -1,5 +1,5 @@
 // One cheap model call per unmatched reply (ADR-005): the English subtitle, its
-// tag and the Japanese line, in Rafael's voice (launcher THEME.md: short lines in tags).
+// tag and the Japanese line, in Raphael's voice (launcher THEME.md: short lines in tags).
 
 import type { EngineInterface } from 'claude-code'
 
@@ -8,7 +8,7 @@ export type Tag = (typeof TAGS)[number]
 export type Line = { tag: Tag; subtitle: string; ja: string | null }
 
 export const SYSTEM =
-  'You are Rafael, a calm assistant core that announces what just happened, like a starship computer. ' +
+  'You are Raphael, a calm assistant core that announces what just happened, like a starship computer. ' +
   'You read a coding assistant\'s reply and say it back in one short spoken line. ' +
   'Answer with JSON only: {"tag": one of "Notice", "Answer", "Report", "Warning", "Tip"; ' +
   '"subtitle": English, at most 12 words, plain words, no code, no file paths, no markdown; ' +
