@@ -107,27 +107,35 @@ stateDiagram-v2
   SPEAKING --> STANDBY: Kokoro missing or slow, or audio fails (subtitle only)
 ```
 
+What the owner sees follows the launcher, not the Voice core artboard's demo label (owner, 2026-12-09). STANDBY, LISTENING and SPEAKING are internal state names only; on screen the launcher's conventions apply:
+
+- **Header:** `RAFAEL` (Rajdhani Light, wide letter spacing) with a `//` scan line under it, as the launcher's `// HOME SCAN · HISENSE A4` (`MainActivity.java:243-246`); here `// CLAUDE · <project>`.
+- **Status line:** `SYSTEM NOMINAL` in the line color, or `ATTENTION REQUIRED` in gold when something needs the owner (`MainActivity.java:837-838`).
+- **Listening:** the core's listening rings plus the caption 《Listening》 Speak now… (`MainActivity.java:94, 113`). Listening captions are not logged (`MainActivity.java:645`).
+- **Speaking:** the caption 《Notice》, 《Answer》, 《Report》, 《Warning》 or 《Tip》 with its line while the core pulses with the voice (`notice`, `showSub`).
+- **Idle:** the last caption fades; a long idle may show `RAFAEL // STANDBY`, as the launcher's screensaver (`RafaelDream.java:42`).
+
 States on each surface:
 
 | State or case | Desktop backdrop | HUD overlay or pane | Terminal row |
 |---|---|---|---|
-| STANDBY | Core turns slowly, low glow | RAFAEL · VOICE CORE · STANDBY; last subtitle fades out | Small core, dim, `STANDBY` |
-| LISTENING | Tick ring around the core, faster glow | State LISTENING; no subtitle | Core brightens, `LISTENING` |
-| SPEAKING | Core and rays pulse with the clip's envelope | State SPEAKING; subtitle strip with tag and level bars | Core pulses with the envelope, `SPEAKING` and the subtitle |
-| Voice off | As STANDBY after a reply | Subtitle shows, no audio, no pulse | Subtitle only |
-| Kokoro missing or slow (no clip after a timeout) | Stays STANDBY | Subtitle shows; a Warning line once per session names the cause | Subtitle and a one-time Warning |
-| Audio won't play | Stays STANDBY | Subtitle shows; one-time Warning | Subtitle and a one-time Warning |
-| Reduced motion | Still core at rest, full opacity; no rotation or pulse | State label and subtitle only | Static core, labels only |
+| Idle (STANDBY) | Core turns slowly, low glow | RAFAEL, `// CLAUDE · <project>`, `SYSTEM NOMINAL`; last caption fades out | Small dim core, `SYSTEM NOMINAL` |
+| Listening (LISTENING) | Listening tick rings, faster glow | 《Listening》 Speak now… | Core brightens, 《Listening》 |
+| Speaking (SPEAKING) | Core and rays pulse with the clip's envelope | 《tag》 caption with level bars | Core pulses with the envelope, 《tag》 caption |
+| Voice off | As idle after a reply | Caption shows, no audio, no pulse | Caption only |
+| Kokoro missing or slow (no clip after a timeout) | Stays idle | Caption shows; `ATTENTION REQUIRED` and one 《Warning》 per session naming the cause | Caption, one 《Warning》 |
+| Audio won't play | Stays idle | Caption shows; `ATTENTION REQUIRED`, one 《Warning》 | Caption, one 《Warning》 |
+| Reduced motion | Still core at rest, full opacity; no rotation or pulse | Header, status and captions only | Static core, text only |
 
 Moments:
 
 | Moment | What Rafael does |
 |---|---|
-| Session start | Theme set, core drawn, boot line (`boot_ja` with Sensei on), subtitle "Notice · System online" |
-| Typing or dictating | LISTENING while text arrives in the prompt box |
-| Prompt sent | Back to STANDBY while Claude works |
-| Reply finishes | Glossary clip, or Haiku line rendered by Kokoro; SPEAKING with subtitle |
-| New prompt while speaking | Speech cut off, LISTENING |
+| Session start | Theme set, core drawn, boot line (`boot_ja` with Sensei on), caption 《Notice》 System online. Welcome back. |
+| Typing or dictating | Listening rings and 《Listening》 Speak now… while text arrives in the prompt box |
+| Prompt sent | Back to idle while Claude works |
+| Reply finishes | Glossary clip, or Haiku line rendered by Kokoro; speaking with its 《tag》 caption |
+| New prompt while speaking | Speech cut off, listening |
 | A setting changes | Applies at once: palette re-sends the theme, Sensei switches voice and clips, voice off stops speech, motion off stills the core |
 
 ## 7. Data and integrations
