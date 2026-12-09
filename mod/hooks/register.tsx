@@ -1,14 +1,15 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { Caption, CoreMode, Speech } from '../types'
-import { ensureBridge, renderLine, type BridgeState } from './bridge'
+import type { Caption, CoreMode, RafaelSettings as Settings, Speech } from '../types'
+import { ensureBridge, queueDir, renderLine, type BridgeState } from './bridge'
 import { clip, match, type Pick } from './glossary'
 import { HUD_H, HUD_W, hudSvg } from './hud'
-import { PALETTES, themeColors, type PaletteName } from './look'
+import { PALETTES, themeColors } from './look'
 import { resolvePaths, type Paths } from './paths'
 import { play, type Playing } from './player'
 import { sceneSvg } from './scene'
+import { DEFAULTS, STORE_KEY, USAGE, coerce, describe, parseArgs } from './settings'
 import { summarize, type Line } from './summary'
 
 export const SCENE = 'rafael-core'
@@ -18,12 +19,9 @@ const sub = atom({ plugin: 'rafael-core', key: 'sub' } as const, null as Caption
 const speech = atom({ plugin: 'rafael-core', key: 'speech' } as const, null as Speech | null, { shape: 'speech-1' })
 const project = atom({ plugin: 'rafael-core', key: 'project' } as const, 'claude', { shape: 'project-1' })
 const attention = atom({ plugin: 'rafael-core', key: 'attention' } as const, false, { shape: 'attention-1' })
+const settings = atom({ plugin: 'rafael-core', key: 'settings' } as const, DEFAULTS as Settings, { shape: 'settings-1' })
+const CONFIG = 'rafael-config'
 
-// Phase 4 makes these settings; until then the launcher defaults (ADR-004).
-const palette: PaletteName = 'gold'
-const sensei = true
-// The core sits in the right margin, clear of the chat column (ADR-015).
-const layout = 'right' as const
 /** The player starts about this long after it is asked (powershell start-up). */
 const PLAYER_LAG_MS = 350
 
@@ -40,6 +38,7 @@ let turn = 0
 let warned = false
 
 export async function setLook($: EngineInterface): Promise<string> {
+  const { palette } = await read($, settings)
   const { theme, problems } = themeColors(palette)
   const unpainted = problems.find(l => l.startsWith("Desktop won't paint"))
   if (unpainted) $.ui.toast(unpainted)
@@ -73,7 +72,13 @@ function settle($: EngineInterface, ms: number, back: CoreMode = 'standby') {
 /** Speaks a WAV with its envelope: SPEAKING, caption, player, then STANDBY. */
 async function say($: EngineInterface, wav: string, env: number[], caption: Caption, back: CoreMode = 'standby') {
   cutSpeech()
-  const p = paths ?? (paths = await resolvePaths($))
+  if (!(await read($, settings)).voice) {
+    // Voice off: the caption alone, the core as idle (PRD 6.4).
+    await setState($, back, caption)
+    if (back === 'standby') settle($, 3500)
+    return
+  }
+  const p = paths ?? (paths = await resolvePaths($, (await read($, settings)).lemo))
   await setState($, 'speaking', caption, { env, delayMs: PLAYER_LAG_MS })
   playing = play($, wav, p.windows)
   settle($, PLAYER_LAG_MS + (env.length / 30) * 1000 + 250, back)
@@ -95,6 +100,7 @@ async function warn($: EngineInterface, why: string) {
 
 /** The reply flow (PRD 6.2): glossary clip, or summary line rendered by Kokoro. */
 async function speakReply($: EngineInterface, reply: string, mine: number) {
+  const { sensei, voice, lemo } = await read($, settings)
   const hit = match(reply, sensei)
   if (hit) {
     if (mine === turn) await sayClip($, hit)
@@ -109,8 +115,12 @@ async function speakReply($: EngineInterface, reply: string, mine: number) {
   if (mine !== turn) return
   const caption = { tag: line.tag, text: line.subtitle }
   const ja = sensei && line.ja
+  if (!voice) {
+    await say($, '', [], caption)
+    return
+  }
   try {
-    bridge ??= { p: paths ?? (paths = await resolvePaths($)) }
+    bridge ??= { p: paths ?? (paths = await resolvePaths($, lemo)) }
     const r = await renderLine($, bridge, ja ? line.ja! : line.subtitle, ja ? 'jf_alpha' : 'af_heart')
     if (mine !== turn) return
     await update($, attention, () => false)
@@ -147,7 +157,7 @@ async function act($: EngineInterface, line: string): Promise<string> {
       return 'listening'
     case 'speaking':
     case 'boot': {
-      const pick = clip('boot', sensei)
+      const pick = clip('boot', (await read($, settings)).sensei)
       if (pick) await sayClip($, pick)
       return 'boot line'
     }
@@ -159,16 +169,54 @@ async function act($: EngineInterface, line: string): Promise<string> {
       const s = await read($, sub)
       return `reply spoken after ${Math.round(performance.now() - t)} ms: ${s?.tag}: ${s?.text}`
     }
+    case 'rafael': {
+      // The same path as /rafael, for checks: no arguments opens the pane.
+      if (rest.length === 0) {
+        await $.ui.open({ id: CONFIG, title: 'RAFAEL // CONFIG', closeOnEscape: true })
+        return describe(await read($, settings))
+      }
+      const r = parseArgs(rest.join(' '))
+      return 'error' in r ? r.error : describe(await applySettings($, r.patch))
+    }
     default:
       return HELP
   }
+}
+
+/** Saves a settings change and applies it at once (PRD 6.3). */
+async function applySettings($: EngineInterface, patch: Partial<Settings>): Promise<Settings> {
+  const before = await read($, settings)
+  const next = coerce({ ...before, ...patch })
+  await update($, settings, () => next)
+  await $.store.set(STORE_KEY, next)
+  if (next.palette !== before.palette) await setLook($)
+  if (!next.voice) cutSpeech()
+  if (next.lemo !== before.lemo) {
+    // A new voice folder: stop the running bridge so the next line starts one from there.
+    if (bridge) await $.fs.write(`${queueDir(bridge)}${paths?.windows ? String.fromCharCode(92) : '/'}stop`, '').catch(() => {})
+    paths = undefined
+    bridge = undefined
+  }
+  return next
 }
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const name = e.cwd.split(/[\\/]/).filter(Boolean).at(-1) ?? 'claude'
     await update($, project, () => name)
+    let stored: unknown
+    try {
+      stored = await $.store.get(STORE_KEY)
+    } catch {
+      // nothing stored yet: the defaults stand
+    }
+    await update($, settings, () => coerce(stored))
     await setLook($)
+    await $.command.register({
+      name: 'rafael',
+      description: 'Rafael settings: voice, Call me Sensei, motion, palette, core side, voice folder',
+      argumentHint: 'voice|sensei|motion on|off, palette gold|teal, side right|left, path <folder>|auto',
+    })
     await $.command.register({
       name: 'rafael-spike',
       description: 'Rafael Core checks: theme, core states, voice',
@@ -176,17 +224,18 @@ export const register: Register = on => {
     })
     await $.tool.register({
       name: 'spike',
-      description: 'Rafael Core checks. action: look | standby | reading | speaking | listening | boot | "reply <text>".',
+      description: 'Rafael Core checks. action: look | standby | reading | speaking | listening | boot | "reply <text>" | "rafael [setting value]".',
       inputSchema: { type: 'object', properties: { action: { type: 'string' } }, required: ['action'] },
       isDeferred: false,
     })
     const r = await next(e)
     // Boot line, and the bridge warmed for the first reply, without holding the session start.
     void (async () => {
-      const pick = clip('boot', sensei)
-      if (pick && e.surface !== 'terminal') await sayClip($, pick)
       try {
-        paths ??= await resolvePaths($)
+        const { sensei: boot_ja, lemo } = await read($, settings)
+        const pick = clip('boot', boot_ja)
+        if (pick && e.surface !== 'terminal') await sayClip($, pick)
+        paths ??= await resolvePaths($, lemo)
         bridge ??= { p: paths }
         if (!(await ensureBridge($, bridge))) await warn($, 'voice bridge not found')
       } catch (err) {
@@ -201,7 +250,7 @@ export const register: Register = on => {
     const main = (e as { agentId?: string }).agentId === undefined
     if (main && !e.text.trimStart().startsWith('/')) {
       turn++
-      const pick = clip('ack', sensei)
+      const pick = clip('ack', (await read($, settings)).sensei)
       if (pick) await sayClip($, pick, 'reading')
       await setState($, 'reading', { tag: 'Answer', text: 'Affirmative.' })
     }
@@ -225,6 +274,57 @@ export const register: Register = on => {
     return r
   })
 
+  // /rafael alone opens the settings pane; /rafael <name> <value> changes one at once.
+  on('command.run', { command: 'rafael' }, async ($, e) => {
+    const args = e.args.trim()
+    if (!args) {
+      await $.ui.open({ id: CONFIG, title: 'RAFAEL // CONFIG', closeOnEscape: true })
+      return { text: describe(await read($, settings)) }
+    }
+    const r = parseArgs(args)
+    if ('error' in r) return { text: r.error === USAGE ? USAGE : `${r.error}. ${USAGE}` }
+    return { text: describe(await applySettings($, r.patch)) }
+  })
+
+  on('ui.render', { component: 'Pane', requestId: CONFIG }, async ($, e) => {
+    const { Box, Text, Button, Select, Input } = $.ui.resolve(e)
+    const s = await read($, settings)
+    const P = PALETTES[s.palette]
+    const onOff = (b: boolean) => (b ? 'ON' : 'OFF')
+    const toggle = (k: 'voice' | 'sensei' | 'motion') => () => void applySettings($, { [k]: !s[k] })
+    return (
+      <Box flexDirection="column" gap={1} padding={1}>
+        <Text mono color={P.hot}>RAFAEL // CONFIG</Text>
+        <Button key="voice" label={`Voice: ${onOff(s.voice)}`} onPress={toggle('voice')} />
+        <Button key="sensei" label={`Call me Sensei: ${onOff(s.sensei)}`} onPress={toggle('sensei')} />
+        <Button key="motion" label={`Motion: ${onOff(s.motion)}`} onPress={toggle('motion')} />
+        <Select
+          key="palette"
+          label="Palette"
+          value={s.palette}
+          options={[{ value: 'gold', label: 'Ultimate gold' }, { value: 'teal', label: 'Wise One teal' }]}
+          onSelect={v => void applySettings($, { palette: v === 'teal' ? 'teal' : 'gold' })}
+        />
+        <Select
+          key="side"
+          label="Core side"
+          value={s.side}
+          options={[{ value: 'right', label: 'Right margin' }, { value: 'left', label: 'Left margin' }]}
+          onSelect={v => void applySettings($, { side: v === 'left' ? 'left' : 'right' })}
+        />
+        <Input
+          key="lemo"
+          label="Voice folder (lemo-opuscar)"
+          placeholder="auto: LEMO_OPUSCAR_HOME or ~/lemo-opuscar"
+          value={s.lemo}
+          submitLabel="Save"
+          onSubmit={v => void applySettings($, { lemo: v.trim().toLowerCase() === 'auto' ? '' : v.trim() })}
+        />
+        <Text mono dimColor>PRESS TOGGLE · ESC CLOSE</Text>
+      </Box>
+    )
+  })
+
   on('command.run', { command: 'rafael-spike' }, async ($, e) => ({ text: await act($, e.args) }))
 
   on('tool.run', { tool: 'mcp__rafael-core__spike' as never }, async ($, e: unknown) => ({
@@ -237,14 +337,17 @@ export const register: Register = on => {
     const { Svg } = $.ui.resolve(e)
     const m = await read($, mode)
     const s = await read($, speech)
-    const source = sceneSvg(PALETTES[palette], { mode: m, env: s?.env, delayMs: s?.delayMs, clock: clock(), layout })
+    const cfg = await read($, settings)
+    const source = sceneSvg(PALETTES[cfg.palette], { mode: m, env: s?.env, delayMs: s?.delayMs, clock: clock(), layout: cfg.side, motion: cfg.motion })
     return <Svg source={source} alt={`Rafael voice core, ${m}`} />
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey || (e.surface !== 'desktop' && e.surface !== 'mobile')) return next(e)
     const { Svg } = $.ui.resolve(e)
-    const source = hudSvg(PALETTES[palette], {
+    const cfg = await read($, settings)
+    const source = hudSvg(PALETTES[cfg.palette], {
+      motion: cfg.motion,
       mode: await read($, mode),
       project: await read($, project),
       sub: await read($, sub),

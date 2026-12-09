@@ -17,7 +17,7 @@
 
 ## Now
 
-- **Active:** Phase 3 voice done (ADR-016); next Phase 4 Settings in `docs/rafael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
+- **Active:** Phase 4 settings built, in-app check open; next Phase 5 Terminal in `docs/rafael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
 - **Queued decisions:** none
 - **Open items:** 4 in `04-current-sprint.md`
 

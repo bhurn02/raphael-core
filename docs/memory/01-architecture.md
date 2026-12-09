@@ -43,7 +43,7 @@ docs/       PRD, delivery plan, ICM memory
 
 | Module | Holds | File |
 |---|---|---|
-| mod | `look.ts` theme colors and palettes, `scene.ts` Voice Core backdrop (core in the right margin, ADR-015), `hud.ts` + `text.ts` + generated `glyphs.ts` band above the prompt (ADR-014), `register.tsx` states and `/rafael-spike` checks. Audio through a per-OS player (ADR-011), pulse by CSS keyframes (ADR-012) | added as `architecture/mod.md` once its notes outgrow one line |
+| mod | `look.ts` theme colors and palettes, `scene.ts` Voice Core backdrop (core in the right margin, ADR-015), `hud.ts` + `text.ts` + generated `glyphs.ts` band above the prompt (ADR-014), `settings.ts` owner settings in `$.store` with `/rafael` and a config pane, `register.tsx` states and `/rafael-spike` checks. Audio through a per-OS player (ADR-011), pulse by CSS keyframes (ADR-012) | added as `architecture/mod.md` once its notes outgrow one line |
 | bridge | `mod/bridge/rafael_bridge.py` warm Kokoro service and `ja_phonemes.py` helper, file queue in the plugin data folder (ADR-016); mod side `paths.ts`, `bridge.ts`, `player.ts`, `summary.ts`, `glossary.ts` + generated `clips.ts` | added as `architecture/bridge.md` when needed |
 
 ## 4. Related Memory & Specs

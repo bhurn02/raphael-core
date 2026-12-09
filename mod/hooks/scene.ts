@@ -22,6 +22,8 @@ export type SceneState = {
   geometry?: Geometry
   /** Where the core sits: centered on the window, or pinned in a side margin. */
   layout?: 'center' | 'right' | 'left'
+  /** False: no animation at all, the core at rest (the motion setting). */
+  motion?: boolean
 }
 
 const CX = 960
@@ -275,6 +277,11 @@ export function sceneSvg(P: ScenePalette, state: SceneState): string {
     `.halo{opacity:.618;transform:scale(.953);${anim('h')}}` +
     `.ringlit{opacity:.66;${anim('l')}}`
 
+  const still =
+    `.o{transform-box:view-box;transform-origin:${cx}px ${cy}px}` +
+    '.core{transform:scale(.97)}.rays{opacity:.448}.halo{opacity:.618;transform:scale(.953)}.ringlit{opacity:.66}'
+  const style = state.motion === false ? still : css
+
   const [g0, g1, g2] = P.ground
   const spotDefs = P.spots
     .map(([x, y, r, c], i) => `<radialGradient id="s${i}" gradientUnits="userSpaceOnUse" cx="${f(x * 20.8 - 80)}" cy="${f(y * 12.4 - 80)}" r="${r}"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>`)
@@ -349,7 +356,7 @@ export function sceneSvg(P: ScenePalette, state: SceneState): string {
   const vignette = '<rect width="1920" height="1080" fill="url(#vig)"/>'
   const open = 'xmlns="http://www.w3.org/2000/svg"'
   if (!side) {
-    return `<svg ${open} viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><style>${css}</style>${defs}${ground}${core}${vignette}</svg>`
+    return `<svg ${open} viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><style>${style}</style>${defs}${ground}${core}${vignette}</svg>`
   }
   // Side: ground and vignette fill the window; the core keeps its own square,
   // pinned to the margin, with its rays free to reach across the window.
@@ -357,7 +364,7 @@ export function sceneSvg(P: ScenePalette, state: SceneState): string {
   const full = (inner: string) => `<svg width="100%" height="100%" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">${inner}</svg>`
   const mid2 = `<defs><radialGradient id="mid2" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${f(512 * 1600 / 1080)}"><stop offset="0" stop-color="${P.glowMid}"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient></defs>`
   return (
-    `<svg ${open} width="100%" height="100%"><style>${css}</style>` +
+    `<svg ${open} width="100%" height="100%"><style>${style}</style>` +
     full(defs.replace('id="gnd" gradientUnits="userSpaceOnUse" cx="960" cy="518" r="1112"', `id="gnd" gradientUnits="userSpaceOnUse" cx="${state.layout === 'right' ? 1709 : 211}" cy="540" r="1500"`) + ground) +
     `<svg x="${x}" y="0" width="28%" height="100%" viewBox="0 0 1600 1600" preserveAspectRatio="xMidYMid meet" style="overflow:visible">${defs.replace(/id="/g, 'id="c').replace(/url\(#/g, 'url(#c')}${mid2}${core.replace(/url\(#(?!mid2)/g, 'url(#c')}</svg>` +
     full(vignette) +

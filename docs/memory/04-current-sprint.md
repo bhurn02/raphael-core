@@ -27,7 +27,12 @@
 
 - [x] 3.1 to 3.6 voice ([log](log/2026-12.md)): warm Kokoro bridge inside the mod (ADR-016), launcher clips as WAV with `ack` / `ack_ja` cut from `analysis` (Whisper-checked), Haiku summary, reply flow, boot line, per-OS player (ADR-011)
 
-## Next: Phase 4, Settings
+## Active: Phase 4, Settings
+
+- [x] 4.1 to 4.2 settings ([log](log/2026-12.md)): voice, Call me Sensei, motion, palette, core side and voice folder in `$.store`, applied at once; `/rafael` and a RAFAEL // CONFIG pane
+- [ ] Settings not yet tried in the app (stopped for the usage limit): `/rafael`, the pane, palette teal, side left, motion off
+
+## Next: Phase 5, Terminal
 
 ## project-studio
 

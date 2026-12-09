@@ -1,0 +1,55 @@
+import { expect, mock, test } from 'claude-code/testing'
+
+import { PALETTES } from '../hooks/look'
+import { sceneSvg } from '../hooks/scene'
+import { DEFAULTS, USAGE, coerce, describe, parseArgs } from '../hooks/settings'
+
+const START = { cwd: '/work/rafael-core', surface: 'desktop', isInteractive: true } as const
+const CMD = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
+
+test('stored settings keep only valid fields over the defaults', async () => {
+  expect(coerce(undefined)).toEqual(DEFAULTS)
+  const s = coerce({ voice: false, palette: 'purple', side: 'left', lemo: '  /opt/lemo ', extra: 1 })
+  expect(s.voice).toBe(false)
+  expect(s.palette).toBe('gold')
+  expect(s.side).toBe('left')
+  expect(s.lemo).toBe('/opt/lemo')
+  expect(s.sensei).toBe(true)
+})
+
+test('/rafael arguments', async () => {
+  expect(parseArgs('sensei off')).toEqual({ patch: { sensei: false } })
+  expect(parseArgs('VOICE on')).toEqual({ patch: { voice: true } })
+  expect(parseArgs('palette teal')).toEqual({ patch: { palette: 'teal' } })
+  expect(parseArgs('side left')).toEqual({ patch: { side: 'left' } })
+  expect(parseArgs('path auto')).toEqual({ patch: { lemo: '' } })
+  expect(parseArgs('path D:/tools/lemo-opuscar')).toEqual({ patch: { lemo: 'D:/tools/lemo-opuscar' } })
+  expect('error' in parseArgs('motion maybe')).toBe(true)
+  expect(parseArgs('dance')).toEqual({ error: USAGE })
+  expect(describe(DEFAULTS).includes('Call me Sensei: on')).toBe(true)
+})
+
+test('motion off draws a still core with no animation', async () => {
+  const still = sceneSvg(PALETTES.gold, { mode: 'reading', motion: false, layout: 'right' })
+  expect(still.includes('@keyframes')).toBe(false)
+  expect(still.includes('animation:')).toBe(false)
+  expect(still.includes('.core{transform:scale(.97)}')).toBe(true)
+  expect(sceneSvg(PALETTES.gold, { mode: 'reading', layout: 'right' }).includes('@keyframes')).toBe(true)
+})
+
+test('/rafael changes a setting at once and stores it', async ($, on) => {
+  mock.store(on, { settings: { ...DEFAULTS, sensei: false } })
+  on('command.register', () => ({ value: { command: 'rafael' } }))
+  on('tool.register', () => ({ value: { tool: 'mcp__rafael-core__spike' } }))
+  on('theme.set', () => ({ value: { isDrawn: true, requestId: 't' } }) as never)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start(START)
+  const shown = await $.command.run({ command: 'rafael', args: 'motion off', ...CMD })
+  expect(shown.text?.includes('Motion: off')).toBe(true)
+  expect(shown.text?.includes('Call me Sensei: off')).toBe(true)
+  const after = await $.command.run({ command: 'rafael', args: 'palette teal', ...CMD })
+  expect(after.text?.includes('Motion: off')).toBe(true)
+  expect(after.text?.includes('Wise One teal')).toBe(true)
+  const bad = await $.command.run({ command: 'rafael', args: 'palette pink', ...CMD })
+  expect(bad.text?.startsWith('palette takes gold or teal')).toBe(true)
+})

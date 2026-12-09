@@ -34,13 +34,16 @@ export function layout(base: string, windows: boolean, root: string, data: strin
   }
 }
 
-export async function resolvePaths($: EngineInterface): Promise<Paths> {
+/** `lemo` is the owner's folder setting; empty, it is found from the environment. */
+export async function resolvePaths($: EngineInterface, lemo = ''): Promise<Paths> {
   const root = $.plugin.root
   const windows = isWindows(root)
+  const env = await $.process.hookEnv()
+  const data = env.CLAUDE_PLUGIN_DATA ?? `${root}/.data`
+  if (lemo) return layout(lemo.replace(/[\\/]+$/, ''), windows, root, data)
   const probe = windows
     ? ['cmd.exe', '/d', '/c', 'if defined LEMO_OPUSCAR_HOME (echo %LEMO_OPUSCAR_HOME%) else (echo %USERPROFILE%\\lemo-opuscar)']
     : ['sh', '-c', 'printf %s "${LEMO_OPUSCAR_HOME:-$HOME/lemo-opuscar}"']
   const r = await $.process.run(probe, { timeoutMs: 5000 })
-  const env = await $.process.hookEnv()
-  return layout(r.stdout.trim(), windows, root, env.CLAUDE_PLUGIN_DATA ?? `${root}/.data`)
+  return layout(r.stdout.trim(), windows, root, data)
 }
