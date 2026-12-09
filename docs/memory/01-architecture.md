@@ -1,0 +1,52 @@
+# Rafael Core Architecture
+
+**Product:** Rafael Core · the Rafael Voice Core from the TV launcher, inside Claude: theme, animated core and spoken replies
+**Updated:** 2026-12-09 21:41:32 (initial scaffold)
+**PRD:** `docs/rafael-core/01-prd.md` · **Plan:** `docs/rafael-core/02-delivery-plan.md` · **Journey:** PRD section 6.4 (ADR-009)
+**Read when:** before a change that adds, moves or connects modules, hooks, the bridge or assets. Open the module file the task touches.
+
+---
+
+## Product Priorities (north star)
+
+1. Rafael feels like the launcher: same look, same voice, Japanese with English subtitles by default.
+2. Speech arrives within a few seconds of a reply and never blocks Claude.
+3. Works on Windows 11 first and on macOS and Linux without code changes.
+
+## 1. Surfaces
+
+| Surface | Where | Audience | Status |
+|---|---|---|---|
+| Desktop theme and backdrop core | Claude desktop app (Code tab) | owner | planned |
+| HUD overlay or pane | same | owner | planned (ADR-006) |
+| Terminal core row | `claude` in a terminal | owner | planned (ADR-008) |
+
+## 2. Stack
+
+- **Mod:** Claude hooks module in TypeScript (`mod/hooks/register.tsx`), API from the `claude-code` types
+- **Voice bridge:** Python 3.12, `kokoro_onnx` in `C:\Users\Bhurn\lemo-opuscar\.venv`; Japanese phonemes from misaki in `javenv` (ADR-003)
+- **Summary model:** cheapest Claude model through `$.model`, only for replies with no glossary match (ADR-005)
+- **Assets:** copied from `C:\System\rafael-launcher` (ADR-002)
+- **Hosting:** private GitHub repo `bhurn02/rafael-core`, installed as a plugin
+
+## 3. Code Structure
+
+```text
+mod/        the Claude mod: manifest, hooks, types, assets (voice clips, fonts)
+bridge/     Python TTS bridge: text + voice in, WAV + envelope out
+docs/       PRD, delivery plan, ICM memory
+```
+
+## Module map
+
+| Module | Holds | File |
+|---|---|---|
+| mod | Theme, backdrop, HUD, terminal row, state machine, settings | added as `architecture/mod.md` once its notes outgrow one line |
+| bridge | Kokoro rendering and envelopes | added as `architecture/bridge.md` when needed |
+
+## 4. Related Memory & Specs
+
+- Decisions: `docs/memory/02-decisions.md`
+- Rules: `docs/memory/03-rules.md`
+- Sprint: `docs/memory/04-current-sprint.md`
+- Backlog: `docs/memory/05-backlog.md`

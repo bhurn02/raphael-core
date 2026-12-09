@@ -1,0 +1,46 @@
+# Log files
+*.log
+**/*.log
+
+# Temporary and backup files
+*.tmp
+*.backup
+*.bak
+*.bak-*
+
+# Local secrets (never commit)
+.env
+.env.local
+.env*.local
+
+# Knowledge Graph Outputs
+graphify-out/
+.code-review-graph/
+
+# Git worktrees
+.worktrees/
+
+# Agent scratch
+.superpowers/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Node.js (mod tooling)
+node_modules/
+**/node_modules/
+*.tsbuildinfo
+coverage/
+
+# Engine-written mod types
+mod/.claude-plugin/types/
+
+# Python (bridge)
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Rendered speech (made at runtime)
+bridge/out/

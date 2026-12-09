@@ -1,0 +1,47 @@
+templates/
+template/
+node_modules/
+dist/
+build/
+out/
+coverage/
+.git/
+.worktrees/
+graphify-out/
+.code-review-graph/
+.superpowers/
+__pycache__/
+.venv/
+mod/.claude-plugin/types/
+
+# Lockfiles and build info (package.json and tsconfig.json stay indexed)
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+*.tsbuildinfo
+
+# Secrets
+.env
+.env*
+
+# Binary, media, and office files
+*.pdf
+*.docx
+*.doc
+*.txt
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.mp4
+*.mp3
+*.ogg
+*.wav
+*.woff
+*.woff2
+*.ttf
+*.xlsx
+*.csv
+*.yaml
+*.yml

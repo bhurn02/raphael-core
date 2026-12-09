@@ -1,0 +1,13 @@
+# Rafael Core Backlog (Future Phases)
+
+**Updated:** 2026-12-09 21:41:32
+**Priority flags:** Green = Core · Yellow = Post-Core · Red = Nice-to-Have
+
+---
+
+| ID | Item | Priority | Source |
+|---|---|---|---|
+| BL-VOICE-001 | Always-listening helper: local speech-to-text, core reacts to the owner's voice level | Yellow | PRD section 10, ADR-007 |
+| BL-VOICE-002 | More recorded glossary lines for common Claude replies | Yellow | ADR-005 |
+| BL-UI-001 | Editor (VS Code) surface beyond the terminal row | Red | PRD section 4 non-goals |
+| BL-REL-001 | Public release decision and launch | Red | PRD section 8 |

@@ -1,0 +1,20 @@
+# Rafael Core Decisions (index)
+
+**Updated:** 2026-12-09 21:41:32 (initial ADR set from the PRD)
+**Read when:** before changing behavior, structure or a rule; before starting a batch (search the Status column for `queued`).
+**Detail:** one file per decision in `decisions/`. Open only the rows the task touches.
+
+**Status vocabulary:** `proposed` · `accepted` (in force, nothing pending) · `queued` (accepted, not built; Target names the batch or backlog id, and the row is listed in `00-index.md` "Now") · `built <commit>` · `superseded by ADR-NNN` · `rejected`.
+
+| ADR | Date | Title | Status | Target |
+|---|---|---|---|---|
+| [ADR-001](decisions/ADR-001-mod-plus-python-bridge.md) | 2026-12-09 | Build as a Claude mod plus a Python TTS bridge | accepted | |
+| [ADR-002](decisions/ADR-002-reuse-launcher-no-redesign.md) | 2026-12-09 | Reuse the launcher's look and voice; no redesign | accepted | |
+| [ADR-003](decisions/ADR-003-local-kokoro-venvs.md) | 2026-12-09 | Local Kokoro from the existing venvs, paths as settings | accepted | |
+| [ADR-004](decisions/ADR-004-japanese-default-english-subtitles.md) | 2026-12-09 | Japanese voice by default with English subtitles | accepted | |
+| [ADR-005](decisions/ADR-005-glossary-first-haiku-fallback.md) | 2026-12-09 | Glossary first, cheapest model for the rest | accepted | |
+| [ADR-006](decisions/ADR-006-core-in-backdrop-pane-fallback.md) | 2026-12-09 | Voice Core in a full-window backdrop, pane as fallback | accepted | |
+| [ADR-007](decisions/ADR-007-mic-through-dictation.md) | 2026-12-09 | Microphone through the app's dictation | accepted | |
+| [ADR-008](decisions/ADR-008-terminal-core-row.md) | 2026-12-09 | Terminal gets a simple core row and a per-OS player | accepted | |
+| [ADR-009](decisions/ADR-009-state-map-replaces-user-journey.md) | 2026-12-09 | PRD state map replaces the user journey | accepted | |
+| [ADR-010](decisions/ADR-010-original-art-and-voice.md) | 2026-12-09 | Original art and voice only | accepted | |

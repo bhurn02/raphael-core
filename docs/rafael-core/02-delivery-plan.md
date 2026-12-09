@@ -1,0 +1,76 @@
+# Rafael Core Delivery Plan
+
+**Version:** 0.1 · **Updated:** 2026-12-09 21:33:19 · **Status:** Draft · **Source:** `01-prd.md` (locked 2026-12-09), section 6.4 in place of a user journey
+
+Each phase ends with working software that can be checked on this PC. The mod lives in `mod/` (`.claude-plugin/plugin.json`, `hooks/hooks.json`, `hooks/register.tsx`, `types/index.d.ts`); the TTS bridge lives in `bridge/`. Checks per task: `claude plugin validate mod`, `tsc -p mod`, `claude plugin test mod`, plus the hand check named.
+
+## Phase 0: Scaffold and tooling (N3, N4)
+
+| Task | Files | Check |
+|---|---|---|
+| 0.1 ICM scaffold: memory, rules, ignores | `CLAUDE.md`, `.cursor/rules/icm-memory.mdc`, `docs/memory/*`, ignore files | `icm_check.py --strict` |
+| 0.2 Graphs | `graphify-out/`, `.code-review-graph/` (ignored) | `graphify update .`, `code-review-graph status` |
+| 0.3 Keep the Japanese venv: rebuild the existing `javenv` (temp scratchpad) at a durable path beside the Kokoro venv from its own package list (`pip freeze`); the old one is left as it is | none in repo; path recorded in `docs/memory/01-architecture.md` | `python -c "import misaki, pyopenjtalk"` prints nothing |
+
+## Phase 1: Spike (answers PRD open questions 3, 4, 5)
+
+| Task | Files | Check |
+|---|---|---|
+| 1.1 Mod skeleton that loads | `mod/**` | Mod listed as enabled, `validate` clean |
+| 1.2 Audio on Windows desktop: play `boot.ogg` (asset) and a base64 WAV | `mod/hooks/register.tsx`, `mod/assets/voice/boot.ogg` | Heard in the desktop app; result in an ADR |
+| 1.3 Backdrop pulse: core SVG redrawn from an envelope at 15 and 30 fps | `mod/hooks/backdrop.tsx` | Smooth or not, CPU noted; decides backdrop or pane (ADR) |
+| 1.4 Dictation vs typing in `prompt.change` | `mod/hooks/register.tsx` | Log of origins while dictating |
+
+## Phase 2: Look (D1, D2, D3)
+
+| Task | Files | Check |
+|---|---|---|
+| 2.1 Theme from launcher tokens with `makeColors`, gold and teal | `mod/hooks/look.ts`, `mod/hooks/make-colors.*` | No "Desktop won't paint" line |
+| 2.2 Core scene ported from `web/voice-core/voice-core.js`, framed like a full-window scene | `mod/hooks/backdrop.tsx` | Under 131,072 chars; reduced motion shows a still core |
+| 2.3 HUD: title, state label, subtitle strip with tag and level bars (backdrop or pane per 1.3) | `mod/hooks/hud.tsx` | All three states drawn from a test |
+
+## Phase 3: Voice (D4, D5, D7, D9)
+
+| Task | Files | Check |
+|---|---|---|
+| 3.1 Bridge: text + voice in, WAV + envelope out (`af_heart`, `jf_alpha` through misaki) | `bridge/speak.py` | Renders one English and one Japanese line; envelope matches the launcher's `env.txt` rule |
+| 3.2 Glossary: launcher lines and clips with envelopes | `mod/assets/voice/*`, `mod/hooks/glossary.ts` | A matching reply plays the clip, no model call |
+| 3.3 Haiku summary: subtitle, tag, Japanese line | `mod/hooks/summary.ts` | One call per unmatched reply; JSON shape tested |
+| 3.4 Reply flow and state machine from PRD 6.4, cut-off on new prompt, failure fallbacks | `mod/hooks/register.tsx` | Test per state and failure row |
+| 3.5 Boot line at session start (`boot_ja` with Sensei) | same | Heard at start |
+
+## Phase 4: Settings (D6)
+
+| Task | Files | Check |
+|---|---|---|
+| 4.1 Settings in `$.store`: voice, Call me Sensei (on), motion, palette, venv path | `mod/types/index.d.ts`, `mod/hooks/settings.ts` | Survive a restart |
+| 4.2 `/rafael` command | same | Each toggle applies at once (PRD 6.3) |
+
+## Phase 5: Terminal (D8)
+
+| Task | Files | Check |
+|---|---|---|
+| 5.1 `AbovePrompt` row: core (Raster or block characters), state, subtitle | `mod/hooks/terminal.tsx` | Seen in `claude` on Windows Terminal |
+| 5.2 Per-OS player through `$.process` | `mod/hooks/player.ts` | Heard on Windows; macOS and Linux commands unit-tested |
+
+## Phase 6: Other machines and release prep
+
+| Task | Files | Check |
+|---|---|---|
+| 6.1 Setup guide: venv, packages, model download, settings | `README.md` | Followed on a clean venv |
+| 6.2 Marketplace manifest for the private repo | `.claude-plugin/marketplace.json` | `/plugin install` from the repo works |
+
+## ADR drafts (written to `docs/memory/decisions/` in N3)
+
+| ADR | Decision |
+|---|---|
+| ADR-001 | Build as a Claude mod (hooks module) plus a Python TTS bridge, not a separate app |
+| ADR-002 | Reuse the launcher's look, geometry, voice lines and clips; new parts use the launcher's skills (no redesign) |
+| ADR-003 | Kokoro local TTS from the lemo-opuscar venv, path as a setting; Japanese through misaki phonemes (launcher ADR-010) |
+| ADR-004 | Japanese voice by default with English subtitles; Call me Sensei on by default, off means English voice |
+| ADR-005 | Glossary first, Haiku only for replies with no matching line |
+| ADR-006 | Core in a full-window backdrop; side pane as the fallback (Phase 1.3 confirms) |
+| ADR-007 | Mic through the app's dictation; no raw audio capture in v0.1; an always-listening helper stays in the backlog |
+| ADR-008 | Terminal gets a simple core row and plays audio through a per-OS player |
+| ADR-009 | User journey (U1, U2) replaced by PRD 6.4, approved by the owner: one user, no menus, no routes |
+| ADR-010 | Original art and voice only (launcher ADR-006 carried over) |
