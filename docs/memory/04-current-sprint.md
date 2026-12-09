@@ -1,6 +1,6 @@
 # Rafael Core Current Sprint
 
-**Updated:** 2026-12-09 21:41:32
+**Updated:** 2026-12-09 21:58:02
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -13,7 +13,7 @@
 - [x] Delivery plan and ADR-001 to ADR-010 approved (2026-12-09 21:41:32)
 - [x] ICM scaffold committed
 - [x] graphify and code-review-graph initialized
-- [ ] Japanese venv rebuilt at a durable path (plan task 0.3)
+- [x] Japanese venv rebuilt at a durable path (plan task 0.3, [log](log/2026-12.md))
 
 ## Next: Phase 1, Spike (audio on Windows, backdrop pulse, dictation)
 
@@ -47,7 +47,7 @@
 - Audio playback in the Windows desktop app untested (PRD open question 3, plan 1.2)
 - Backdrop pulse smoothness (PRD open question 4, plan 1.3)
 - Dictation vs typing in `prompt.change` (PRD open question 5, plan 1.4)
-- `javenv` lives in a temp scratchpad; rebuild it durably (plan 0.3)
+- pyopenjtalk-plus prints an ONNX Runtime warning to stdout on import; the Phase 2 bridge must keep stdout clean ([log](log/2026-12.md))
 
 ## Guardrails
 

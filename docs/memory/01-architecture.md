@@ -24,7 +24,7 @@
 ## 2. Stack
 
 - **Mod:** Claude hooks module in TypeScript (`mod/hooks/register.tsx`), API from the `claude-code` types
-- **Voice bridge:** Python 3.12, `kokoro_onnx` in `C:\Users\Bhurn\lemo-opuscar\.venv`; Japanese phonemes from misaki in `javenv` (ADR-003)
+- **Voice bridge:** Python 3.12, `kokoro_onnx` in `C:\Users\Bhurn\lemo-opuscar\.venv`; Japanese phonemes from misaki in `C:\Users\Bhurn\lemo-opuscar\.venv-ja` (Python 3.12.3, rebuilt 2026-12-09 from the old `javenv` freeze, kept out of that repo by its local `.git/info/exclude`; ADR-003); both paths are settings on other machines
 - **Summary model:** cheapest Claude model through `$.model`, only for replies with no glossary match (ADR-005)
 - **Assets:** copied from `C:\System\rafael-launcher` (ADR-002)
 - **Hosting:** private GitHub repo `bhurn02/rafael-core`, installed as a plugin
