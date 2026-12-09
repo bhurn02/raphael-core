@@ -18,9 +18,9 @@
 | [ADR-008](decisions/ADR-008-terminal-core-row.md) | 2026-12-09 | Terminal gets a simple core row and a per-OS player | accepted | |
 | [ADR-009](decisions/ADR-009-state-map-replaces-user-journey.md) | 2026-12-09 | PRD state map replaces the user journey | accepted | |
 | [ADR-010](decisions/ADR-010-original-art-and-voice.md) | 2026-12-09 | Original art and voice only | accepted | |
-| [ADR-011](decisions/ADR-011-audio-through-os-player.md) | 2026-12-09 | Audio through a per-OS player on every surface | accepted | |
+| [ADR-011](decisions/ADR-011-audio-through-os-player.md) | 2026-12-09 | Audio through a per-OS player on every surface | built 349162b | |
 | [ADR-012](decisions/ADR-012-backdrop-pulse-by-css-keyframes.md) | 2026-12-09 | Backdrop pulse baked into CSS keyframes, not timed redraws | built 3e46642 | |
 | [ADR-013](decisions/ADR-013-listening-state-on-desktop.md) | 2026-12-09 | READING with an affirmative on send; LISTENING only with the mic | accepted | |
 | [ADR-014](decisions/ADR-014-hud-band-outlined-fonts.md) | 2026-12-09 | HUD in the band above the prompt, text as outlined launcher fonts | built 3e46642 | |
 | [ADR-015](decisions/ADR-015-core-in-right-margin.md) | 2026-12-09 | The core sits in the right margin of the backdrop | built 3e46642 | |
-| [ADR-016](decisions/ADR-016-warm-bridge-inside-the-mod.md) | 2026-12-09 | A warm voice bridge that ships inside the mod | accepted | |
+| [ADR-016](decisions/ADR-016-warm-bridge-inside-the-mod.md) | 2026-12-09 | A warm voice bridge that ships inside the mod | built 349162b | |
