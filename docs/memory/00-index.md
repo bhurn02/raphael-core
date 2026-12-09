@@ -17,7 +17,7 @@
 
 ## Now
 
-- **Active:** Phase 2 look done (ADR-014, ADR-015); next Phase 3 Voice in `docs/rafael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
+- **Active:** Phase 3 voice done (ADR-016); next Phase 4 Settings in `docs/rafael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
 - **Queued decisions:** none
 - **Open items:** 4 in `04-current-sprint.md`
 
@@ -25,7 +25,7 @@
 
 - **Test data:** one glossary reply (boot) and one unmatched reply, each with Sensei on and off
 - **Dev loading:** a junction in the session's `~/.claude/dev-mods/<session>/rafael-core` pointing at `mod/` hot-reloads it
-- **Gate:** `claude plugin validate mod` · `tsc -p mod` · `claude plugin test mod` · `python -m pytest bridge`
+- **Gate:** `claude plugin validate mod` · `tsc -p mod` · `claude plugin test mod` · `<Kokoro venv python> -m unittest discover -s mod/bridge/tests`
 - **Launcher:** `C:\System\rafael-launcher` is the source of truth for look and voice (ADR-002)
 
 ## Writing memory

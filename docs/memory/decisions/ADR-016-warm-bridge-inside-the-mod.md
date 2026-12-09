@@ -1,0 +1,8 @@
+# ADR-016: A warm voice bridge that ships inside the mod
+
+**Date:** 2026-12-09 23:01:06 · **Status:** accepted
+
+- **Context:** Phase 3.1. A fresh Kokoro process takes about 1.8 s to load and 3.1 s for its first line, plus 0.8 s for Japanese phonemes, which misses the "within a few seconds" goal (PRD 9). `$.process.spawn` writes standard input once, so a child cannot be fed lines over a pipe. The plugin installs from `mod/`, so code outside it does not travel. The Kokoro and Japanese packages live in two venvs (ADR-003).
+- **Decision:** The bridge is `mod/bridge/rafael_bridge.py`, run by the Kokoro venv's Python. At session start the mod starts it in `serve` mode; it loads Kokoro once and keeps a `ja_phonemes.py` helper running in the Japanese venv (misaki JAG2P, its ONNX warning kept off stdout). Requests and results are files in the plugin's data folder (`bridge/<id>.req.json` to `<id>.wav` and `<id>.res.json`); a `ready.json` heartbeat every 2 s lets a reloaded mod reuse a running bridge; it exits after 30 idle minutes or on a `stop` file. A one-shot `render` mode stays for tools and checks. Venv and model paths follow lemo-opuscar's own convention (LEMO_OPUSCAR_HOME or the home folder's `lemo-opuscar`) until Phase 4 makes them settings.
+- **Rejected:** One process per line (5 to 6 s); a local HTTP server (rule 2.1 allows no network but the summary call); the bridge in the repo's `bridge/` (not installed with the plugin).
+- **Consequences:** Warm lines render in 0.7 to 1.5 s; a reply speaks about 3.9 s after it ends (summary plus render). The gate's bridge step runs the tests with the Kokoro venv's Python through unittest, since no Python here has pytest.

@@ -23,3 +23,4 @@
 | [ADR-013](decisions/ADR-013-listening-state-on-desktop.md) | 2026-12-09 | READING with an affirmative on send; LISTENING only with the mic | accepted | |
 | [ADR-014](decisions/ADR-014-hud-band-outlined-fonts.md) | 2026-12-09 | HUD in the band above the prompt, text as outlined launcher fonts | built 3e46642 | |
 | [ADR-015](decisions/ADR-015-core-in-right-margin.md) | 2026-12-09 | The core sits in the right margin of the backdrop | built 3e46642 | |
+| [ADR-016](decisions/ADR-016-warm-bridge-inside-the-mod.md) | 2026-12-09 | A warm voice bridge that ships inside the mod | accepted | |

@@ -38,7 +38,7 @@
 
 ## 6. Quick Pre-Merge Checklist
 
-- [ ] Gate passes: `claude plugin validate mod` · `tsc -p mod` · `claude plugin test mod` · `python -m pytest bridge`
+- [ ] Gate passes: `claude plugin validate mod` · `tsc -p mod` · `claude plugin test mod` · `<Kokoro venv python> -m unittest discover -s mod/bridge/tests`
 - [ ] No CDN links, em or en dashes, or banned gradients in the diff
 - [ ] Memory files updated
 - [ ] Graphs rebuilt at wrap-up

@@ -9,6 +9,7 @@ declare module 'claude-code' {
       sub: Shaped<Caption | null>
       speech: Shaped<Speech | null>
       project: Shaped<string>
+      attention: Shaped<boolean>
     }
   }
 }

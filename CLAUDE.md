@@ -30,7 +30,7 @@ Before the first change of a session, read `docs/memory/04-current-sprint.md` an
 ## Mission & Definition of Done
 - Execute tasks strictly aligned with `docs/memory/04-current-sprint.md` and the active branch scope.
 - Preserve architectural patterns and prevent breaking dependencies identified in the knowledge graph.
-- Done means: the gate passes (`claude plugin validate mod` · `tsc -p mod` · `claude plugin test mod` · `python -m pytest bridge`), the change is verified in the running app, and memory is updated.
+- Done means: the gate passes (`claude plugin validate mod` · `tsc -p mod` · `claude plugin test mod` · `<Kokoro venv python> -m unittest discover -s mod/bridge/tests`), the change is verified in the running app, and memory is updated.
 
 ## Session Wrap-Up Protocol
 Before completing any task or making a git commit, execute in order:

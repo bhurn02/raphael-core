@@ -23,7 +23,11 @@
 
 - [x] 2.1 to 2.3 look ([log](log/2026-12.md)): launcher theme colors (gold, teal), Voice Core ported from the artboard with keyframe pulse, core in the right margin (ADR-015), HUD band with outlined fonts (ADR-014)
 
-## Next: Phase 3, Voice
+## Active: Phase 3, Voice
+
+- [x] 3.1 to 3.6 voice ([log](log/2026-12.md)): warm Kokoro bridge inside the mod (ADR-016), launcher clips as WAV with `ack` / `ack_ja` cut from `analysis` (Whisper-checked), Haiku summary, reply flow, boot line, per-OS player (ADR-011)
+
+## Next: Phase 4, Settings
 
 ## project-studio
 
