@@ -1,6 +1,6 @@
 # 00 Memory Index (always loaded)
 
-**Updated:** 2026-12-09 21:58:02
+**Updated:** 2026-12-09 22:23:50
 **How it works:** like a skill. This file and `03-rules.md` load every session through `CLAUDE.md`. The index files below hold one line per item; detail files open only when the task touches them.
 
 ## Files
@@ -17,13 +17,14 @@
 
 ## Now
 
-- **Active:** Phase 1 spike in `docs/rafael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
+- **Active:** Phase 1 spike done (ADR-011, ADR-012); next Phase 2 Look in `docs/rafael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
 - **Queued decisions:** none
 - **Open items:** 4 in `04-current-sprint.md`
 
 ## Conventions
 
 - **Test data:** one glossary reply (boot) and one unmatched reply, each with Sensei on and off
+- **Dev loading:** a junction in the session's `~/.claude/dev-mods/<session>/rafael-core` pointing at `mod/` hot-reloads it
 - **Gate:** `claude plugin validate mod` · `tsc -p mod` · `claude plugin test mod` · `python -m pytest bridge`
 - **Launcher:** `C:\System\rafael-launcher` is the source of truth for look and voice (ADR-002)
 

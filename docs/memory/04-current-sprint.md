@@ -1,6 +1,6 @@
 # Rafael Core Current Sprint
 
-**Updated:** 2026-12-09 21:58:02
+**Updated:** 2026-12-09 22:23:50
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -15,7 +15,11 @@
 - [x] graphify and code-review-graph initialized
 - [x] Japanese venv rebuilt at a durable path (plan task 0.3, [log](log/2026-12.md))
 
-## Next: Phase 1, Spike (audio on Windows, backdrop pulse, dictation)
+## Active: Phase 1, Spike
+
+- [x] 1.1 to 1.4 spike run in the desktop app ([log](log/2026-12.md)): audio through a per-OS player (ADR-011), pulse by CSS keyframes in the backdrop (ADR-012), no `prompt.change` on the desktop; owner chose READING with an affirmative on send, LISTENING only with the mic (ADR-013)
+
+## Next: Phase 2, Look
 
 ## project-studio
 
@@ -44,9 +48,9 @@
 
 ## Open items
 
-- Audio playback in the Windows desktop app untested (PRD open question 3, plan 1.2)
-- Backdrop pulse smoothness (PRD open question 4, plan 1.3)
-- Dictation vs typing in `prompt.change` (PRD open question 5, plan 1.4)
+- Mic toggle not visible to mods, so LISTENING is dormant (BL-VOICE-003)
+- Keyframe pulse smoothness and sync to be checked by eye in Phase 2.2 (ADR-012)
+- Dictation not tested by voice; terminal `prompt.change` origins untested
 - pyopenjtalk-plus prints an ONNX Runtime warning to stdout on import; the Phase 2 bridge must keep stdout clean ([log](log/2026-12.md))
 
 ## Guardrails

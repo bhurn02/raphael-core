@@ -34,10 +34,11 @@ Each phase ends with working software that can be checked on this PC. The mod li
 | Task | Files | Check |
 |---|---|---|
 | 3.1 Bridge: text + voice in, WAV + envelope out (`af_heart`, `jf_alpha` through misaki) | `bridge/speak.py` | Renders one English and one Japanese line; envelope matches the launcher's `env.txt` rule |
-| 3.2 Glossary: launcher lines and clips with envelopes | `mod/assets/voice/*`, `mod/hooks/glossary.ts` | A matching reply plays the clip, no model call |
+| 3.2 Glossary: launcher lines and clips with envelopes, plus `ack` / `ack_ja` trimmed from the launcher's `analysis` clips (ADR-013) | `mod/assets/voice/*`, `mod/hooks/glossary.ts` | A matching reply plays the clip, no model call |
 | 3.3 Haiku summary: subtitle, tag, Japanese line | `mod/hooks/summary.ts` | One call per unmatched reply; JSON shape tested |
-| 3.4 Reply flow and state machine from PRD 6.4, cut-off on new prompt, failure fallbacks | `mod/hooks/register.tsx` | Test per state and failure row |
+| 3.4 Reply flow and state machine from PRD 6.4 (STANDBY, READING, SPEAKING; LISTENING dormant), affirmative on submit, cut-off on new prompt, failure fallbacks | `mod/hooks/register.tsx` | Test per state and failure row |
 | 3.5 Boot line at session start (`boot_ja` with Sensei) | same | Heard at start |
+| 3.6 Per-OS player through `$.process`, moved here from 5.2 (ADR-011) | `mod/hooks/player.ts` | Heard on Windows (peak meter); macOS and Linux commands unit-tested |
 
 ## Phase 4: Settings (D6)
 
@@ -51,7 +52,7 @@ Each phase ends with working software that can be checked on this PC. The mod li
 | Task | Files | Check |
 |---|---|---|
 | 5.1 `AbovePrompt` row: core (Raster or block characters), state, subtitle | `mod/hooks/terminal.tsx` | Seen in `claude` on Windows Terminal |
-| 5.2 Per-OS player through `$.process` | `mod/hooks/player.ts` | Heard on Windows; macOS and Linux commands unit-tested |
+| 5.2 Terminal playback through the 3.6 player | `mod/hooks/terminal.tsx` | Heard in `claude` on Windows Terminal |
 
 ## Phase 6: Other machines and release prep
 
@@ -69,8 +70,8 @@ Each phase ends with working software that can be checked on this PC. The mod li
 | ADR-003 | Kokoro local TTS from the lemo-opuscar venv, path as a setting; Japanese through misaki phonemes (launcher ADR-010) |
 | ADR-004 | Japanese voice by default with English subtitles; Call me Sensei on by default, off means English voice |
 | ADR-005 | Glossary first, Haiku only for replies with no matching line |
-| ADR-006 | Core in a full-window backdrop; side pane as the fallback (Phase 1.3 confirms) |
-| ADR-007 | Mic through the app's dictation; no raw audio capture in v0.1; an always-listening helper stays in the backlog |
+| ADR-006 | Core in a full-window backdrop; side pane as the fallback (Phase 1.3 confirmed the backdrop, ADR-012) |
+| ADR-007 | Mic through the app's dictation; no raw audio capture in v0.1; an always-listening helper stays in the backlog (LISTENING narrowed by ADR-013) |
 | ADR-008 | Terminal gets a simple core row and plays audio through a per-OS player |
 | ADR-009 | User journey (U1, U2) replaced by PRD 6.4, approved by the owner: one user, no menus, no routes |
 | ADR-010 | Original art and voice only (launcher ADR-006 carried over) |

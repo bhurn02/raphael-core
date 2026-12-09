@@ -1,7 +1,7 @@
 # Rafael Core Architecture
 
 **Product:** Rafael Core · the Rafael Voice Core from the TV launcher, inside Claude: theme, animated core and spoken replies
-**Updated:** 2026-12-09 21:41:32 (initial scaffold)
+**Updated:** 2026-12-09 22:19:02 (Phase 1 spike)
 **PRD:** `docs/rafael-core/01-prd.md` · **Plan:** `docs/rafael-core/02-delivery-plan.md` · **Journey:** PRD section 6.4 (ADR-009)
 **Read when:** before a change that adds, moves or connects modules, hooks, the bridge or assets. Open the module file the task touches.
 
@@ -26,7 +26,8 @@
 - **Mod:** Claude hooks module in TypeScript (`mod/hooks/register.tsx`), API from the `claude-code` types
 - **Voice bridge:** Python 3.12, `kokoro_onnx` in `C:\Users\Bhurn\lemo-opuscar\.venv`; Japanese phonemes from misaki in `C:\Users\Bhurn\lemo-opuscar\.venv-ja` (Python 3.12.3, rebuilt 2026-12-09 from the old `javenv` freeze, kept out of that repo by its local `.git/info/exclude`; ADR-003); both paths are settings on other machines
 - **Summary model:** cheapest Claude model through `$.model`, only for replies with no glossary match (ADR-005)
-- **Assets:** copied from `C:\System\rafael-launcher` (ADR-002)
+- **Assets:** copied from `C:\System\rafael-launcher` (ADR-002); clips played as WAV (ADR-011)
+- **Audio out:** `$.process` runs a per-OS player (Windows `powershell.exe` SoundPlayer); `$.audio.play` is silent on Windows in this build
 - **Hosting:** private GitHub repo `bhurn02/rafael-core`, installed as a plugin
 
 ## 3. Code Structure
@@ -41,7 +42,7 @@ docs/       PRD, delivery plan, ICM memory
 
 | Module | Holds | File |
 |---|---|---|
-| mod | Theme, backdrop, HUD, terminal row, state machine, settings | added as `architecture/mod.md` once its notes outgrow one line |
+| mod | Spike today: `/rafael-spike` and tool `spike`, backdrop core, envelope, WAV tone; later theme, HUD, terminal row, state machine, settings. Audio through a per-OS player (ADR-011), pulse by CSS keyframes (ADR-012) | added as `architecture/mod.md` once its notes outgrow one line |
 | bridge | Kokoro rendering and envelopes | added as `architecture/bridge.md` when needed |
 
 ## 4. Related Memory & Specs

@@ -1,6 +1,6 @@
 # Rafael Core Decisions (index)
 
-**Updated:** 2026-12-09 21:41:32 (initial ADR set from the PRD)
+**Updated:** 2026-12-09 22:23:50 (ADR-013 accepted by the owner)
 **Read when:** before changing behavior, structure or a rule; before starting a batch (search the Status column for `queued`).
 **Detail:** one file per decision in `decisions/`. Open only the rows the task touches.
 
@@ -18,3 +18,6 @@
 | [ADR-008](decisions/ADR-008-terminal-core-row.md) | 2026-12-09 | Terminal gets a simple core row and a per-OS player | accepted | |
 | [ADR-009](decisions/ADR-009-state-map-replaces-user-journey.md) | 2026-12-09 | PRD state map replaces the user journey | accepted | |
 | [ADR-010](decisions/ADR-010-original-art-and-voice.md) | 2026-12-09 | Original art and voice only | accepted | |
+| [ADR-011](decisions/ADR-011-audio-through-os-player.md) | 2026-12-09 | Audio through a per-OS player on every surface | accepted | |
+| [ADR-012](decisions/ADR-012-backdrop-pulse-by-css-keyframes.md) | 2026-12-09 | Backdrop pulse baked into CSS keyframes, not timed redraws | accepted | |
+| [ADR-013](decisions/ADR-013-listening-state-on-desktop.md) | 2026-12-09 | READING with an affirmative on send; LISTENING only with the mic | accepted | |

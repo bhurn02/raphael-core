@@ -1,0 +1,6 @@
+{
+  "name": "rafael-core",
+  "version": "0.1.0",
+  "description": "Rafael Voice Core inside Claude: theme, animated core and spoken replies (Phase 1 spike)",
+  "types": "./types/index.d.ts"
+}
