@@ -38,9 +38,9 @@
 | U1 | skipped | | replaced by PRD 6.4 (ADR-009) |
 | U2 | skipped | | replaced by PRD 6.4 (ADR-009) |
 | N2 | done | | plan and ADR-001 to ADR-010 approved |
-| N3 | done | | ICM scaffold, icm_check current |
-| N4 | done | | graphs built (0 nodes, no code yet); MCP registration not run |
-| N5 | pending | | handoff |
+| N3 | done | 7d28df7 | ICM scaffold, icm_check current |
+| N4 | done | 7d28df7 | graphs built (0 nodes, no code yet); MCP registration not run |
+| N5 | done | 8621bba | handoff: next is Phase 0.3 then the Phase 1 spike |
 
 ## Open items
 

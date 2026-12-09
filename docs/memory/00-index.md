@@ -17,7 +17,7 @@
 
 ## Now
 
-- **Active:** Phase 0 (scaffold and tooling), then the Phase 1 spike in `docs/rafael-core/02-delivery-plan.md`
+- **Active:** Phase 0.3 (move `javenv` to a durable path), then the Phase 1 spike in `docs/rafael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
 - **Queued decisions:** none
 - **Open items:** 4 in `04-current-sprint.md`
 
