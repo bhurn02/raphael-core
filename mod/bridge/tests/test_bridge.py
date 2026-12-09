@@ -79,6 +79,27 @@ class Protocol(unittest.TestCase):
             self.assertFalse(t.is_alive())
             self.assertFalse((q / 'ready.json').exists())
 
+    def test_half_written_request_waits_then_answers(self):
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d)
+            req = q / 'c.req.json'
+            req.write_text('')
+            render = lambda text, voice, out: {'wav': str(out), 'env': [], 'seconds': 0.0, 'text': text}
+            self.assertFalse(rb.answer(q, req, render))
+            self.assertFalse((q / 'c.res.json').exists())
+            self.assertTrue(req.exists())
+            req.write_text(json.dumps({'text': 'hi', 'voice': 'af_heart'}))
+            self.assertTrue(rb.answer(q, req, render))
+            self.assertEqual(json.loads((q / 'c.res.json').read_text())['text'], 'hi')
+
+    def test_request_that_never_parses_is_answered_with_an_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d)
+            req = q / 'd.req.json'
+            req.write_text('{')
+            self.assertTrue(rb.answer(q, req, lambda *a: {}, settle=0.0))
+            self.assertIn('JSONDecodeError', json.loads((q / 'd.res.json').read_text())['error'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -111,11 +111,24 @@ class Voice:
         return {'wav': str(out), 'env': envelope(a), 'seconds': round(len(a) / sr, 3)}
 
 
-def answer(queue: Path, req: Path, render) -> None:
-    """Turns one request file into its WAV and result file (written whole, then renamed)."""
+def answer(queue: Path, req: Path, render, settle: float = 2.0) -> bool:
+    """Turns one request file into its WAV and result file (written whole, then renamed).
+
+    The mod writes requests in place, so a file can be seen empty or half written. One that
+    does not parse yet and is younger than `settle` seconds is left for the next poll (False).
+    """
     rid = req.name[: -len('.req.json')]
     try:
-        ask = json.loads(req.read_text(encoding='utf-8'))
+        try:
+            ask = json.loads(req.read_text(encoding='utf-8'))
+        except (ValueError, OSError):
+            try:
+                young = time.time() - req.stat().st_mtime < settle
+            except OSError:
+                young = True
+            if young:
+                return False
+            raise
         result = render(ask['text'], ask['voice'], queue / f'{rid}.wav')
     except Exception as err:
         result = {'error': f'{type(err).__name__}: {err}'}
@@ -123,6 +136,7 @@ def answer(queue: Path, req: Path, render) -> None:
     tmp.write_text(json.dumps(result), encoding='utf-8')
     os.replace(tmp, queue / f'{rid}.res.json')
     req.unlink(missing_ok=True)
+    return True
 
 
 def serve(queue: Path, render, idle: float, poll: float = 0.05) -> None:
@@ -142,10 +156,12 @@ def serve(queue: Path, render, idle: float, poll: float = 0.05) -> None:
                 beat()
                 beat_at = time.monotonic()
             reqs = sorted(queue.glob('*.req.json'), key=lambda p: p.stat().st_mtime)
+            done = 0
             for req in reqs:
-                answer(queue, req, render)
-                last = time.monotonic()
-            if not reqs:
+                if answer(queue, req, render):
+                    done += 1
+                    last = time.monotonic()
+            if not done:
                 time.sleep(poll)
     finally:
         (queue / 'ready.json').unlink(missing_ok=True)
