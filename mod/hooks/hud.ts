@@ -1,0 +1,84 @@
+// The HUD band above the prompt: the artboard's header and caption strip
+// (design/VoiceCore.dc.html) in one row, since the backdrop sits under the
+// app's panels where text would not read (ADR-014).
+
+import type { ScenePalette } from './look'
+import type { CoreMode } from './scene'
+import { fit, measure, textSvg } from './text'
+
+export type Caption = { tag: string; text: string }
+
+export type HudState = {
+  mode: CoreMode
+  project: string
+  sub?: Caption | null
+  attention?: boolean
+  motion?: boolean
+}
+
+export const HUD_W = 960
+export const HUD_H = 64
+
+/** 《 and 》 drawn as strokes, `size` px tall, from x; returns [svg, width]. */
+function bracket(open: boolean, x: number, base: number, size: number, color: string): [string, number] {
+  const w = size * 0.42
+  const h = size * 0.62
+  const top = base - size * 0.72
+  const one = (dx: number) =>
+    open
+      ? `M${(x + dx + w * 0.55).toFixed(1)} ${top.toFixed(1)}L${(x + dx).toFixed(1)} ${(top + h / 2).toFixed(1)}L${(x + dx + w * 0.55).toFixed(1)} ${(top + h).toFixed(1)}`
+      : `M${(x + dx).toFixed(1)} ${top.toFixed(1)}L${(x + dx + w * 0.55).toFixed(1)} ${(top + h / 2).toFixed(1)}L${(x + dx).toFixed(1)} ${(top + h).toFixed(1)}`
+  const d = one(0) + one(w * 0.42)
+  return [`<path d="${d}" fill="none" stroke="${color}" stroke-width="${(size * 0.08).toFixed(1)}" stroke-linejoin="miter"/>`, w + size * 0.12]
+}
+
+export function hudSvg(P: ScenePalette, s: HudState): string {
+  const motion = s.motion ?? true
+  const busy = s.mode !== 'standby'
+  const mid = HUD_H / 2
+  let body = ''
+
+  // Header: RAFAEL and the scan line (artboard: 56 px Light, 22 px tracking; mono 18 px).
+  body += textSvg('light', 'RAFAEL', 18, 30, 26, P.text, 10)
+  const scan = fit('mono', `// CLAUDE · ${s.project.toUpperCase()}`, 11, 200, 1.6)
+  body += textSvg('mono', scan, 19, 50, 11, P.hot, 1.6)
+
+  // Status, right (launcher: SYSTEM NOMINAL in the line color, ATTENTION REQUIRED in gold).
+  const status = s.attention ? 'ATTENTION REQUIRED' : 'SYSTEM NOMINAL'
+  const statusColor = s.attention ? '#FFC53D' : P.line
+  const sw = measure('mono', status, 12, 2)
+  body += textSvg('mono', status, HUD_W - 18 - sw, 36, 12, statusColor, 2)
+
+  // Caption strip, between them (artboard: bars, 《tag》 24 px, text 26 px).
+  const left = 236
+  const right = HUD_W - 40 - sw
+  if (s.sub) {
+    body += `<rect x="${left}" y="6" width="${right - left}" height="${HUD_H - 12}" fill="rgba(12,6,0,0.72)" stroke="${P.lineSoft}" stroke-width="1"/>`
+    let x = left + 18
+    for (let i = 0; i < 4; i++) {
+      const cls = busy && motion ? ' class="bar"' : ''
+      body += `<rect${cls} x="${x}" y="${mid - 13}" width="3" height="26" fill="${P.line}" style="animation-delay:${(-i * 0.09).toFixed(2)}s"/>`
+      x += 6.5
+    }
+    x += 12
+    const [o, ow] = bracket(true, x, mid + 7, 20, P.hot)
+    body += o
+    x += ow
+    const tag = s.sub.tag.toUpperCase() === s.sub.tag ? s.sub.tag : s.sub.tag
+    body += textSvg('semibold', tag, x, mid + 7, 20, P.hot, 2.4)
+    x += measure('semibold', tag, 20, 2.4) + 4
+    const [c, cw] = bracket(false, x, mid + 7, 20, P.hot)
+    body += c
+    x += cw + 12
+    const text = fit('medium', s.sub.text, 21, right - 16 - x)
+    body += textSvg('medium', text, x, mid + 7, 21, '#FFFDF6')
+  }
+
+  const css =
+    '@keyframes bar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}' +
+    '.bar{animation:bar .38s ease-in-out infinite;transform-box:fill-box;transform-origin:center}'
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HUD_W} ${HUD_H}" width="${HUD_W}" height="${HUD_H}">` +
+    `<style>${css}</style>${body}</svg>`
+  )
+}
