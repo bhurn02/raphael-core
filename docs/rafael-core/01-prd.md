@@ -113,17 +113,19 @@ What the owner sees follows the launcher, not the Voice core artboard's demo lab
 
 - **Header:** `RAFAEL` (Rajdhani Light, wide letter spacing) with a `//` scan line under it, as the launcher's `// HOME SCAN · HISENSE A4` (`MainActivity.java:243-246`); here `// CLAUDE · <project>`.
 - **Status line:** `SYSTEM NOMINAL` in the line color, or `ATTENTION REQUIRED` in gold when something needs the owner (`MainActivity.java:837-838`).
-- **Reading:** after a prompt is sent, the affirmative line with the caption 《Answer》 Affirmative., then the core's slow scan while Claude works (ADR-013).
+- **Reading:** after a prompt is sent, the affirmative line with the caption 《Answer》 Affirmative., then the core pulses as the launcher does while a line plays, until the reply finishes (ADR-013).
 - **Listening:** only while Claude's mic is toggled on: the core's listening rings plus the caption 《Listening》 Speak now… (`MainActivity.java:94, 113`). Listening captions are not logged (`MainActivity.java:645`).
 - **Speaking:** the caption 《Notice》, 《Answer》, 《Report》, 《Warning》 or 《Tip》 with its line while the core pulses with the voice (`notice`, `showSub`).
 - **Idle:** the last caption fades; a long idle may show `RAFAEL // STANDBY`, as the launcher's screensaver (`RafaelDream.java:42`).
 
 States on each surface:
 
-| State or case | Desktop backdrop | HUD overlay or pane | Terminal row |
+Desktop placement (ADR-014, ADR-015): the core sits in the right margin of the backdrop, clear of the chat column; the HUD is a row in the band above the prompt.
+
+| State or case | Desktop backdrop | HUD band above the prompt | Terminal row |
 |---|---|---|---|
 | Idle (STANDBY) | Core turns slowly, low glow | RAFAEL, `// CLAUDE · <project>`, `SYSTEM NOMINAL`; last caption fades out | Small dim core, `SYSTEM NOMINAL` |
-| Reading (READING) | Core pulses once with the affirmative, then a slow scan sweep | 《Answer》 Affirmative. | Core brightens, 《Answer》 Affirmative. |
+| Reading (READING) | Core pulses while Claude responds, with the launcher's own pulse for a line playing with no loudness read (`0.45 + 0.4 x abs(sin 9t x sin 2.3t)`) | 《Answer》 Affirmative. | Core brightens, 《Answer》 Affirmative. |
 | Listening (LISTENING, mic toggled only) | Listening tick rings, faster glow | 《Listening》 Speak now… | Core brightens, 《Listening》 |
 | Speaking (SPEAKING) | Core and rays pulse with the clip's envelope | 《tag》 caption with level bars | Core pulses with the envelope, 《tag》 caption |
 | Voice off | As idle after a reply | Caption shows, no audio, no pulse | Caption only |

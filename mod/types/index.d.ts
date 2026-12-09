@@ -1,12 +1,14 @@
-export type Fps = 0 | 15 | 30
+export type CoreMode = 'standby' | 'reading' | 'speaking' | 'listening'
+export type Caption = { tag: string; text: string }
+export type Speech = { env: number[]; delayMs: number }
 
 declare module 'claude-code' {
   interface PluginState {
     'rafael-core': {
-      level: Shaped<number>
-      fps: Shaped<Fps>
-      origins: Shaped<Record<string, number>>
-      log: Shaped<string[]>
+      mode: Shaped<CoreMode>
+      sub: Shaped<Caption | null>
+      speech: Shaped<Speech | null>
+      project: Shaped<string>
     }
   }
 }

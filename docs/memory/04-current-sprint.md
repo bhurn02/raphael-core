@@ -19,7 +19,11 @@
 
 - [x] 1.1 to 1.4 spike run in the desktop app ([log](log/2026-12.md)): audio through a per-OS player (ADR-011), pulse by CSS keyframes in the backdrop (ADR-012), no `prompt.change` on the desktop; owner chose READING with an affirmative on send, LISTENING only with the mic (ADR-013)
 
-## Next: Phase 2, Look
+## Active: Phase 2, Look
+
+- [x] 2.1 to 2.3 look ([log](log/2026-12.md)): launcher theme colors (gold, teal), Voice Core ported from the artboard with keyframe pulse, core in the right margin (ADR-015), HUD band with outlined fonts (ADR-014)
+
+## Next: Phase 3, Voice
 
 ## project-studio
 
@@ -49,7 +53,8 @@
 ## Open items
 
 - Mic toggle not visible to mods, so LISTENING is dormant (BL-VOICE-003)
-- Keyframe pulse smoothness and sync to be checked by eye in Phase 2.2 (ADR-012)
+- Pulse and voice line up roughly (screens mid-clip, meter peak); a finer sync check waits for the real reply flow (3.4)
+- Teal palette and reduced motion not yet looked at in the app; light spots a touch dimmer than the launcher's web copy
 - Dictation not tested by voice; terminal `prompt.change` origins untested
 - pyopenjtalk-plus prints an ONNX Runtime warning to stdout on import; the Phase 2 bridge must keep stdout clean ([log](log/2026-12.md))
 

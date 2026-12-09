@@ -1,6 +1,6 @@
 # Rafael Core Decisions (index)
 
-**Updated:** 2026-12-09 22:23:50 (ADR-013 accepted by the owner)
+**Updated:** 2026-12-09 22:47:09 (Phase 2 look: ADR-014, ADR-015)
 **Read when:** before changing behavior, structure or a rule; before starting a batch (search the Status column for `queued`).
 **Detail:** one file per decision in `decisions/`. Open only the rows the task touches.
 
@@ -21,3 +21,5 @@
 | [ADR-011](decisions/ADR-011-audio-through-os-player.md) | 2026-12-09 | Audio through a per-OS player on every surface | accepted | |
 | [ADR-012](decisions/ADR-012-backdrop-pulse-by-css-keyframes.md) | 2026-12-09 | Backdrop pulse baked into CSS keyframes, not timed redraws | accepted | |
 | [ADR-013](decisions/ADR-013-listening-state-on-desktop.md) | 2026-12-09 | READING with an affirmative on send; LISTENING only with the mic | accepted | |
+| [ADR-014](decisions/ADR-014-hud-band-outlined-fonts.md) | 2026-12-09 | HUD in the band above the prompt, text as outlined launcher fonts | accepted | |
+| [ADR-015](decisions/ADR-015-core-in-right-margin.md) | 2026-12-09 | The core sits in the right margin of the backdrop | accepted | |

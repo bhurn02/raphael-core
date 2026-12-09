@@ -27,7 +27,7 @@ Each phase ends with working software that can be checked on this PC. The mod li
 |---|---|---|
 | 2.1 Theme from launcher tokens with `makeColors`, gold and teal | `mod/hooks/look.ts`, `mod/hooks/make-colors.*` | No "Desktop won't paint" line |
 | 2.2 Core scene ported from `web/voice-core/voice-core.js`, framed like a full-window scene | `mod/hooks/backdrop.tsx` | Under 131,072 chars; reduced motion shows a still core |
-| 2.3 HUD: title, state label, subtitle strip with tag and level bars (backdrop or pane per 1.3) | `mod/hooks/hud.tsx` | All three states drawn from a test |
+| 2.3 HUD: title, state label, subtitle strip with tag and level bars, in the band above the prompt (ADR-014) | `mod/hooks/hud.ts` | All three states drawn from a test |
 
 ## Phase 3: Voice (D4, D5, D7, D9)
 

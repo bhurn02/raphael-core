@@ -17,7 +17,7 @@
 
 ## Now
 
-- **Active:** Phase 1 spike done (ADR-011, ADR-012); next Phase 2 Look in `docs/rafael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
+- **Active:** Phase 2 look done (ADR-014, ADR-015); next Phase 3 Voice in `docs/rafael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
 - **Queued decisions:** none
 - **Open items:** 4 in `04-current-sprint.md`
 

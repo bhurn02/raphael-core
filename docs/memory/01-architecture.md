@@ -35,6 +35,7 @@
 ```text
 mod/        the Claude mod: manifest, hooks, types, assets (voice clips, fonts)
 bridge/     Python TTS bridge: text + voice in, WAV + envelope out
+tools/      make_glyphs.py: outlines the launcher fonts into mod/hooks/glyphs.ts
 docs/       PRD, delivery plan, ICM memory
 ```
 
@@ -42,7 +43,7 @@ docs/       PRD, delivery plan, ICM memory
 
 | Module | Holds | File |
 |---|---|---|
-| mod | Spike today: `/rafael-spike` and tool `spike`, backdrop core, envelope, WAV tone; later theme, HUD, terminal row, state machine, settings. Audio through a per-OS player (ADR-011), pulse by CSS keyframes (ADR-012) | added as `architecture/mod.md` once its notes outgrow one line |
+| mod | `look.ts` theme colors and palettes, `scene.ts` Voice Core backdrop (core in the right margin, ADR-015), `hud.ts` + `text.ts` + generated `glyphs.ts` band above the prompt (ADR-014), `register.tsx` states and `/rafael-spike` checks. Audio through a per-OS player (ADR-011), pulse by CSS keyframes (ADR-012) | added as `architecture/mod.md` once its notes outgrow one line |
 | bridge | Kokoro rendering and envelopes | added as `architecture/bridge.md` when needed |
 
 ## 4. Related Memory & Specs
