@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-09 22:23:50
+**Updated:** 2026-12-10 12:02:29
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -32,7 +32,11 @@
 - [x] 4.1 to 4.2 settings ([log](log/2026-12.md)): voice, Call me Sensei, motion, palette, core side and voice folder in `$.store`, applied at once; `/raphael` and a RAPHAEL // CONFIG pane
 - [ ] Settings not yet tried in the app (stopped for the usage limit): `/raphael`, the pane, palette teal, side left, motion off
 
-## Next: Phase 5, Terminal
+## Next: Phase 4A, Persona
+
+- [x] Spec, ADR-018 and plan tasks 4A.1 to 4A.5 written; launcher pack saved ([log](log/2026-12.md))
+
+## Then: Phase 5, Terminal
 
 ## project-studio
 

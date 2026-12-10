@@ -1,6 +1,6 @@
 # 00 Memory Index (always loaded)
 
-**Updated:** 2026-12-09 22:23:50
+**Updated:** 2026-12-10 12:02:29
 **How it works:** like a skill. This file and `03-rules.md` load every session through `CLAUDE.md`. The index files below hold one line per item; detail files open only when the task touches them.
 
 ## Files
@@ -17,8 +17,8 @@
 
 ## Now
 
-- **Active:** Phase 4 settings built, in-app check open; next Phase 5 Terminal in `docs/raphael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
-- **Queued decisions:** none
+- **Active:** Phase 4 settings built, in-app check open; next Phase 4A Persona (spec `docs/raphael-core/specs/voice-persona.md`), then Phase 5 Terminal in `docs/raphael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
+- **Queued decisions:** ADR-018 voice follows the persona (Plan 4A)
 - **Open items:** 4 in `04-current-sprint.md`
 
 ## Conventions

@@ -22,7 +22,7 @@ Goals:
 
 1. Claude's desktop app looks like Raphael: the Voice Core palette, Rajdhani and Share Tech Mono, dark ground.
 2. The Voice Core lives in the backdrop behind the conversation, like a full-window theme scene (core framed so the chat column stays readable), and shows Raphael's state: STANDBY, READING (a prompt was sent: Raphael says an affirmative and reads while Claude works), SPEAKING, and LISTENING only while Claude's mic is toggled on (ADR-013). If the backdrop cannot pulse with speech smoothly, the core moves to a pane beside the chat.
-3. When Claude finishes a reply, Raphael says a one-line summary of it, with a caption tagged like the launcher (Notice, Answer, Report, Warning, Tip).
+3. When Claude finishes a reply, Raphael says a one-line summary of it, with a caption tagged by the persona (Notice, Answer, Affirmative, Negative, Understood, Report, Warning; `specs/voice-persona.md`, ADR-018).
 4. A Raphael settings surface, modelled on the launcher's: voice on or off, Call me Sensei, motion, palette.
 5. Japanese by default: with Call me Sensei on (the default), Raphael speaks Japanese, addresses the owner as 先生, and shows the English subtitle with its tag, as in the launcher. Off: English voice, same subtitle.
 6. Runs on Windows 11 first and on macOS and Linux without changes, like other Claude theme mods: no Windows-only paths or players in the desktop path.
@@ -66,7 +66,7 @@ sequenceDiagram
   Mod->>App: theme.set (palette from settings)
   Mod->>App: open Voice Core pane
   Mod->>App: play boot clip (boot_ja when Sensei is on)
-  Mod->>App: caption "Notice · System online"
+  Mod->>App: caption "Notice · System initialized. Ready for instructions."
 ```
 
 ### 6.2 A reply
@@ -79,7 +79,7 @@ sequenceDiagram
   Owner->>Mod: prompt.submit (affirmative line, state READING)
   Note over Mod: Claude works
   Mod->>Mod: turn.complete: take the reply text
-  Mod->>Mod: model call: English subtitle + tag + Japanese line
+  Mod->>Mod: model call: tag + English caption + short spoken line + Japanese line (prefix added by the mod)
   Mod->>TTS: Japanese line + jf_alpha (English line + af_heart with Sensei off)
   TTS-->>Mod: WAV + envelope
   Mod->>Owner: play audio, state SPEAKING, caption, core pulses from envelope
@@ -113,9 +113,9 @@ What the owner sees follows the launcher, not the Voice core artboard's demo lab
 
 - **Header:** `RAPHAEL` (Rajdhani Light, wide letter spacing) with a `//` scan line under it, as the launcher's `// HOME SCAN · HISENSE A4` (`MainActivity.java:243-246`); here `// CLAUDE · <project>`.
 - **Status line:** `SYSTEM NOMINAL` in the line color, or `ATTENTION REQUIRED` in gold when something needs the owner (`MainActivity.java:837-838`).
-- **Reading:** after a prompt is sent, the affirmative line with the caption 《Answer》 Affirmative., then the core pulses as the launcher does while a line plays, until the reply finishes (ADR-013).
+- **Reading:** after a prompt is sent, the acknowledgment line with the caption 《Understood》 Understood. (ADR-018), then work cues (《Notice》 Searching... / Analyzing...) as tools run, spoken unless cues are off, and the core pulses as the launcher does while a line plays, until the reply finishes (ADR-013).
 - **Listening:** only while Claude's mic is toggled on: the core's listening rings plus the caption 《Listening》 Speak now… (`MainActivity.java:94, 113`). Listening captions are not logged (`MainActivity.java:645`).
-- **Speaking:** the caption 《Notice》, 《Answer》, 《Report》, 《Warning》 or 《Tip》 with its line while the core pulses with the voice (`notice`, `showSub`).
+- **Speaking:** the caption 《Notice》, 《Answer》, 《Affirmative》, 《Negative》, 《Understood》, 《Report》 or 《Warning》 with its detailed line, while the voice says the prefix and a shorter line, while the core pulses with the voice (`notice`, `showSub`).
 - **Idle:** the last caption fades; a long idle may show `RAPHAEL // STANDBY`, as the launcher's screensaver (`RafaelDream.java:42`).
 
 States on each surface:
@@ -125,7 +125,7 @@ Desktop placement (ADR-014, ADR-015): the core sits in the right margin of the b
 | State or case | Desktop backdrop | HUD band above the prompt | Terminal row |
 |---|---|---|---|
 | Idle (STANDBY) | Core turns slowly, low glow | RAPHAEL, `// CLAUDE · <project>`, `SYSTEM NOMINAL`; last caption fades out | Small dim core, `SYSTEM NOMINAL` |
-| Reading (READING) | Core pulses while Claude responds, with the launcher's own pulse for a line playing with no loudness read (`0.45 + 0.4 x abs(sin 9t x sin 2.3t)`) | 《Answer》 Affirmative. | Core brightens, 《Answer》 Affirmative. |
+| Reading (READING) | Core pulses while Claude responds, with the launcher's own pulse for a line playing with no loudness read (`0.45 + 0.4 x abs(sin 9t x sin 2.3t)`) | 《Understood》 Understood., then work cues | Core brightens, 《Understood》 Understood. |
 | Listening (LISTENING, mic toggled only) | Listening tick rings, faster glow | 《Listening》 Speak now… | Core brightens, 《Listening》 |
 | Speaking (SPEAKING) | Core and rays pulse with the clip's envelope | 《tag》 caption with level bars | Core pulses with the envelope, 《tag》 caption |
 | Voice off | As idle after a reply | Caption shows, no audio, no pulse | Caption only |
@@ -137,10 +137,11 @@ Moments:
 
 | Moment | What Raphael does |
 |---|---|
-| Session start | Theme set, core drawn, boot line (`boot_ja` with Sensei on), caption 《Notice》 System online. Welcome back. |
+| Session start | Theme set, core drawn, boot line (`boot_ja` with Sensei on), caption 《Notice》 System initialized. Ready for instructions. |
 | Typing or dictating | Nothing changes (not visible to mods on the desktop) |
 | Mic toggled on | Listening rings and 《Listening》 Speak now…, once the app exposes the toggle (ADR-013) |
-| Prompt sent | 《Answer》 Affirmative. from the launcher's `analysis` line: English "Affirmative." or, with Sensei, 「了解しました、先生。」 (trimmed `ack`, `ack_ja`), then READING while Claude works |
+| Prompt sent | 《Understood》 Understood.: English "Understood." or, with Sensei, 「了解しました、先生。」 (`ack`, `ack_ja`), then READING while Claude works |
+| Tools run | Caption 《Notice》 Searching... or Analyzing...; spoken once per change, at most every 6 s, unless the `cues` setting is off |
 | Reply finishes | Glossary clip, or Haiku line rendered by Kokoro; speaking with its 《tag》 caption |
 | New prompt while speaking | Speech cut off, affirmative, reading |
 | A setting changes | Applies at once: palette re-sends the theme, Sensei switches voice and clips, voice off stops speech, motion off stills the core |

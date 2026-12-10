@@ -47,6 +47,16 @@ Each phase ends with working software that can be checked on this PC. The mod li
 | 4.1 Settings in `$.store`: voice, Call me Sensei (on), motion, palette, venv path | `mod/types/index.d.ts`, `mod/hooks/settings.ts` | Survive a restart |
 | 4.2 `/raphael` command | same | Each toggle applies at once (PRD 6.3) |
 
+## Phase 4A: Persona (ADR-018, spec `specs/voice-persona.md`)
+
+| Task | Files | Check |
+|---|---|---|
+| 4A.1 Launcher pack saved and switchable: clips under `assets/voice/<pack>/`, `pack` setting, `/raphael pack` | `voice-packs/launcher-v1/`, `mod/hooks/settings.ts`, `mod/hooks/glossary.ts` | Switching packs changes the next line at once |
+| 4A.2 Persona fixed lines and cue clips rendered with `af_heart` / `jf_alpha`, envelopes generated | `tools/make_persona_clips.py`, `mod/assets/voice/persona/*`, `mod/hooks/clips.ts` | Whisper matches each line; owner ear check |
+| 4A.3 Seven tags, caption and spoken split, prefix added by the mod, Tip maps to Answer | `mod/hooks/summary.ts` | Parser and fallback tests |
+| 4A.4 Bridge swaps kanji prefixes for hiragana before misaki | `mod/bridge/ja_phonemes.py` | One unittest per prefix |
+| 4A.5 Work cues on `tool.call` during READING, throttled, `cues` setting; check whether usage is readable for the limit warning | `mod/hooks/register.tsx`, `mod/hooks/settings.ts` | Caption and clip per tool kind; silent with cues off |
+
 ## Phase 5: Terminal (D8)
 
 | Task | Files | Check |

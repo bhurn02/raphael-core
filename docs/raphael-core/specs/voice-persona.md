@@ -1,0 +1,100 @@
+# Spec: Raphael's voice follows the persona
+
+**Updated:** 2026-12-10 10:25:00 · **Decision:** ADR-018 (queued) · **Backlog:** BL-VOICE-004 · **Plan:** Phase 4A in `02-delivery-plan.md`
+**Source of wording:** `RAPHAEL_PERSONA.md` (repo root). This spec says how the mod applies it; where they differ on wording, the persona wins.
+
+## 1. Goal
+
+Every line Raphael shows or says reads like the persona: a single-word status prefix with a period, then a short factual statement, calm, with no filler, apologies or exclamations. Fixed moments use the persona's own lines. Replies made up by Haiku follow the same rules.
+
+Owner choices (2026-12-10): persona lines replace the launcher clips at fixed moments; Tip is dropped; work cues show as captions and are spoken, with a setting to turn their voice off. The launcher lines are kept as a switchable pack (section 7).
+
+## 2. Tags and prefixes
+
+Seven tags. The caption shows `《Tag》 line`; the spoken line starts with the prefix.
+
+| Tag | Use | Spoken EN | Caption JA | Spoken JA (sent to Kokoro) |
+|---|---|---|---|---|
+| Notice | Unprompted updates, background completion, boot | `Notice.` | `告。` | `こく。` |
+| Answer | Answering a question, presenting results | `Answer.` | `解。` | `かい。` |
+| Affirmative | Validating a command, a condition is true | `Affirmative.` | `是。` | `ぜ。` |
+| Negative | Invalid request, failed check, missing file | `Negative.` | `否。` | `ひ。` |
+| Understood | Accepting a task before work begins | `Understood.` | `了解。` | `りょうかい。` |
+| Report | Summary of finished multi-step work, commits, cleanups | `Report.` | `報告。` | `ほうこく。` |
+| Warning | Usage limits, destructive actions, errors | `Warning.` | `警告。` | `けいこく。` |
+
+- One variant each: 是 (not 肯定) and 了解 (not 了) are fixed, since one-kanji 了 is hard to hear.
+- Tip is gone. Advice becomes Answer. An old stored or parsed `Tip` maps to Answer.
+- The caption tag word stays English in both modes (`《Report》`), as now.
+
+## 3. Caption and voice split
+
+Each reply line has two forms:
+
+- **Caption** (HUD, English): the technical detail, up to 20 words, digits allowed. Example: `《Report》 Build succeeded: 20 of 20 tests passed.`
+- **Spoken line:** the prefix plus the semantic summary, up to 10 words after the prefix in English, up to 30 characters in Japanese. Example: `Report. All checks passed.` or `報告。検証完了、全テスト正常です、先生。`
+
+Address: with Call me Sensei on, the voice is Japanese and says 先生 at most once, near the end. With Sensei off, the voice is English and neutral (no "Master").
+
+English spoken lines write small numbers as words ("twenty of twenty"); Japanese lines may use digits (`97パーセント`).
+
+## 4. Fixed lines (pre-rendered clips)
+
+Rendered once with the same Kokoro voices (`af_heart`, `jf_alpha`), checked with Whisper, and shipped in `mod/assets/voice/` with envelopes, as the launcher clips are now. Each line has an English take and a Japanese take; the Japanese take is the Sensei one.
+
+| Id | Moment | Caption | EN take | JA take (Sensei) |
+|---|---|---|---|---|
+| `boot` | Session start | 《Notice》 System initialized. Ready for instructions. | Notice. System initialized. Ready for instructions. | 告。システム起動。おかえりなさい、先生。 |
+| `ack` | Prompt sent | 《Understood》 Understood. | Understood. | 了解しました、先生。 (the launcher's `ack_ja` take, kept: it already says Understood) |
+| `nominal` | Reply says nothing is wrong | 《Answer》 No issues detected. All systems nominal. | Answer. No issues detected. All systems nominal. | 解。問題ありません。全システム正常です。 |
+| `pushed` | Reply reports a commit and push | 《Report》 Changes committed and pushed. | Report. Changes committed and pushed. | 報告。変更をコミットし、反映しました。 |
+| `not_heard` | Dictation came back empty | 《Negative》 Input not recognized. Please repeat. | Negative. Input not recognized. Please repeat. | 否。入力を認識できません。もう一度お願いします。 |
+
+- The glossary (ADR-005) matches these lines first, then the persona's sample sentences in section 4 of `RAPHAEL_PERSONA.md`; everything else goes to Haiku.
+- `report` ("Here is the current system status.") has no persona use and leaves the active pack.
+
+## 5. Haiku reply lines
+
+One call per unmatched reply, as now (ADR-005). The system prompt carries the section 1 tone rules, the tag table with its uses, the section 3 split, and the persona's section 4 samples as examples. It returns JSON:
+
+```json
+{"tag": "Report", "caption": "Build succeeded: 20 of 20 tests passed.", "say": "All checks passed.", "ja": "検証完了。全テスト正常です、先生。"}
+```
+
+- `say` and `ja` come without the prefix; the mod adds it, so a line can never start with the wrong prefix or none.
+- Clean-up as now: no dashes, markdown, code or paths; exclamation marks and apology words are dropped.
+- Fallback (no answer or bad JSON): tag Answer, caption from the reply's first sentence, spoken `Answer.` plus the same sentence cut to 10 words.
+
+## 6. Work cues while Claude works
+
+Caption and voice, with the voice switchable (owner, 2026-12-10). During READING, `tool.call` sets the HUD caption and, with the `cues` setting on, plays the cue's pre-rendered clip.
+
+| Tool | Caption EN | Caption JA (Sensei) |
+|---|---|---|
+| Grep, Glob, search MCP tools | 《Notice》 Searching... | 《告》 検索中…… |
+| Read, Bash, others | 《Notice》 Analyzing... | 《告》 解析中…… |
+| Agent (subagent) | 《Notice》 Accelerating processing. Evaluating optimal solution. | 《告》 思考加速を実行。最適解を演算します。 |
+
+- The caption changes at most once every 2 s, so it does not flicker.
+- Spoken cues are pre-rendered clips per pack (`cue_search`, `cue_analysis`, `cue_accel`, EN and JA takes). A cue plays only when its kind changes, never over another line, and at most once every 6 s, so the voice does not chatter. A new prompt or the reply cuts it.
+- Setting `cues`: `on` (default) speaks them, `off` keeps the captions silent; in `$.store`, `/raphael cues on|off`, and a toggle in the RAPHAEL // CONFIG pane. Voice off silences cues too.
+- When the reply arrives, its own line replaces the cue (the "Target located." / "Analysis complete." endings are caption text only).
+- Usage-limit warnings (persona section 4) need a usage value the mod can read; checked in task 4A.5, otherwise backlog.
+
+## 7. Voice packs
+
+The persona lines ship as a pack beside the launcher lines, so the owner can switch back at any time.
+
+- Setting `pack`: `persona` (default) or `launcher`, in `$.store` with the others; `/raphael pack persona|launcher` and a picker in the RAPHAEL // CONFIG pane. Applies at once.
+- `launcher` restores the clips, glossary and summary prompt saved in `voice-packs/launcher-v1/` (git tag `voice-launcher-v1`), including the Tip tag.
+- Clip files are named per pack: `mod/assets/voice/<pack>/<id>.wav`.
+
+## 8. Japanese TTS rule
+
+Kokoro never gets a bare kanji prefix (告 can be read つげ). Before a Japanese line reaches misaki, the bridge swaps a leading prefix from section 2 for its hiragana and keeps the `。` pause. The caption keeps the kanji. The swap lives in the bridge (rule 1.1: only the bridge touches Kokoro and misaki) and has a unittest per prefix; each fixed clip is checked with Whisper.
+
+## 9. Checks
+
+- Unit: tag parsing (seven tags, Tip maps to Answer), prefix added once, caption and spoken length caps, fallback shape, pack switch, prefix swap per kanji.
+- In the app: boot, send, a matched line, an unmatched reply (Sensei on and off), a search-heavy turn, the pack switch.
+- Ear check: each fixed clip played once and confirmed by the owner.
