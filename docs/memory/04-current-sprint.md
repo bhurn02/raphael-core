@@ -106,7 +106,7 @@
 
 - [ ] Two voices overlapped on the first load (2026-12-11): a reload reruns `session.start` with fresh module variables, so the earlier load's boot clip could not be cut and a second one played. Fixed (uncommitted): `claimBoot` in `register.tsx`, a `booted` value in `$.state` that survives reloads, so the boot line plays once per session; owner check passed 2026-12-11 (one voice on the first reload, silent on the next); a unit test for it waits (auto mode could not evaluate the test edit)
 - [x] Flaky bridge test fixed 2026-12-11: on Windows a file's mtime can read a hair after `time.time()`, so `settle=0` still counted a request young; `answer()` now never waits when `settle` is 0 (5 of 5 runs pass)
-- [ ] Unit test for the boot guard: two `session.start` calls, one boot spawn; auto mode could not evaluate edits to `mod/tests/look.test.tsx`, the draft there is uncommitted and fails (it calls `claimBoot` with the test engine, which has no plugin state)
+- [x] Unit test for the boot guard (`mod/tests/boot.test.tsx`, 2026-12-11): two `session.start` calls spawn one boot clip; fails with 2 when the guard is removed
 - Mic toggle not visible to mods, so LISTENING is dormant (BL-VOICE-003)
 - Work laptop: TypeScript 7.0.2 installed globally 2026-12-11, `tsc -p mod` passes (`.venv-ja` built 2026-12-10) ([log](log/2026-12.md))
 - Pulse and voice line up roughly (screens mid-clip, meter peak); a finer sync check waits for the real reply flow (3.4)
