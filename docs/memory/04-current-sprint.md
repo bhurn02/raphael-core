@@ -58,6 +58,24 @@
 
 ## project-studio
 
+- **Started:** 2026-12-10 16:31:05
+- **Mode / track:** docs / n/a · deliverable README, vibe Visual (modeled on the structure of ishuagrawal/claude-code-themes), reader: owner on another machine
+- **Stack:** Claude mod (TypeScript hooks module) + Python Kokoro bridge
+- **Scope:** `README.md`, `docs/images/` (rendered by `tools/render_readme_images.mjs`)
+- **Binding constraints:** no redesign (ADR-002), no dashes, no CDN, images from the mod's own drawing code
+- **Companions:** found none of product-marketing, dx-fact-check, stop-slop; fallback: inline D1 notes, fact-check by hand, D4 cut list
+
+| Batch | Status | Commit | Notes |
+|---|---|---|---|
+| D1 | done | | facts from code: Haiku summary, per-OS player, desktop and mobile surfaces, no license, no marketplace yet |
+| D2 | done | | README rewritten: hero, tier table with core and band images, setup, use, try, mermaid, develop |
+| D3 | done | | images rendered from scene.ts and hud.ts and checked in Edge; romaji fixed (Koku); every command traced |
+| D4 | done | | rules scan clean |
+
+**Open items:** mermaid and SVG images seen on GitHub only after push
+
+### Earlier run: new-project (finished 2026-12-09 21:46:56)
+
 - **Started:** 2026-12-09 21:15:42
 - **Mode / track:** new-project / n/a
 - **Stack:** Claude mod (TypeScript hooks module) + Python Kokoro bridge
