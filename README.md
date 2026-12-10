@@ -62,15 +62,62 @@ Without the Kokoro venv or model, Raphael still runs: replies show as subtitles 
 
 ## Loading the mod
 
-**While developing (hot reload, one session):** in a Claude Code session, ask Claude to load Raphael Core for testing. It links `mod/` into that session's `~/.claude/dev-mods/<session id>/raphael-core` and the app asks once to turn on mods. Edits reload when the turn ends. Each session needs its own link.
+**While developing (hot reload, one session):** in a Claude Code session, ask Claude to load Raphael Core for testing. It loads the plugin-authoring skill (which starts the app's watch on the session's mods folder), then links `mod/` into that session's `~/.claude/dev-mods/<session id>/raphael-core`, and the app asks once to turn on mods. A link made without the skill loaded is not picked up. Edits reload when the turn ends. Each session needs its own link.
 
 **Every session:** add `C:\System\raphael-core\mod` to the `CLAUDE_CODE_PLUGIN_DIRS` environment variable and restart the app. No hot reload this way.
 
 ## Using it
 
-- `/raphael` opens the RAPHAEL // CONFIG pane.
-- `/raphael <name> <value>` changes one setting at once: `voice on|off`, `sensei on|off` (Japanese voice), `address sensei|emperor|none` (the Japanese voice calls you 先生 (Sensei) or 陛下 (Your Majesty), the English voice Master, once per turn; none never), `motion on|off`, `tier great-sage|raphael` (Skill Tier: Great Sage is teal and says "Affirmative", Raphael is gold and says "Understood"; it replaced the palette option), `side right|left`, `pack persona|launcher` (persona lines, or the earlier launcher lines), `cues on|off` (work cues spoken while Claude works), `path <folder>|auto`.
-- Settings are kept across sessions.
+`/raphael` alone opens the RAPHAEL // CONFIG panel in Raphael's band (the cog beside the HUD does the same). `/raphael <name> <value>` changes one setting at once. Settings are kept across sessions.
+
+| Command | What it does |
+|---|---|
+| `/raphael voice on` · `off` | Raphael speaks; off, subtitles only |
+| `/raphael sensei on` · `off` | Call me Sensei: Japanese voice with English subtitles; off, English voice |
+| `/raphael address sensei` · `emperor` · `none` | The Japanese voice calls you 先生 (Sensei) or 陛下 (Your Majesty), the English voice Master, once per turn; `none` never addresses you |
+| `/raphael tier great-sage` · `raphael` | Skill Tier: Great Sage is teal, greets you ("Welcome back") and says "Affirmative" (肯定, kōtei); Raphael is gold, says "Ready for instructions" and "Understood" (了解, ryōkai) |
+| `/raphael motion on` · `off` | Off: a still core and still level bars |
+| `/raphael side right` · `left` | Which margin the core sits in |
+| `/raphael pack persona` · `launcher` | Persona lines, or the earlier launcher lines |
+| `/raphael cues on` · `off` | Work cues spoken while Claude works ("Querying repository.", "Analyzing...", then "Target located." or "Analysis complete.") |
+| `/raphael path <folder>` · `auto` | The lemo-opuscar folder with the venvs and the model; `auto` finds it from `LEMO_OPUSCAR_HOME` or `~/lemo-opuscar` |
+
+The send line: a prompt that starts with a work verb ("fix ...", "please run the tests", "commit and push") gets "Initiating codebase analysis."; a question or a request for an explanation gets the bare "Understood." (or "Affirmative." for Great Sage).
+
+## Trying the voice
+
+`/raphael-spike` plays a moment without waiting for a real one:
+
+| Command | Plays |
+|---|---|
+| `/raphael-spike boot` | The boot line for the current tier, voice and address |
+| `/raphael-spike reply <text>` | `<text>` as a finished reply: a glossary line plays its clip at once (try `Validation complete. All tests passed.`), anything else is summarized and rendered |
+| `/raphael-spike reply --ack <text>` | The send line first, then the reply, as a real prompt does |
+| `/raphael-spike cue <tool>` | A work cue for a tool name (`Grep` for a repo query, `WebSearch`, `Read`, `Agent`); run `/raphael-spike reading` first, since cues play only while Raphael reads. A `reply` after it plays the cue's ending first |
+| `/raphael-spike look` · `standby` · `reading` · `listening` | The theme, or the core in one state |
+
+A suggested round, then back to your own settings:
+
+1. `/raphael tier great-sage`, then `/raphael-spike boot`: teal, and "Kokū. Shisutemu kidō. Okaerinasai, sensei."
+2. Send "fix the readme typo": 《Affirmative》 "Initiating codebase analysis."
+3. `/raphael sensei off`, send any prompt: "Affirmative, Master."
+4. `/raphael address none`, send a prompt: no Sensei, 陛下 or Master in any line.
+5. Ask "where is cueFor defined?": "Querying repository." while Claude searches, "Target located." as the reply comes.
+6. `/raphael tier raphael`, `/raphael address sensei`, `/raphael sensei on`.
+
+To hear one clip on its own (Windows PowerShell), name it from `mod/assets/voice/persona/`:
+
+```powershell
+(New-Object Media.SoundPlayer "C:\System\raphael-core\mod\assets\voice\persona\gs_ack_ja.wav").PlaySync()
+```
+
+Every clip in a row, its name printed first:
+
+```powershell
+Get-ChildItem "C:\System\raphael-core\mod\assets\voice\persona\*.wav" | ForEach-Object { $_.Name; (New-Object Media.SoundPlayer $_.FullName).PlaySync() }
+```
+
+Clip names: `<line>` English, `<line>_master` English with Master, `<line>_ja` Japanese with 先生, `_ja_emperor` with 陛下, `_ja_none` with no address; a `gs_` prefix is Great Sage's take.
 
 ## Checks (the gate)
 

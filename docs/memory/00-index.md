@@ -25,7 +25,7 @@
 ## Conventions
 
 - **Test data:** one glossary reply (boot) and one unmatched reply, each with Sensei on and off
-- **Dev loading:** a junction in the session's `~/.claude/dev-mods/<session>/raphael-core` pointing at `mod/` hot-reloads it
+- **Dev loading:** load the plugin-authoring skill first, then a junction in the session's `~/.claude/dev-mods/<session>/raphael-core` pointing at `mod/` hot-reloads it (a link made before the skill loads is not picked up)
 - **Gate:** `claude plugin validate mod` · `tsc -p mod` · `claude plugin test mod` · `<Kokoro venv python> -m unittest discover -s mod/bridge/tests`
 - **Launcher:** `C:\System\rafael-launcher` is the source of truth for look and voice (ADR-002)
 

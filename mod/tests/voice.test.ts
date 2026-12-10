@@ -181,4 +181,12 @@ test('a coding task gets the longer send line, a question the bare one', () => {
   expect(taskLike('go with your choice, proceed with build')).toBe(true)
   expect(taskLike('what u mean?')).toBe(false)
   expect(taskLike('was this on a later phase?')).toBe(false)
+  // A request for instructions is not a task, though it names one (owner, 2026-12-10).
+  expect(taskLike('provide sample on how to test those')).toBe(false)
+  expect(taskLike('explain how to fix it')).toBe(false)
+  expect(taskLike('commit and push')).toBe(true)
+  expect(taskLike('please run the tests')).toBe(true)
+  expect(taskLike('can you fix the cue line?')).toBe(true)
+  expect(taskLike('proceed with the rest of the tasks')).toBe(true)
+  expect(taskLike('ok, then fix it')).toBe(true)
 })

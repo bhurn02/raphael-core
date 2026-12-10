@@ -19,17 +19,31 @@ export const ADDRESSING = new Set(['boot', 'ack', 'task_ack'])
 const NOT_BORROWED = new Set(['report'])
 const SKIP_MATCH = /^(ack|task_ack|cue_)/
 
-/** Words that make a prompt a task to carry out, not a question or a remark. */
-const TASK_WORDS =
-  /\b(fix|build|add|implement|create|make|write|rewrite|refactor|update|change|rename|remove|delete|move|test|debug|commit|push|deploy|migrate|install|set ?up|wire|port|optimi[sz]e|clean ?up|proceed|continue|go ahead|do it)\b/i
+/** Verbs that start an instruction to do coding work. */
+const TASK_VERBS =
+  /^(fix|build|add|implement|create|make|write|rewrite|refactor|update|change|rename|remove|delete|move|test|debug|commit|push|deploy|migrate|install|set ?up|wire|port|optimi[sz]e|clean ?up|proceed|continue|resume|go ahead|do it|run|render|merge|revert|apply|generate|ship|hide)\b/
+/** Openers that leave the instruction after them: "please", "can you", "ok then". */
+const OPENER = /^(please|pls|can you|could you|would you|will you|kindly|ok(ay)?|now|then|and|also|so|just|let'?s|lets|i want you to|go and)\b[\s,]*/
 
 /**
  * A prompt that hands over coding work gets the longer send line, "Initiating codebase
- * analysis." (RAPHAEL_PERSONA.md section 4); a question or a remark keeps the bare one.
- * Keyword rules only: no model call, no delay, an occasional wrong guess.
+ * analysis." (RAPHAEL_PERSONA.md section 4); a question, a request for an explanation or
+ * a remark keeps the bare one. A clause must start with a work verb once openers like
+ * "please" or "can you" are dropped, so "provide a sample on how to test" is not a task
+ * though it says "test". Keyword rules only: no model call, no delay.
  */
 export function taskLike(prompt: string): boolean {
-  return TASK_WORDS.test(prompt)
+  return prompt
+    .toLowerCase()
+    .split(/[,;.!?\n]+|\b(?:and then|then)\b/)
+    .some(clause => {
+      let c = clause.trim()
+      for (let prev = ''; prev !== c; ) {
+        prev = c
+        c = c.replace(OPENER, '').trim()
+      }
+      return TASK_VERBS.test(c)
+    })
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()

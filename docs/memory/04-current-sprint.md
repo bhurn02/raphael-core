@@ -36,6 +36,7 @@
 ## Next: Phase 4B, persona lines round 2
 
 - [x] 4B round 2 built ([log](log/2026-12.md)): Skill Tier (ADR-020), English Master, address none (4B.5), cue endings (4B.1), result clips (4B.2), task clips rendered (4B.3); in-app check and owner ear check open; 4B.4 usage warning waits on a readable usage value; 4B.6 closed
+- [x] Send line only for prompts that start with a work verb; README lists every command ([log](log/2026-12.md))
 - Owner answers 2026-12-10: keep "Input not recognized" (for the mic); keep the address in the send line; English voice says Master (to build); Great Sage stays teal (4B.6 tier color closed); 4B.2 push line and 4B.5 neutral boot wait on a plain-English explanation
 
 ## Done: Phase 4A, Persona
