@@ -67,10 +67,10 @@
 
 | Batch | Status | Commit | Notes |
 |---|---|---|---|
-| D1 | done | | facts from code: Haiku summary, per-OS player, desktop and mobile surfaces, no license, no marketplace yet |
-| D2 | done | | README rewritten: hero, tier table with core and band images, setup, use, try, mermaid, develop |
-| D3 | done | | images rendered from scene.ts and hud.ts and checked in Edge; romaji fixed (Koku); every command traced |
-| D4 | done | | rules scan clean |
+| D1 | done | c01510d | facts from code: Haiku summary, per-OS player, desktop and mobile surfaces, no license, no marketplace yet |
+| D2 | done | c01510d | README rewritten: hero, tier table with core and band images, setup, use, try, mermaid, develop |
+| D3 | done | c01510d | images rendered from scene.ts and hud.ts and checked in Edge; romaji fixed (Koku); every command traced |
+| D4 | done | c01510d | rules scan clean |
 
 **Open items:** mermaid and SVG images seen on GitHub only after push
 
