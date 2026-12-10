@@ -40,6 +40,25 @@ The day after added the persona's voice: 先生 or 陛下 takes, work cues while
 
 Switch with `/raphael tier great-sage` or `/raphael tier raphael`. The core and band draw in the desktop and mobile apps; the terminal is planned (Phase 5).
 
+### The core up close
+
+Drawn by the mod's own code (`scene.ts` and `hud.ts`), animated as in the app.
+
+<p align="center">
+  <img src="docs/images/hero.svg" alt="The gold Voice Core up close: glyph rings, a diamond and light rays around a bright core" width="800">
+</p>
+
+<p align="center">
+  <img src="docs/images/core-raphael.svg" width="260" alt="Gold Raphael core">
+  <img src="docs/images/core-great-sage.svg" width="260" alt="Teal Great Sage core">
+</p>
+
+<p align="center">
+  <img src="docs/images/hud-raphael.svg" width="640" alt="Gold HUD band with the subtitle Report, Validation complete. All tests passed.">
+  <br>
+  <img src="docs/images/hud-great-sage.svg" width="640" alt="Teal HUD band with the subtitle Affirmative, Initiating codebase analysis.">
+</p>
+
 ## Setup
 
 > **Report.** Two venvs and one model required. Everything else ships in `mod/`.
@@ -205,6 +224,12 @@ Then check them with Whisper against a copy of `mod/assets/voice/persona/` (it w
 
 ```powershell
 & "$env:USERPROFILE\lemo-opuscar\.venv\Scripts\python.exe" "$env:USERPROFILE\lemo-opuscar\core\tts\asr_check.py" tools/persona-lines.json <copy of the persona folder>
+```
+
+The images under The core up close are drawn by the mod's own code:
+
+```powershell
+node tools/render_readme_images.mjs
 ```
 
 ## Troubleshooting
