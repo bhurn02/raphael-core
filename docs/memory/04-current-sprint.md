@@ -35,7 +35,7 @@
 
 ## Next: Phase 4B, persona lines round 2
 
-- [x] 4B round 2 built ([log](log/2026-12.md)): Skill Tier (ADR-020), English Master, address none (4B.5), cue endings (4B.1), result clips (4B.2), task clips rendered (4B.3); in-app check and owner ear check open; 4B.4 usage warning waits on a readable usage value; 4B.6 closed
+- [x] 4B round 2 built ([log](log/2026-12.md)): Skill Tier (ADR-020), English Master, address none (4B.5), cue endings (4B.1), result clips (4B.2), task clips rendered (4B.3); ear check passed; 4B.4 usage warning waits on a readable usage value; 4B.6 closed
 - [x] Send line only for prompts that start with a work verb; README lists every command ([log](log/2026-12.md))
 - Owner answers 2026-12-10: keep "Input not recognized" (for the mic); keep the address in the send line; English voice says Master (to build); Great Sage stays teal (4B.6 tier color closed); 4B.2 push line and 4B.5 neutral boot wait on a plain-English explanation
 
@@ -48,7 +48,7 @@
 - [x] 4A.1 voice packs (`pack`), `cues` and `address` (先生 or 陛下) settings; one address per turn ([log](log/2026-12.md))
 - [x] 4A.2 persona clips rendered and Whisper-checked, 先生 and 陛下 takes ([log](log/2026-12.md)); owner ear check open
 - [x] 4A.5 work cues on `tool.call` during READING, throttled, `cues` setting ([log](log/2026-12.md)); seen live once the mod reloads
-- [ ] Owner ear check of the persona clips; usage-limit warning waits for a readable usage value (spec section 6)
+- [x] Owner ear check of the persona clips passed (2026-12-10); usage-limit warning still waits for a readable usage value (spec section 6)
 
 ## Next: Phase 5, Terminal
 
@@ -102,7 +102,7 @@
 ## Open items
 
 - [x] Voice engines stop with Claude (ADR-021, [log](log/2026-12.md)): one bridge per queue, sessions join and leave, exit 15 s after the last; owner check in the app (close Claude, turn the mod off) open
-- Owner ear check of the new 4B clips (Great Sage 承知 takes most doubtful)
+- [x] Owner ear check of every clip passed (2026-12-10 16:56:48): "awesome"
 
 - Mic toggle not visible to mods, so LISTENING is dormant (BL-VOICE-003)
 - Work laptop: TypeScript not installed (`.venv-ja` built 2026-12-10) ([log](log/2026-12.md))

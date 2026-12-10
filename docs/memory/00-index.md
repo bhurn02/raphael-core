@@ -1,6 +1,6 @@
 # 00 Memory Index (always loaded)
 
-**Updated:** 2026-12-10 16:55:09
+**Updated:** 2026-12-10 16:56:48
 **How it works:** like a skill. This file and `03-rules.md` load every session through `CLAUDE.md`. The index files below hold one line per item; detail files open only when the task touches them.
 
 ## Files
@@ -17,11 +17,11 @@
 
 ## Now
 
-- **Active:** Phase 4B round 2 built (tier, Master, address none, cue endings, result clips); in-app and owner ear checks open; 4B.4 waits on a usage value; Phase 4A Persona built (spec `docs/raphael-core/specs/voice-persona.md`), owner ear check open; Phase 4 in-app check open; next Phase 5 Terminal in `docs/raphael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
+- **Active:** Phase 4B round 2 built (tier, Master, address none, cue endings, result clips); owner ear check passed 2026-12-10 (all clips); 4B.4 waits on a usage value; Phase 4A Persona built (spec `docs/raphael-core/specs/voice-persona.md`), ear check passed; Phase 4 in-app check open; next Phase 5 Terminal in `docs/raphael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
 - **Queued decisions:** none
 - **Done 2026-12-10:** voice engines stop with Claude, one at a time (ADR-021); owner check in the app open
 - **Open items:** 4 in `04-current-sprint.md`
-- **Next session (personal laptop):** pull `main`; load the mod with the plugin-authoring skill first, then the dev link (Conventions); venvs per README Setup if missing. Then: owner ear check of the 4B clips (Great Sage 承知 takes first, README "Try the voice"); check the README on GitHub (GIF, stills, animated SVGs); confirm the voice engine stops about 15 s after Claude closes. `docs/demo/demo.mp4` stays on the work laptop (not committed).
+- **Next session (personal laptop):** pull `main`; load the mod with the plugin-authoring skill first, then the dev link (Conventions); venvs per README Setup if missing. Then: check the README on GitHub (GIF, stills, animated SVGs); confirm the voice engine stops about 15 s after Claude closes. `docs/demo/demo.mp4` stays on the work laptop (not committed).
 
 ## Conventions
 
