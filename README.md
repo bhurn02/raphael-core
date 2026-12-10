@@ -1,10 +1,37 @@
-![The Raphael Voice Core, gold, while Claude works](docs/images/hero.svg)
+<p align="center">
+  <img src="docs/images/hero.svg" alt="The Raphael Voice Core in gold: glyph rings, a diamond and light rays around a bright core, pulsing while Claude works" width="800">
+</p>
 
-# Raphael Core
+<h1 align="center">Raphael Core</h1>
 
-A mod for the Claude desktop app. Raphael's Voice Core sits in the margin, pulses while Claude works, and speaks a short line when a reply finishes, with an English subtitle in the band above the prompt. A recorded clip plays when one fits; anything else is summarized by Haiku and spoken by Kokoro on your own machine. That summary is the only network call.
+<p align="center">
+  <b>Summon Raphael, the Wisdom King, inside Claude.</b><br>
+  A fan-made mod for <i>That Time I Got Reincarnated as a Slime</i> (転生したらスライムだった件, <i>Tensei Shitara Slime Datta Ken</i>): an animated voice core in the margin of the Claude desktop app that reads while Claude works, speaks a one-line report when the reply lands, and subtitles every line in English.
+</p>
+
+<p align="center">
+  <img alt="Claude desktop app mod" src="https://img.shields.io/badge/Claude%20desktop-mod-FFC53D?style=flat&labelColor=02090B">
+  <img alt="Voice: local Kokoro" src="https://img.shields.io/badge/voice-local%20Kokoro-3DFFE5?style=flat&labelColor=02090B">
+  <img alt="Built with Claude Code" src="https://img.shields.io/badge/built%20with-Claude%20Code-E6FBFF?style=flat&labelColor=02090B">
+</p>
+
+> **Rimuru:** Raphael, I do most of my work in Claude now, and it never says a word. Can you take over?
+>
+> **Understood.** Initiating codebase analysis.
+
+[How this started](#how-this-started) · [Skill Tiers](#skill-tiers) · [Setup](#setup) · [Use](#use) · [Try the voice](#try-the-voice) · [How it works](#how-it-works) · [Develop](#develop) · [Troubleshooting](#troubleshooting)
+
+## How this started
+
+It began with the TV. On 2026-12-08, [RAFAEL Hub](https://github.com/bhurn02/rafael-hub) turned a slow Hisense Android TV into Rafael's home screen: a gold voice core, glyph rings, spoken lines in Kokoro's voice, and Call me Sensei for the Japanese takes. The next evening the question was why Claude, where most of the work happens, had none of it.
+
+On 2026-12-09 at 21:42 the PRD for this mod was locked: the launcher's core, palette and voice, brought into the Claude desktop app without a redesign. By 23:20 the same night it had a spike (sound and a pulsing backdrop), the launcher's Voice Core ported to one SVG, a warm Kokoro bridge with Haiku writing the lines, and a settings panel. At 23:33 it took the official English name, RAPHAEL, and a persona spec of its own: seven status prefixes, a voice that says the meaning while the subtitle shows the detail.
+
+The day after added the persona's voice: 先生 or 陛下 takes, work cues while Claude searches and reads, the Great Sage and Raphael Skill Tiers, Master for the English voice, and a voice engine that stops when Claude closes. Each step came from the owner trying it and saying what was wrong, down to "script does not match the prompt" when a question got the task line. The commit history and `docs/memory/` keep the whole record.
 
 ## Skill Tiers
+
+> **Notice.** Two tiers available. Raphael is the default.
 
 | Tier | Core | Band | Voice |
 |---|---|---|---|
@@ -14,6 +41,8 @@ A mod for the Claude desktop app. Raphael's Voice Core sits in the margin, pulse
 Switch with `/raphael tier great-sage` or `/raphael tier raphael`. The core and band draw in the desktop and mobile apps; the terminal is planned (Phase 5).
 
 ## Setup
+
+> **Report.** Two venvs and one model required. Everything else ships in `mod/`.
 
 You need the Claude desktop app (Code tab) and the lemo-opuscar folder with the Kokoro model and two Python 3.12 venvs:
 
@@ -67,6 +96,8 @@ You need the Claude desktop app (Code tab) and the lemo-opuscar folder with the 
 
 ## Use
 
+> **Answer.** One command per setting. Changes apply at once.
+
 `/raphael` opens the RAPHAEL // CONFIG panel in the band (the cog beside the HUD does the same). `/raphael <name> <value>` changes one setting at once. Settings are kept across sessions.
 
 | Command | What it does |
@@ -86,6 +117,8 @@ A prompt that starts with a work verb ("fix ...", "please run the tests", "commi
 The voice engine starts with the first session and stops about 15 seconds after the last session that uses it closes, or when the mod is turned off. Only one runs at a time.
 
 ### Try the voice
+
+> **Notice.** Every moment can be summoned on demand.
 
 | Command | Plays |
 |---|---|
@@ -120,6 +153,8 @@ Clip names: `<line>` English, `<line>_master` English with Master, `<line>_ja` J
 
 ## How it works
 
+> **Answer.** The mod draws and decides. The bridge speaks. Only the summary leaves the machine.
+
 ```mermaid
 flowchart LR
   app[Claude desktop app] --> hooks[mod/hooks/register.tsx]
@@ -139,6 +174,8 @@ flowchart LR
 The mod and the bridge talk through files in the plugin's data folder. Sessions sign in to the bridge (`clients/<session>.json`) and sign out at session end; `owner.json` keeps it to one.
 
 ## Develop
+
+> **Warning.** Run the gate before every commit.
 
 The gate, before every commit:
 
@@ -178,6 +215,8 @@ node tools/render_readme_images.mjs
 
 ## Troubleshooting
 
+> **Negative.** Voice unavailable. Isolating the cause.
+
 | You see | Cause | Fix |
 |---|---|---|
 | Toast "Raphael: voice bridge not found. Replies show as subtitles only." | Kokoro venv or model missing | Setup steps 1 and 2, or `/raphael path <folder>` |
@@ -185,10 +224,22 @@ node tools/render_readme_images.mjs
 | `/raphael` missing in a new session | The dev link is per session | Load it in that session, or use `CLAUDE_CODE_PLUGIN_DIRS` |
 | A line failed to render | The bridge's answer | Read the `error` field in `~/.claude/plugins/data/raphael-core-inline/bridge/*.res.json` |
 
+## About Raphael's voice
+
+> **Notice.** All voices are synthetic. No actor is imitated.
+
+Raphael's voice in the anime belongs to its voice actors, and a fan project has no way to ask their permission, so this mod never imitates or clones them. Every line is spoken by Kokoro (through `kokoro-onnx`), an open text-to-speech model (Apache-2.0), with its built-in synthetic voices: `af_heart` in English and `jf_alpha` in Japanese, the Japanese read through [misaki](https://github.com/hexgrad/misaki) and OpenJTalk so the words come out right. The glyphs on the core are an invented script from the launcher. The anime's art, lettering and voice are not used.
+
+Fixed moments (boot, the send line, work cues, common results) are clips rendered ahead of time in `mod/assets/voice/`; anything else is rendered on your machine as the reply lands. Please keep new lines synthetic or your own voice.
+
 ## Docs
 
 - Product: `docs/raphael-core/01-prd.md` · plan: `docs/raphael-core/02-delivery-plan.md` · specs: `docs/raphael-core/specs/`
 - Voice and wording: `RAPHAEL_PERSONA.md`; the earlier launcher lines are in `voice-packs/launcher-v1/`
 - Decisions and project memory: `docs/memory/00-index.md`
 
-No license file yet.
+## License
+
+No license file yet. Look and voice come from [RAFAEL Hub](https://github.com/bhurn02/rafael-hub) (MIT).
+
+Raphael Core is an unofficial fan project. *That Time I Got Reincarnated as a Slime* (転生したらスライムだった件, *Tensei Shitara Slime Datta Ken*) and its characters belong to their creators and publishers; this project is not affiliated with or endorsed by them.
