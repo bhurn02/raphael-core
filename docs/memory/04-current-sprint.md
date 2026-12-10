@@ -74,7 +74,7 @@
 ## Open items
 
 - Mic toggle not visible to mods, so LISTENING is dormant (BL-VOICE-003)
-- Work laptop: `.venv-ja` missing (Japanese Kokoro lines fail), TypeScript not installed ([log](log/2026-12.md))
+- Work laptop: TypeScript not installed (`.venv-ja` built 2026-12-10) ([log](log/2026-12.md))
 - Pulse and voice line up roughly (screens mid-clip, meter peak); a finer sync check waits for the real reply flow (3.4)
 - Teal palette and reduced motion not yet looked at in the app; light spots a touch dimmer than the launcher's web copy
 - Dictation not tested by voice; terminal `prompt.change` origins untested

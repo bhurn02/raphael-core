@@ -24,7 +24,7 @@
 ## 2. Stack
 
 - **Mod:** Claude hooks module in TypeScript (`mod/hooks/register.tsx`), API from the `claude-code` types
-- **Voice bridge:** Python 3.12, `kokoro_onnx` in `C:\Users\Bhurn\lemo-opuscar\.venv`; Japanese phonemes from misaki in `C:\Users\Bhurn\lemo-opuscar\.venv-ja` (Python 3.12.3, rebuilt 2026-12-09 from the old `javenv` freeze, kept out of that repo by its local `.git/info/exclude`; ADR-003); both paths are settings on other machines (work laptop: `~/lemo-opuscar/.venv` present, `.venv-ja` missing; setup steps in `README.md`)
+- **Voice bridge:** Python 3.12, `kokoro_onnx` in `C:\Users\Bhurn\lemo-opuscar\.venv`; Japanese phonemes from misaki in `C:\Users\Bhurn\lemo-opuscar\.venv-ja` (Python 3.12.3, rebuilt 2026-12-09 from the old `javenv` freeze, kept out of that repo by its local `.git/info/exclude`; ADR-003); both paths are settings on other machines (work laptop: both venvs present, `.venv-ja` built 2026-12-10 with the README pins on Python 3.12, excluded from lemo-opuscar git; setup steps in `README.md`)
 - **Summary model:** cheapest Claude model through `$.model`, only for replies with no glossary match (ADR-005)
 - **Assets:** copied from `C:\System\rafael-launcher` (ADR-002); clips played as WAV (ADR-011)
 - **Audio out:** `$.process` runs a per-OS player (Windows `powershell.exe` SoundPlayer); `$.audio.play` is silent on Windows in this build
