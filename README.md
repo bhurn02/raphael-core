@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero.svg" alt="The Raphael Voice Core in gold: glyph rings, a diamond and light rays around a bright core, pulsing while Claude works" width="800">
+  <img src="docs/images/demo.gif" alt="Raphael in the Claude desktop app: the gold core in the right margin, the boot line spoken with its subtitle in the band, then a switch to the teal Great Sage tier and back" width="800">
 </p>
 
 <h1 align="center">Raphael Core</h1>
@@ -33,10 +33,10 @@ The day after added the persona's voice: 先生 or 陛下 takes, work cues while
 
 > **Notice.** Two tiers available. Raphael is the default.
 
-| Tier | Core | Band | Voice |
-|---|---|---|---|
-| **Raphael** (default) | <img src="docs/images/core-raphael.svg" width="200" alt="Gold Voice Core"> | <img src="docs/images/hud-raphael.svg" width="420" alt="Gold HUD band with a Report subtitle"> | Gold. Boots with "Ready for instructions", takes a task with "Understood" (了解, ryōkai) |
-| **Great Sage** | <img src="docs/images/core-great-sage.svg" width="200" alt="Teal Voice Core"> | <img src="docs/images/hud-great-sage.svg" width="420" alt="Teal HUD band with an Affirmative subtitle"> | Teal. Greets you with "Welcome back", takes a task with "Affirmative" (肯定, kōtei) |
+| Tier | In the app | Voice |
+|---|---|---|
+| **Raphael** (default) | <img src="docs/images/app-raphael.png" width="480" alt="Claude desktop app with the gold Raphael core in the right margin and the band subtitle: Notice, System initialized. Ready for instructions."> | Gold. Boots with "Ready for instructions", takes a task with "Understood" (了解, ryōkai) |
+| **Great Sage** | <img src="docs/images/app-great-sage.png" width="480" alt="Claude desktop app with the teal Great Sage core in the right margin and the band subtitle: Notice, System online. Welcome back."> | Teal. Greets you with "Welcome back", takes a task with "Affirmative" (肯定, kōtei) |
 
 Switch with `/raphael tier great-sage` or `/raphael tier raphael`. The core and band draw in the desktop and mobile apps; the terminal is planned (Phase 5).
 
@@ -205,12 +205,6 @@ Then check them with Whisper against a copy of `mod/assets/voice/persona/` (it w
 
 ```powershell
 & "$env:USERPROFILE\lemo-opuscar\.venv\Scripts\python.exe" "$env:USERPROFILE\lemo-opuscar\core\tts\asr_check.py" tools/persona-lines.json <copy of the persona folder>
-```
-
-The README images are drawn by the mod's own code:
-
-```powershell
-node tools/render_readme_images.mjs
 ```
 
 ## Troubleshooting
