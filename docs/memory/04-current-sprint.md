@@ -31,7 +31,7 @@
 
 - [x] 4.1 to 4.2 settings ([log](log/2026-12.md)): voice, Call me Sensei, motion, palette, core side and voice folder in `$.store`, applied at once; `/raphael` and a RAPHAEL // CONFIG pane
 - [x] 4.2b settings moved from the docked pane into Raphael's band: a cog beside the HUD and `/raphael` open them in place ([log](log/2026-12.md))
-- [ ] Settings not yet tried in the app: the cog and band panel, palette teal, side left, motion off
+- [ ] Settings in the app: cog and band panel checked by the owner 2026-12-10; palette teal, side left, motion off still to try
 
 ## Done: Phase 4A, Persona
 
