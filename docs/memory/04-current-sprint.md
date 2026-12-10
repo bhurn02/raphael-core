@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-10 14:03:36
+**Updated:** 2026-12-10 14:09:51
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -39,7 +39,8 @@
 - [x] 4A.4 bridge swaps kanji prefixes for hiragana before misaki ([log](log/2026-12.md)); its unittests still to add
 - [x] 4A.3 persona tags, caption and spoken split, prefix added by the mod ([log](log/2026-12.md))
 - [x] 4A.1 voice packs (`pack`), `cues` and `address` (先生 or 陛下) settings; one address per turn ([log](log/2026-12.md))
-- [ ] 4A.2 persona and 陛下 clips, 4A.5 work cues
+- [x] 4A.2 persona clips rendered and Whisper-checked, 先生 and 陛下 takes ([log](log/2026-12.md)); owner ear check open
+- [ ] 4A.5 work cues
 
 ## Then: Phase 5, Terminal
 

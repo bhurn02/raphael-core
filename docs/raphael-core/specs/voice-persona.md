@@ -43,14 +43,14 @@ English spoken lines write small numbers as words ("twenty of twenty"); Japanese
 
 ## 4. Fixed lines (pre-rendered clips)
 
-Rendered once with the same Kokoro voices (`af_heart`, `jf_alpha`), checked with Whisper, and shipped in `mod/assets/voice/` with envelopes, as the launcher clips are now. Each line has an English take and a Japanese take; the Japanese take is the Sensei one.
+Rendered once with the same Kokoro voices (`af_heart`, `jf_alpha`) by `tools/make_persona_clips.py` from `tools/persona-lines.json`, checked with Whisper, and shipped in `mod/assets/voice/` with envelopes, as the launcher clips are now. Each line has an English take and a Japanese take; the Japanese take is the Sensei one.
 
 | Id | Moment | Caption | EN take | JA take (Sensei) |
 |---|---|---|---|---|
 | `boot` | Session start | 《Notice》 System initialized. Ready for instructions. | Notice. System initialized. Ready for instructions. | 告。システム起動。おかえりなさい、先生。 |
-| `ack` | Prompt sent | 《Understood》 Understood. | Understood. | 了解しました、先生。 (the launcher's `ack_ja` take, kept: it already says Understood) |
+| `ack` | Prompt sent | 《Understood》 Understood. | Understood. | 了解しました、先生。 (rendered fresh, so its 陛下 take matches it) |
 | `nominal` | Reply says nothing is wrong | 《Answer》 No issues detected. All systems nominal. | Answer. No issues detected. All systems nominal. | 解。問題ありません。全システム正常です。 |
-| `pushed` | Reply reports a commit and push | 《Report》 Changes committed and pushed. | Report. Changes committed and pushed. | 報告。変更をコミットし、反映しました。 |
+| `pushed` | Reply reports a commit and push | 《Report》 Changes committed and pushed. | Report. Changes committed and pushed. | 報告。変更をコミットし、プッシュしました。 |
 | `not_heard` | Dictation came back empty | 《Negative》 Input not recognized. Please repeat. | Negative. Input not recognized. Please repeat. | 否。入力を認識できません。もう一度お願いします。 |
 
 - The glossary (ADR-005) matches these lines first, then the persona's sample sentences in section 4 of `RAPHAEL_PERSONA.md`; everything else goes to Haiku.
@@ -74,7 +74,9 @@ One call per unmatched reply, as now (ADR-005). The system prompt carries the se
 
 Caption and voice, with the voice switchable (owner, 2026-12-10). During READING, `tool.call` sets the HUD caption and, with the `cues` setting on, plays the cue's pre-rendered clip.
 
-| Tool | Caption EN | Caption JA (Sensei) |
+Captions stay English in both modes (section 2); the Japanese column is what the Japanese voice says.
+
+| Tool | Caption | Spoken JA (Sensei) |
 |---|---|---|
 | Grep, Glob, search MCP tools | 《Notice》 Searching... | 《告》 検索中…… |
 | Read, Bash, others | 《Notice》 Analyzing... | 《告》 解析中…… |
