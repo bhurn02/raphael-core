@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-10 12:02:29
+**Updated:** 2026-12-10 12:04:57
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -36,7 +36,13 @@
 
 - [x] Spec, ADR-018 and plan tasks 4A.1 to 4A.5 written; launcher pack saved ([log](log/2026-12.md))
 
+- [ ] 4A.1 to 4A.5 code: not started; auto mode gave no verdict on edits under `mod/` while the owner was away
+
 ## Then: Phase 5, Terminal
+
+## Early: Phase 6
+
+- [x] 6.1 setup guide written in `README.md` ([log](log/2026-12.md)); its check (followed on a clean venv) is open
 
 ## project-studio
 
