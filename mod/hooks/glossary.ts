@@ -13,10 +13,23 @@ export type Address = RaphaelSettings['address']
 export type Pick = { id: string; dir: Pack; clip: Clip }
 
 /** Fixed lines whose Japanese take addresses the owner (one address per turn, spec section 3). */
-export const ADDRESSING = new Set(['boot', 'ack'])
+export const ADDRESSING = new Set(['boot', 'ack', 'task_ack'])
 /** Launcher lines the persona pack does not borrow. */
 const NOT_BORROWED = new Set(['report'])
-const SKIP_MATCH = /^(ack|cue_)/
+const SKIP_MATCH = /^(ack|task_ack|cue_)/
+
+/** Words that make a prompt a task to carry out, not a question or a remark. */
+const TASK_WORDS =
+  /\b(fix|build|add|implement|create|make|write|rewrite|refactor|update|change|rename|remove|delete|move|test|debug|commit|push|deploy|migrate|install|set ?up|wire|port|optimi[sz]e|clean ?up|proceed|continue|go ahead|do it)\b/i
+
+/**
+ * A prompt that hands over coding work gets the longer send line, "Initiating codebase
+ * analysis." (RAPHAEL_PERSONA.md section 4); a question or a remark keeps the bare one.
+ * Keyword rules only: no model call, no delay, an occasional wrong guess.
+ */
+export function taskLike(prompt: string): boolean {
+  return TASK_WORDS.test(prompt)
+}
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
 

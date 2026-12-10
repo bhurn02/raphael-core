@@ -17,7 +17,7 @@
 
 ## Now
 
-- **Active:** Phase 4A Persona built (spec `docs/raphael-core/specs/voice-persona.md`), owner ear check open; Phase 4 in-app check open; next Phase 5 Terminal in `docs/raphael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
+- **Active:** Phase 4B persona lines round 2 (plan `02-delivery-plan.md`): 4B.3 task send line in code, clips not rendered; English voice to say Master (queued in ADR-019); Phase 4A Persona built (spec `docs/raphael-core/specs/voice-persona.md`), owner ear check open; Phase 4 in-app check open; next Phase 5 Terminal in `docs/raphael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
 - **Queued decisions:** none
 - **Open items:** 4 in `04-current-sprint.md`
 

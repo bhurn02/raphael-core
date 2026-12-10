@@ -35,7 +35,9 @@
 
 ## Next: Phase 4B, persona lines round 2
 
-- [ ] 4B.1 to 4B.6 planned in `02-delivery-plan.md` (cue endings, result clips, task send line, usage warning, neutral boot, tier states); 4B.3, 4B.5, 4B.6 wait on owner choices
+- [ ] 4B.1 to 4B.6 planned in `02-delivery-plan.md` (cue endings, result clips, task send line, usage warning, neutral boot, tier states)
+- [ ] 4B.3 send line for coding tasks (owner: tasks only): keyword check and lines in; clips `task_ack*` not rendered yet, so the bare send line plays ([log](log/2026-12.md))
+- Owner answers 2026-12-10: keep "Input not recognized" (for the mic); keep the address in the send line; English voice says Master (to build); Great Sage stays teal (4B.6 tier color closed); 4B.2 push line and 4B.5 neutral boot wait on a plain-English explanation
 
 ## Done: Phase 4A, Persona
 

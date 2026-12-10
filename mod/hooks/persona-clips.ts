@@ -192,7 +192,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0
   ],
   "seconds": 2.678,
-  "en": "System online. Welcome back, Sensei."
+  "en": "System initialized. Ready for instructions."
  },
  "boot_ja_emperor": {
   "tag": "Notice",
@@ -282,7 +282,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0
   ],
   "seconds": 2.715,
-  "en": "System online. Welcome back, Your Majesty."
+  "en": "System initialized. Ready for instructions."
  },
  "ack": {
   "tag": "Understood",
@@ -375,7 +375,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0
   ],
   "seconds": 1.753,
-  "en": "Understood, Sensei."
+  "en": "Understood."
  },
  "ack_ja_emperor": {
   "tag": "Understood",
@@ -431,7 +431,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0
   ],
   "seconds": 1.592,
-  "en": "Understood, Your Majesty."
+  "en": "Understood."
  },
  "nominal": {
   "tag": "Answer",
@@ -641,7 +641,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0
   ],
   "seconds": 3.2,
-  "en": "No problems. All systems nominal."
+  "en": "No issues detected. All systems nominal."
  },
  "pushed": {
   "tag": "Report",
@@ -1028,7 +1028,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0
   ],
   "seconds": 3.918,
-  "en": "Input not recognized. Please say it again."
+  "en": "Input not recognized. Please repeat."
  },
  "cue_search": {
   "tag": "Notice",
@@ -1394,6 +1394,6 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0
   ],
   "seconds": 3.589,
-  "en": "Thought Acceleration engaged. Calculating the optimal solution."
+  "en": "Accelerating processing. Evaluating optimal solution."
  }
 }

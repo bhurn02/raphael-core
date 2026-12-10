@@ -4,14 +4,14 @@ import type { EngineInterface, Register, Timer } from 'claude-code'
 import type { Caption, CoreMode, RaphaelSettings as Settings, Speech } from '../types'
 import { ensureBridge, queueDir, renderLine, type BridgeState } from './bridge'
 import { NO_CUE, cueFor, nextCue, type CueState } from './cues'
-import { ADDRESSING, clip, match, type Pick } from './glossary'
+import { ADDRESSING, clip, match, taskLike, type Pick } from './glossary'
 import { cogSvg, hudSvg } from './hud'
 import { PALETTES, themeColors } from './look'
 import { resolvePaths, type Paths } from './paths'
 import { play, type Playing } from './player'
 import { sceneSvg } from './scene'
 import { DEFAULTS, STORE_KEY, USAGE, coerce, describe, parseArgs } from './settings'
-import { ADDRESS_WORD, addressEn, addressJa, fallback, subtitleOf, summarize, type Line } from './summary'
+import { ADDRESS_WORD, addressJa, fallback, subtitleOf, summarize, type Line } from './summary'
 
 export const SCENE = 'raphael-core'
 
@@ -104,7 +104,7 @@ async function sayClip($: EngineInterface, pick: Pick, back: CoreMode = 'standby
   await say($, wav, pick.clip.env, clipCaption(pick), back)
 }
 
-/** A clip's subtitle: English, the line heard or a Japanese take's translation. */
+/** A clip's subtitle: the English line, the persona file's, also for a Japanese take. */
 function clipCaption(pick: Pick): Caption {
   return { tag: pick.clip.tag, text: pick.clip.en ?? pick.clip.text }
 }
@@ -160,8 +160,8 @@ async function speakReply($: EngineInterface, reply: string, mine: number) {
   const word = addressed === mine ? null : ADDRESS_WORD[address]
   const ja = sensei && line.ja ? addressJa(line.ja, word) : null
   // The subtitle is the line Raphael says (or would say, voice off), not a separate caption.
-  // The subtitle is English, timed with the voice: the line said, or for Japanese its translation.
-  const caption: Caption = { tag: line.tag, text: subtitleOf(ja ? addressEn(line.say, word) : line.say) }
+  // The subtitle is the English line, also under the Japanese voice (owner, 2026-12-10), timed with the voice.
+  const caption: Caption = { tag: line.tag, text: subtitleOf(line.say) }
   if (!voice) {
     await say($, '', [], caption)
     return
@@ -324,7 +324,7 @@ export const register: Register = on => {
       turn++
       cue = NO_CUE
       const s = await read($, settings)
-      const pick = clip('ack', s.sensei, s.pack, s.address)
+      const pick = (taskLike(e.text) ? clip('task_ack', s.sensei, s.pack, s.address) : null) ?? clip('ack', s.sensei, s.pack, s.address)
       if (pick) await sayClip($, pick, 'reading')
       await setState($, 'reading', ackCaption(pick, s.pack))
     }

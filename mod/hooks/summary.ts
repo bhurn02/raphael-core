@@ -46,16 +46,6 @@ export function subtitleOf(spoken: string): string {
 /** What the Japanese voice calls the owner. */
 export const ADDRESS_WORD: Record<Address, string> = { sensei: '先生', emperor: '陛下' }
 
-/** The same address in the English subtitle. */
-export const ADDRESS_EN: Record<string, string> = { 先生: 'Sensei', 陛下: 'Your Majesty' }
-
-/** The English subtitle of a line that addresses the owner: `Done.` becomes `Done, Sensei.` */
-export function addressEn(text: string, word: string | null): string {
-  const en = word ? ADDRESS_EN[word] : undefined
-  if (!en || !text) return text
-  return text.replace(/[.。]?$/, `, ${en}.`)
-}
-
 /**
  * subtitle: the caption (detail); say: the English spoken line; ja: the Japanese
  * one, without any address (the reply flow adds it once per turn).

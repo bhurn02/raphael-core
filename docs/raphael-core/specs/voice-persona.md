@@ -97,6 +97,18 @@ The persona lines ship as a pack beside the launcher lines, so the owner can swi
 - `launcher` restores the clips, glossary and summary prompt saved in `voice-packs/launcher-v1/` (git tag `voice-launcher-v1`), including the Tip tag.
 - Clip files are named per pack: `mod/assets/voice/<pack>/<id>.wav`.
 
+## 7A. Evolution tiers and palettes
+
+`RAPHAEL_PERSONA.md` section 6 (the SSOT, not edited here) names three tiers. In the mod, the tier colors map to the existing palettes (owner, 2026-12-10):
+
+| Persona tier | Persona color | Mod palette |
+|---|---|---|
+| Tier 1: Great Sage | blue | `teal` (Great Sage (teal)) |
+| Tier 2: Wisdom King Raphael (default) | gold | `gold` (Raphael (gold), default) |
+| Tier 3: Ciel | not set | none yet |
+
+No new color is added, so rule 3.4 (no blue glows) holds.
+
 ## 8. Japanese TTS rule
 
 Kokoro never gets a bare kanji prefix (告 can be read つげ). Before a Japanese line reaches misaki, the bridge swaps a leading prefix from section 2 for its hiragana and keeps the `。` pause. The caption keeps the kanji. The swap lives in the bridge (rule 1.1: only the bridge touches Kokoro and misaki) and has a unittest per prefix; each fixed clip is checked with Whisper.

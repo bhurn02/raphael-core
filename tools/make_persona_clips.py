@@ -45,12 +45,12 @@ def subtitle(text: str) -> str:
 
 
 def texts(L: dict, lines: list) -> dict:
-    """The text heard, and for a Japanese take its English subtitle: the line's own `en`
-    translation, else the English take's words."""
+    """The text heard, and for a Japanese take its English subtitle: the English take's words,
+    which are RAPHAEL_PERSONA.md's English line for the moment (owner, 2026-12-10)."""
     out = {'text': subtitle(L['text'])}
     if '_ja' in L['id']:
         base = next(x for x in lines if x['id'] == L['id'].split('_ja')[0])
-        out['en'] = L.get('en') or subtitle(base['text'])
+        out['en'] = subtitle(base['text'])
     return out
 
 
@@ -68,7 +68,8 @@ def captions_only() -> None:
     table = json.loads(src[src.index('= ') + 2:])
     lines = json.loads(LINES.read_text(encoding='utf-8'))
     for L in lines:
-        table[L['id']].update(texts(L, lines))
+        if L['id'] in table:  # a line not rendered yet waits for a full run
+            table[L['id']].update(texts(L, lines))
     write(table)
 
 

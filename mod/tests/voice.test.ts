@@ -2,14 +2,13 @@ import { expect, test } from 'claude-code/testing'
 
 import { CLIPS } from '../hooks/clips'
 import { CAPTION_GAP_MS, NO_CUE, VOICE_GAP_MS, cueFor, nextCue } from '../hooks/cues'
-import { clip, match } from '../hooks/glossary'
+import { clip, match, taskLike } from '../hooks/glossary'
 import { layout } from '../hooks/paths'
 import { PERSONA_CLIPS } from '../hooks/persona-clips'
 import { playerArgv } from '../hooks/player'
 import {
   LAUNCHER_TAGS,
   TAGS,
-  addressEn,
   addressJa,
   clean,
   fallback,
@@ -151,8 +150,9 @@ test('subtitle is the line heard, without the prefix the tag already shows', () 
   expect(subtitleOf('Understood.')).toBe('Understood.')
 })
 
-test('a Japanese line addressing the owner gets the same address in its English subtitle', () => {
-  expect(addressEn('Build passed.', '陛下')).toBe('Build passed, Your Majesty.')
-  expect(addressEn('Build passed.', '先生')).toBe('Build passed, Sensei.')
-  expect(addressEn('Build passed.', null)).toBe('Build passed.')
+test('a coding task gets the longer send line, a question the bare one', () => {
+  expect(taskLike('fix the design')).toBe(true)
+  expect(taskLike('go with your choice, proceed with build')).toBe(true)
+  expect(taskLike('what u mean?')).toBe(false)
+  expect(taskLike('was this on a later phase?')).toBe(false)
 })
