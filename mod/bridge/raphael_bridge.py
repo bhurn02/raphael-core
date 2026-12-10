@@ -4,12 +4,17 @@ Runs in the Kokoro venv (kokoro_onnx, numpy, soundfile). Japanese goes through
 misaki phonemes from a helper in the Japanese venv (ja_phonemes.py).
 
     python raphael_bridge.py render --model-dir DIR [--ja-python PY] --voice af_heart --out x.wav  < text
-    python raphael_bridge.py serve  --model-dir DIR [--ja-python PY] --dir QUEUE [--idle 1800]
+    python raphael_bridge.py serve  --model-dir DIR [--ja-python PY] --dir QUEUE [--idle 600]
 
 render prints one JSON line {"wav", "env", "seconds"}. serve keeps Kokoro loaded and
 answers request files: QUEUE/<id>.req.json {"text", "voice"} becomes QUEUE/<id>.wav and
 QUEUE/<id>.res.json {"wav", "env", "seconds"} or {"error"}. It writes QUEUE/ready.json
 once loaded, refreshed every 2 s as a heartbeat ({"pid", "at"}), and exits after `idle` seconds with no request, or when QUEUE/stop exists.
+
+One bridge per queue: QUEUE/owner.json names the serving pid, and a second start exits
+before loading Kokoro. Each Claude session using it writes QUEUE/clients/<session>.json
+{"pid"} and removes it at session end; the bridge exits once no client is left (a client
+whose Claude process died is dropped), so closing Claude or turning the mod off stops it.
 """
 from __future__ import annotations
 
@@ -128,6 +133,80 @@ class Voice:
         return {'wav': str(out), 'env': envelope(a), 'seconds': round(len(a) / sr, 3)}
 
 
+def pid_alive(pid: int) -> bool:
+    """True while the process runs. Never signals it (os.kill would end it on Windows)."""
+    if pid <= 0:
+        return False
+    if os.name == 'nt':
+        import ctypes
+
+        k32 = ctypes.windll.kernel32
+        h = k32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            return bool(k32.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259  # STILL_ACTIVE
+        finally:
+            k32.CloseHandle(h)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def claim(queue: Path, pid: int | None = None) -> bool:
+    """Takes QUEUE/owner.json for this process unless a live bridge holds it."""
+    pid = pid or os.getpid()
+    queue.mkdir(parents=True, exist_ok=True)
+    owner = queue / 'owner.json'
+    for _ in range(2):
+        try:
+            fd = os.open(owner, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                held = int(json.loads(owner.read_text(encoding='utf-8')).get('pid', 0))
+            except (ValueError, OSError, AttributeError):
+                held = 0
+            if held == pid:
+                return True
+            if held and pid_alive(held):
+                return False
+            owner.unlink(missing_ok=True)
+            continue
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            f.write(json.dumps({'pid': pid}))
+        return True
+    return False
+
+
+def release(queue: Path, pid: int | None = None) -> None:
+    owner = queue / 'owner.json'
+    try:
+        if int(json.loads(owner.read_text(encoding='utf-8')).get('pid', 0)) == (pid or os.getpid()):
+            owner.unlink(missing_ok=True)
+    except (ValueError, OSError, AttributeError):
+        pass
+
+
+def live_clients(queue: Path) -> int:
+    """Counts QUEUE/clients/*.json; one whose Claude pid is gone is removed. pid 0 counts (unknown)."""
+    n = 0
+    for c in (queue / 'clients').glob('*.json'):
+        try:
+            pid = int(json.loads(c.read_text(encoding='utf-8')).get('pid', 0))
+        except (ValueError, OSError, AttributeError):
+            pid = 0
+        if pid and not pid_alive(pid):
+            c.unlink(missing_ok=True)
+            continue
+        n += 1
+    return n
+
+
 def answer(queue: Path, req: Path, render, settle: float = 2.0) -> bool:
     """Turns one request file into its WAV and result file (written whole, then renamed).
 
@@ -156,10 +235,15 @@ def answer(queue: Path, req: Path, render, settle: float = 2.0) -> bool:
     return True
 
 
-def serve(queue: Path, render, idle: float, poll: float = 0.05) -> None:
+def serve(queue: Path, render, idle: float, poll: float = 0.05, slow: float = 0.5, grace: float = 15.0) -> None:
+    """Answers requests until idle, stopped, or left with no client for `grace` seconds.
+
+    Polls every `poll` seconds for 30 s after a request, then every `slow` seconds.
+    """
     queue.mkdir(parents=True, exist_ok=True)
     (queue / 'stop').unlink(missing_ok=True)
     beat_at = 0.0
+    alone_since: float | None = None
 
     def beat() -> None:
         tmp = queue / 'ready.tmp'
@@ -172,6 +256,12 @@ def serve(queue: Path, render, idle: float, poll: float = 0.05) -> None:
             if time.monotonic() - beat_at > 2:
                 beat()
                 beat_at = time.monotonic()
+                if live_clients(queue):
+                    alone_since = None
+                else:
+                    alone_since = alone_since or time.monotonic()
+                    if time.monotonic() - alone_since > grace:
+                        break
             reqs = sorted(queue.glob('*.req.json'), key=lambda p: p.stat().st_mtime)
             done = 0
             for req in reqs:
@@ -179,7 +269,7 @@ def serve(queue: Path, render, idle: float, poll: float = 0.05) -> None:
                     done += 1
                     last = time.monotonic()
             if not done:
-                time.sleep(poll)
+                time.sleep(poll if time.monotonic() - last < 30 else slow)
     finally:
         (queue / 'ready.json').unlink(missing_ok=True)
 
@@ -192,14 +282,25 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument('--voice', default='af_heart')
     ap.add_argument('--out')
     ap.add_argument('--dir')
-    ap.add_argument('--idle', type=float, default=1800)
+    ap.add_argument('--idle', type=float, default=600)
     args = ap.parse_args(argv)
-    voice = Voice(args.model_dir, args.ja_python)
     if args.mode == 'render':
+        voice = Voice(args.model_dir, args.ja_python)
         text = sys.stdin.buffer.read().decode('utf-8').strip()
         print(json.dumps(voice.render(text, args.voice, Path(args.out or 'raphael.wav'))))
-    else:
-        serve(Path(args.dir), voice.render, args.idle)
+        return
+    queue = Path(args.dir)
+    if not claim(queue):
+        print('another bridge serves this queue', file=sys.stderr)
+        return
+    served: Voice | None = None
+    try:
+        served = Voice(args.model_dir, args.ja_python)
+        serve(queue, served.render, args.idle)
+    finally:
+        if served and served.ja:
+            served.ja.proc.kill()
+        release(queue)
 
 
 if __name__ == '__main__':

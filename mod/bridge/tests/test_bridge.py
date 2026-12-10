@@ -3,6 +3,7 @@
 Runs under pytest or `python -m unittest` (the gate's pytest when present).
 """
 import json
+import os
 import sys
 import tempfile
 import threading
@@ -99,6 +100,67 @@ class Protocol(unittest.TestCase):
             req.write_text('{')
             self.assertTrue(rb.answer(q, req, lambda *a: {}, settle=0.0))
             self.assertIn('JSONDecodeError', json.loads((q / 'd.res.json').read_text())['error'])
+
+
+def dead_pid() -> int:
+    import subprocess
+
+    proc = subprocess.Popen([sys.executable, '-c', 'pass'])
+    proc.wait()
+    return proc.pid
+
+
+class OneBridge(unittest.TestCase):
+    def test_second_claim_fails_while_owner_lives(self):
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d)
+            self.assertTrue(rb.claim(q))
+            self.assertTrue(rb.claim(q))  # the owner again
+            self.assertFalse(rb.claim(q, pid=dead_pid()))
+            rb.release(q)
+            self.assertFalse((q / 'owner.json').exists())
+
+    def test_dead_owner_is_taken_over(self):
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d)
+            (q / 'owner.json').write_text(json.dumps({'pid': dead_pid()}))
+            self.assertTrue(rb.claim(q))
+            self.assertEqual(json.loads((q / 'owner.json').read_text())['pid'], os.getpid())
+
+    def test_pid_alive(self):
+        self.assertTrue(rb.pid_alive(os.getpid()))
+        self.assertFalse(rb.pid_alive(dead_pid()))
+        self.assertFalse(rb.pid_alive(0))
+
+
+class Clients(unittest.TestCase):
+    def test_dead_client_is_dropped(self):
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d)
+            (q / 'clients').mkdir()
+            (q / 'clients' / 'live.json').write_text(json.dumps({'pid': os.getpid()}))
+            (q / 'clients' / 'gone.json').write_text(json.dumps({'pid': dead_pid()}))
+            self.assertEqual(rb.live_clients(q), 1)
+            self.assertFalse((q / 'clients' / 'gone.json').exists())
+
+    def test_serve_exits_when_no_client_is_left(self):
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d)
+            t = threading.Thread(target=rb.serve, args=(q, lambda *a: {}, 60.0, 0.01, 0.01, 0.0), daemon=True)
+            t.start()
+            t.join(5)
+            self.assertFalse(t.is_alive())
+            self.assertFalse((q / 'ready.json').exists())
+
+
+class SpeakableJa(unittest.TestCase):
+    def test_prefix_becomes_hiragana(self):
+        self.assertEqual(rb.speakable_ja('告。完了しました。'), 'こく。完了しました。')
+        self.assertEqual(rb.speakable_ja('了解。'), 'りょうかい。')
+
+    def test_kanji_inside_a_line_stays(self):
+        self.assertEqual(rb.speakable_ja('了解しました。'), '了解しました。')
+        self.assertEqual(rb.speakable_ja('報告書です。'), '報告書です。')
 
 
 if __name__ == '__main__':

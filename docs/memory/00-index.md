@@ -1,6 +1,6 @@
 # 00 Memory Index (always loaded)
 
-**Updated:** 2026-12-10 14:23:23
+**Updated:** 2026-12-10 18:10:00
 **How it works:** like a skill. This file and `03-rules.md` load every session through `CLAUDE.md`. The index files below hold one line per item; detail files open only when the task touches them.
 
 ## Files
@@ -19,7 +19,7 @@
 
 - **Active:** Phase 4B persona lines round 2 (plan `02-delivery-plan.md`): 4B.3 task send line in code, clips not rendered; English voice to say Master (queued in ADR-019); Phase 4A Persona built (spec `docs/raphael-core/specs/voice-persona.md`), owner ear check open; Phase 4 in-app check open; next Phase 5 Terminal in `docs/raphael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
 - **Queued decisions:** ADR-020 Tier setting (Phase 4B); English voice says Master (ADR-019)
-- **First fix next session:** voice engines must stop when Claude closes or raphael-core is turned off, and only one may run (see `04-current-sprint.md`)
+- **Done 2026-12-10:** voice engines stop with Claude, one at a time (ADR-021); owner check in the app open
 - **Open items:** 4 in `04-current-sprint.md`
 
 ## Conventions

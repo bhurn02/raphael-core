@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-10 14:23:23
+**Updated:** 2026-12-10 18:10:00
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -43,7 +43,7 @@
 
 - [x] Spec, ADR-018 and plan tasks 4A.1 to 4A.5 written; launcher pack saved ([log](log/2026-12.md))
 
-- [x] 4A.4 bridge swaps kanji prefixes for hiragana before misaki ([log](log/2026-12.md)); its unittests still to add
+- [x] 4A.4 bridge swaps kanji prefixes for hiragana before misaki ([log](log/2026-12.md)); unittests added 2026-12-10
 - [x] 4A.3 persona tags, caption and spoken split, prefix added by the mod ([log](log/2026-12.md))
 - [x] 4A.1 voice packs (`pack`), `cues` and `address` (先生 or 陛下) settings; one address per turn ([log](log/2026-12.md))
 - [x] 4A.2 persona clips rendered and Whisper-checked, 先生 and 陛下 takes ([log](log/2026-12.md)); owner ear check open
@@ -83,7 +83,7 @@
 
 ## Open items
 
-- **FIRST FIX next session (owner):** the voice engines keep running after Claude or raphael-core is closed, until 30 min idle. Make them stop when the app closes or the mod is turned off (session end hook, parent-process check in the bridge), run only one at a time, idle out sooner and poll slower when idle. Measured: two bridges, about 1 GB ([log](log/2026-12.md))
+- [x] Voice engines stop with Claude (ADR-021, [log](log/2026-12.md)): one bridge per queue, sessions join and leave, exit 15 s after the last; owner check in the app (close Claude, turn the mod off) open
 - Owner answers 2026-12-10 (ADR-020, queued): Tier setting Great Sage or Raphael sets palette and voice (boot per tier); send word Great Sage "Affirmative", Raphael ryoukai (confirm reading); push line stays ours; add address `none` (4B.5, yes). Explain in plain English, no kanji: the owner does not read kanji
 
 - Mic toggle not visible to mods, so LISTENING is dormant (BL-VOICE-003)

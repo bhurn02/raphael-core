@@ -1,13 +1,15 @@
 // The Kokoro bridge, kept warm for the session (ADR-016): started once, answered
 // through request files in the plugin's data folder. A bridge another load of the
-// mod started is reused while its heartbeat is fresh.
+// mod started is reused while its heartbeat is fresh. Each session joins it as a
+// client (clients/<session>.json with Claude's pid) and leaves at session end; the
+// bridge exits once no client is left, and only one serves a queue (owner.json).
 
 import type { EngineInterface } from 'claude-code'
 
 import type { Paths } from './paths'
 
 export type Render = { wav: string; env: number[]; seconds: number }
-export type BridgeState = { p: Paths; starting?: Promise<boolean>; settled?: boolean }
+export type BridgeState = { p: Paths; starting?: Promise<boolean>; settled?: boolean; client?: string }
 
 const file = (b: BridgeState, name: string) => {
   const sep = b.p.windows ? String.fromCharCode(92) : '/'
@@ -15,6 +17,21 @@ const file = (b: BridgeState, name: string) => {
 }
 
 export const queueDir = (b: BridgeState) => file(b, '').replace(/[\/]$/, '')
+
+/** Writes this session's client file, so the bridge stays while the session lives. */
+export async function joinBridge($: EngineInterface, b: BridgeState): Promise<void> {
+  const env = await $.process.hookEnv()
+  const id = (env.CLAUDE_CODE_SESSION_ID ?? 'session').replace(/[^A-Za-z0-9_-]/g, '')
+  const pid = Number(env.CLAUDE_PID) || 0
+  b.client = file(b, `clients${b.p.windows ? String.fromCharCode(92) : '/'}${id}.json`)
+  await $.fs.write(b.client, JSON.stringify({ pid }))
+}
+
+/** Removes this session's client file; the bridge exits soon after if no session is left. */
+export async function leaveBridge($: EngineInterface, b: BridgeState): Promise<void> {
+  if (b.client) await $.fs.remove(b.client).catch(() => {})
+  b.client = undefined
+}
 
 /** True while a bridge answers: its heartbeat is under 6 s old. */
 export async function bridgeAlive($: EngineInterface, b: BridgeState): Promise<boolean> {
@@ -38,24 +55,32 @@ export async function ensureBridge($: EngineInterface, b: BridgeState): Promise<
     b.settled = false
   }
   b.starting ??= (async () => {
+    if (!b.client) await joinBridge($, b)
     if (await bridgeAlive($, b)) return true
     if (!(await $.fs.exists(b.p.kokoroPython))) return false
     const argv = [b.p.kokoroPython, b.p.bridge, 'serve', '--model-dir', b.p.modelDir, '--dir', queueDir(b)]
     if (await $.fs.exists(b.p.jaPython)) argv.push('--ja-python', b.p.jaPython)
-    const child = $.process.spawn({ argv })
-    void (async () => {
-      try {
-        for await (const _ of child) {
-          // drained so the child never blocks on a full pipe
+    // A start that finds a bridge still stopping (owner.json held) ends at once: try again.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let ended = false
+      const child = $.process.spawn({ argv })
+      void (async () => {
+        try {
+          for await (const _ of child) {
+            // drained so the child never blocks on a full pipe
+          }
+        } catch {
+          // the child ended; the heartbeat tells the next call
         }
-      } catch {
-        // the child ended; the heartbeat tells the next call
+        ended = true
+      })()
+      for (let i = 0; i < 100 && !ended; i++) {
+        if (await bridgeAlive($, b)) return true
+        await $.clock.sleep(200)
       }
-      b.starting = undefined
-    })()
-    for (let i = 0; i < 100; i++) {
       if (await bridgeAlive($, b)) return true
-      await $.clock.sleep(200)
+      if (!ended) return false
+      await $.clock.sleep(1000)
     }
     return false
   })().finally(() => {

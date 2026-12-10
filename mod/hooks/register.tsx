@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { Caption, CoreMode, RaphaelSettings as Settings, Speech } from '../types'
-import { ensureBridge, queueDir, renderLine, type BridgeState } from './bridge'
+import { ensureBridge, leaveBridge, queueDir, renderLine, type BridgeState } from './bridge'
 import { NO_CUE, cueFor, nextCue, type CueState } from './cues'
 import { ADDRESSING, clip, match, taskLike, type Pick } from './glossary'
 import { cogSvg, hudSvg } from './hud'
@@ -315,6 +315,14 @@ export const register: Register = on => {
       }
     })()
     return r
+  })
+
+  // Claude closing, /clear, or the mod turned off (`unload`): speech cut, and this session
+  // leaves the bridge, which exits once no session uses it (bridge.ts).
+  on('session.end', async ($, e, next) => {
+    cutSpeech()
+    if (bridge) await leaveBridge($, bridge)
+    return next(e)
   })
 
   // A sent prompt: speech cut off, the launcher's affirmative, READING while Claude responds (ADR-013).
