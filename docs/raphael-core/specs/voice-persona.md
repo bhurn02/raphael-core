@@ -34,7 +34,10 @@ Each reply line has two forms:
 - **Caption** (HUD, English): the technical detail, up to 20 words, digits allowed. Example: `《Report》 Build succeeded: 20 of 20 tests passed.`
 - **Spoken line:** the prefix plus the semantic summary, up to 10 words after the prefix in English, up to 30 characters in Japanese. Example: `Report. All checks passed.` or `報告。検証完了、全テスト正常です、先生。`
 
-Address: with Call me Sensei on, the voice is Japanese and says 先生 at most once, near the end. With Sensei off, the voice is English and neutral (no "Master").
+Address: with Call me Sensei on, the voice is Japanese and addresses the owner; with it off, the voice is English and neutral (no "Master").
+
+- **Address word** (owner, 2026-12-10): setting `address`, `sensei` (先生, default) or `emperor` (陛下, read へいか). It changes what the Japanese voice says aloud, not only the caption: Haiku lines get the chosen word added by the mod, and every fixed clip that addresses the owner has a take per word (section 4).
+- **One address per turn** (owner audit, 2026-12-10): a turn runs from a prompt sent to its reply spoken. The owner is addressed at most once in it, so chained lines never repeat the word. The send line (`ack`) carries it; the reply line in the same turn does not. A line also never says it twice. Haiku writes the Japanese line without any address; the mod strips 先生 or 陛下 if one slips in, and adds `、<word>。` at the end only when the turn has not addressed the owner yet (for example, voice turned on after the send line). Boot is its own turn and addresses once.
 
 English spoken lines write small numbers as words ("twenty of twenty"); Japanese lines may use digits (`97パーセント`).
 
@@ -52,16 +55,18 @@ Rendered once with the same Kokoro voices (`af_heart`, `jf_alpha`), checked with
 
 - The glossary (ADR-005) matches these lines first, then the persona's sample sentences in section 4 of `RAPHAEL_PERSONA.md`; everything else goes to Haiku.
 - `report` ("Here is the current system status.") has no persona use and leaves the active pack.
+- Clips that address the owner (`boot`, `ack`) have a 陛下 take beside the 先生 one (`boot_ja_emperor`, `ack_ja_emperor`), rendered the same way with へいか in the text sent to Kokoro. `nominal`, `pushed` and `not_heard` say no address, so one take serves both words.
 
 ## 5. Haiku reply lines
 
 One call per unmatched reply, as now (ADR-005). The system prompt carries the section 1 tone rules, the tag table with its uses, the section 3 split, and the persona's section 4 samples as examples. It returns JSON:
 
 ```json
-{"tag": "Report", "caption": "Build succeeded: 20 of 20 tests passed.", "say": "All checks passed.", "ja": "検証完了。全テスト正常です、先生。"}
+{"tag": "Report", "caption": "Build succeeded: 20 of 20 tests passed.", "say": "All checks passed.", "ja": "検証完了。全テスト正常です。"}
 ```
 
 - `say` and `ja` come without the prefix; the mod adds it, so a line can never start with the wrong prefix or none.
+- `ja` comes without an address; the mod adds the chosen word under the one-address rule (section 3).
 - Clean-up as now: no dashes, markdown, code or paths; exclamation marks and apology words are dropped.
 - Fallback (no answer or bad JSON): tag Answer, caption from the reply's first sentence, spoken `Answer.` plus the same sentence cut to 10 words.
 
@@ -86,6 +91,7 @@ Caption and voice, with the voice switchable (owner, 2026-12-10). During READING
 The persona lines ship as a pack beside the launcher lines, so the owner can switch back at any time.
 
 - Setting `pack`: `persona` (default) or `launcher`, in `$.store` with the others; `/raphael pack persona|launcher` and a picker in the RAPHAEL // CONFIG pane. Applies at once.
+- Setting `address`: `sensei` (default) or `emperor`; `/raphael address sensei|emperor` and a picker in the pane. It applies to both packs; the launcher pack has no 陛下 takes, so there its fixed clips keep 先生 while Haiku lines use the chosen word.
 - `launcher` restores the clips, glossary and summary prompt saved in `voice-packs/launcher-v1/` (git tag `voice-launcher-v1`), including the Tip tag.
 - Clip files are named per pack: `mod/assets/voice/<pack>/<id>.wav`.
 
@@ -95,6 +101,6 @@ Kokoro never gets a bare kanji prefix (告 can be read つげ). Before a Japanes
 
 ## 9. Checks
 
-- Unit: tag parsing (seven tags, Tip maps to Answer), prefix added once, caption and spoken length caps, fallback shape, pack switch, prefix swap per kanji.
+- Unit: tag parsing (seven tags, Tip maps to Answer), prefix added once, address added once per turn and stripped from Haiku lines, the 陛下 take picked with `emperor`, caption and spoken length caps, fallback shape, pack switch, prefix swap per kanji.
 - In the app: boot, send, a matched line, an unmatched reply (Sensei on and off), a search-heavy turn, the pack switch.
 - Ear check: each fixed clip played once and confirmed by the owner.
