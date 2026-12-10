@@ -7,7 +7,7 @@ import type { EngineInterface } from 'claude-code'
 import type { Paths } from './paths'
 
 export type Render = { wav: string; env: number[]; seconds: number }
-export type BridgeState = { p: Paths; starting?: Promise<boolean> }
+export type BridgeState = { p: Paths; starting?: Promise<boolean>; settled?: boolean }
 
 const file = (b: BridgeState, name: string) => {
   const sep = b.p.windows ? String.fromCharCode(92) : '/'
@@ -26,8 +26,17 @@ export async function bridgeAlive($: EngineInterface, b: BridgeState): Promise<b
   }
 }
 
-/** Starts the bridge unless one already runs; resolves once it is ready (or not, in 20 s). */
-export function ensureBridge($: EngineInterface, b: BridgeState): Promise<boolean> {
+/**
+ * Starts the bridge unless one already runs; resolves once it is ready (or not, in 20 s).
+ * A live heartbeat answers at once; a finished start whose bridge has since stopped
+ * (idle exit, or another session's bridge) is dropped so a new one starts.
+ */
+export async function ensureBridge($: EngineInterface, b: BridgeState): Promise<boolean> {
+  if (await bridgeAlive($, b)) return true
+  if (b.settled) {
+    b.starting = undefined
+    b.settled = false
+  }
   b.starting ??= (async () => {
     if (await bridgeAlive($, b)) return true
     if (!(await $.fs.exists(b.p.kokoroPython))) return false
@@ -49,7 +58,9 @@ export function ensureBridge($: EngineInterface, b: BridgeState): Promise<boolea
       await $.clock.sleep(200)
     }
     return false
-  })()
+  })().finally(() => {
+    b.settled = true
+  })
   return b.starting
 }
 

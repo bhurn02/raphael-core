@@ -25,6 +25,7 @@ declare module 'claude-code' {
       project: Shaped<string>
       attention: Shaped<boolean>
       settings: Shaped<RaphaelSettings>
+      configOpen: Shaped<boolean>
     }
   }
 }

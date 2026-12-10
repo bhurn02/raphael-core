@@ -5,7 +5,7 @@ import type { Caption, CoreMode, RaphaelSettings as Settings, Speech } from '../
 import { ensureBridge, queueDir, renderLine, type BridgeState } from './bridge'
 import { NO_CUE, cueFor, nextCue, type CueState } from './cues'
 import { ADDRESSING, clip, match, type Pick } from './glossary'
-import { HUD_H, HUD_W, hudSvg } from './hud'
+import { HUD_H, HUD_W, cogSvg, hudSvg } from './hud'
 import { PALETTES, themeColors } from './look'
 import { resolvePaths, type Paths } from './paths'
 import { play, type Playing } from './player'
@@ -21,7 +21,7 @@ const speech = atom({ plugin: 'raphael-core', key: 'speech' } as const, null as 
 const project = atom({ plugin: 'raphael-core', key: 'project' } as const, 'claude', { shape: 'project-1' })
 const attention = atom({ plugin: 'raphael-core', key: 'attention' } as const, false, { shape: 'attention-1' })
 const settings = atom({ plugin: 'raphael-core', key: 'settings' } as const, DEFAULTS as Settings, { shape: 'settings-1' })
-const CONFIG = 'raphael-config'
+const configOpen = atom({ plugin: 'raphael-core', key: 'configOpen' } as const, false, { shape: 'config-open-1' })
 
 /** The player starts about this long after it is asked (powershell start-up). */
 const PLAYER_LAG_MS = 350
@@ -223,9 +223,9 @@ async function act($: EngineInterface, line: string): Promise<string> {
       return `reply spoken after ${Math.round(performance.now() - t)} ms: ${s?.tag}: ${s?.text}`
     }
     case 'raphael': {
-      // The same path as /raphael, for checks: no arguments opens the pane.
+      // The same path as /raphael, for checks: no arguments opens the band settings.
       if (rest.length === 0) {
-        await $.ui.open({ id: CONFIG, title: 'RAPHAEL // CONFIG', closeOnEscape: true })
+        await openConfig($, true)
         return describe(await read($, settings))
       }
       const r = parseArgs(rest.join(' '))
@@ -251,6 +251,12 @@ async function applySettings($: EngineInterface, patch: Partial<Settings>): Prom
     bridge = undefined
   }
   return next
+}
+
+/** Opens or closes the settings panel in Raphael's band above the prompt (like the effortless band's cog). */
+async function openConfig($: EngineInterface, open: boolean) {
+  await update($, configOpen, () => open)
+  $.ui.invalidate('ui.render')
 }
 
 export const register: Register = on => {
@@ -335,70 +341,16 @@ export const register: Register = on => {
     return r
   })
 
-  // /raphael alone opens the settings pane; /raphael <name> <value> changes one at once.
+  // /raphael alone opens the settings in Raphael's band; /raphael <name> <value> changes one at once.
   on('command.run', { command: 'raphael' }, async ($, e) => {
     const args = e.args.trim()
     if (!args) {
-      await $.ui.open({ id: CONFIG, title: 'RAPHAEL // CONFIG', closeOnEscape: true })
+      await openConfig($, true)
       return { text: describe(await read($, settings)) }
     }
     const r = parseArgs(args)
     if ('error' in r) return { text: r.error === USAGE ? USAGE : `${r.error}. ${USAGE}` }
     return { text: describe(await applySettings($, r.patch)) }
-  })
-
-  on('ui.render', { component: 'Pane', requestId: CONFIG }, async ($, e) => {
-    const { Box, Text, Button, Select, Input } = $.ui.resolve(e)
-    const s = await read($, settings)
-    const P = PALETTES[s.palette]
-    const onOff = (b: boolean) => (b ? 'ON' : 'OFF')
-    const toggle = (k: 'voice' | 'sensei' | 'motion' | 'cues') => () => void applySettings($, { [k]: !s[k] })
-    return (
-      <Box flexDirection="column" gap={1} padding={1}>
-        <Text mono color={P.hot}>RAPHAEL // CONFIG</Text>
-        <Button key="voice" label={`Voice: ${onOff(s.voice)}`} onPress={toggle('voice')} />
-        <Button key="sensei" label={`Call me Sensei: ${onOff(s.sensei)}`} onPress={toggle('sensei')} />
-        <Select
-          key="address"
-          label="Japanese voice calls you"
-          value={s.address}
-          options={[{ value: 'sensei', label: 'Sensei (先生)' }, { value: 'emperor', label: 'Emperor (陛下)' }]}
-          onSelect={v => void applySettings($, { address: v === 'emperor' ? 'emperor' : 'sensei' })}
-        />
-        <Select
-          key="pack"
-          label="Voice pack"
-          value={s.pack}
-          options={[{ value: 'persona', label: 'Persona' }, { value: 'launcher', label: 'Launcher (earlier lines)' }]}
-          onSelect={v => void applySettings($, { pack: v === 'launcher' ? 'launcher' : 'persona' })}
-        />
-        <Button key="cues" label={`Work cues spoken: ${onOff(s.cues)}`} onPress={toggle('cues')} />
-        <Button key="motion" label={`Motion: ${onOff(s.motion)}`} onPress={toggle('motion')} />
-        <Select
-          key="palette"
-          label="Palette"
-          value={s.palette}
-          options={[{ value: 'teal', label: 'Great Sage (teal)' }, { value: 'gold', label: 'Raphael (gold)' }]}
-          onSelect={v => void applySettings($, { palette: v === 'teal' ? 'teal' : 'gold' })}
-        />
-        <Select
-          key="side"
-          label="Core side"
-          value={s.side}
-          options={[{ value: 'right', label: 'Right margin' }, { value: 'left', label: 'Left margin' }]}
-          onSelect={v => void applySettings($, { side: v === 'left' ? 'left' : 'right' })}
-        />
-        <Input
-          key="lemo"
-          label="Voice folder (lemo-opuscar)"
-          placeholder="auto: LEMO_OPUSCAR_HOME or ~/lemo-opuscar"
-          value={s.lemo}
-          submitLabel="Save"
-          onSubmit={v => void applySettings($, { lemo: v.trim().toLowerCase() === 'auto' ? '' : v.trim() })}
-        />
-        <Text mono dimColor>PRESS TOGGLE · ESC CLOSE</Text>
-      </Box>
-    )
   })
 
   on('command.run', { command: 'raphael-spike' }, async ($, e) => ({ text: await act($, e.args) }))
@@ -420,15 +372,90 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey || (e.surface !== 'desktop' && e.surface !== 'mobile')) return next(e)
-    const { Svg } = $.ui.resolve(e)
-    const cfg = await read($, settings)
-    const source = hudSvg(PALETTES[cfg.palette], {
-      motion: cfg.motion,
+    const { Box, Text, Button, Select, Input, Svg } = $.ui.resolve(e)
+    const s = await read($, settings)
+    const P = PALETTES[s.palette]
+    if (await read($, configOpen)) {
+      // The settings in place of the HUD: a header and four compact rows (7 rows with the border).
+      const onOff = (b: boolean) => (b ? 'ON' : 'OFF')
+      const toggle = (k: 'voice' | 'sensei' | 'motion' | 'cues') => () => void applySettings($, { [k]: !s[k] })
+      const flag = (k: 'voice' | 'sensei' | 'motion' | 'cues', label: string) => (
+        <Button key={k} variant={s[k] ? 'primary' : 'secondary'} label={`${label}: ${onOff(s[k])}`} onPress={toggle(k)} />
+      )
+      return (
+        <Box flexDirection="column" borderStyle="round" borderColor={P.lineSoft} paddingX={1}>
+          <Box key="cfg-head" flexDirection="row" alignItems="center">
+            <Text mono color={P.hot}>RAPHAEL // CONFIG</Text>
+            <Box flexGrow={1} />
+            <Button key="cfg-close" plain label="✕" onPress={() => void openConfig($, false)} />
+          </Box>
+          <Box key="cfg-flags" flexDirection="row" gap={1} flexWrap="wrap">
+            {flag('voice', 'Voice')}
+            {flag('sensei', 'Call me Sensei')}
+            {flag('cues', 'Work cues spoken')}
+            {flag('motion', 'Motion')}
+          </Box>
+          <Box key="cfg-voice" flexDirection="row" gap={2} flexWrap="wrap">
+            <Select
+              key="address"
+              label="Japanese voice calls you"
+              value={s.address}
+              options={[{ value: 'sensei', label: 'Sensei (先生)' }, { value: 'emperor', label: 'Emperor (陛下)' }]}
+              onSelect={v => void applySettings($, { address: v === 'emperor' ? 'emperor' : 'sensei' })}
+            />
+            <Select
+              key="pack"
+              label="Voice pack"
+              value={s.pack}
+              options={[{ value: 'persona', label: 'Persona' }, { value: 'launcher', label: 'Launcher (earlier lines)' }]}
+              onSelect={v => void applySettings($, { pack: v === 'launcher' ? 'launcher' : 'persona' })}
+            />
+          </Box>
+          <Box key="cfg-look" flexDirection="row" gap={2} flexWrap="wrap">
+            <Select
+              key="palette"
+              label="Palette"
+              value={s.palette}
+              options={[{ value: 'teal', label: 'Great Sage (teal)' }, { value: 'gold', label: 'Raphael (gold)' }]}
+              onSelect={v => void applySettings($, { palette: v === 'teal' ? 'teal' : 'gold' })}
+            />
+            <Select
+              key="side"
+              label="Core side"
+              value={s.side}
+              options={[{ value: 'right', label: 'Right margin' }, { value: 'left', label: 'Left margin' }]}
+              onSelect={v => void applySettings($, { side: v === 'left' ? 'left' : 'right' })}
+            />
+          </Box>
+          <Input
+            key="lemo"
+            label="Voice folder"
+            placeholder="auto: LEMO_OPUSCAR_HOME or ~/lemo-opuscar"
+            value={s.lemo}
+            submitLabel="Save"
+            onSubmit={v => void applySettings($, { lemo: v.trim().toLowerCase() === 'auto' ? '' : v.trim() })}
+          />
+        </Box>
+      )
+    }
+    const source = hudSvg(P, {
+      motion: s.motion,
       mode: await read($, mode),
       project: await read($, project),
       sub: await read($, sub),
       attention: await read($, attention),
     })
-    return <Svg source={source} alt="Raphael status" width={HUD_W} height={HUD_H} />
+    // The HUD, then the cog: a blank button laid over the drawn cog takes the click.
+    return (
+      <Box flexDirection="row" alignItems="center">
+        <Svg source={source} alt="Raphael status" width={HUD_W} height={HUD_H} />
+        <Box key="hud-cog" position="relative" alignItems="center" justifyContent="center" paddingX={1}>
+          <Svg source={cogSvg(P.line)} alt="Raphael settings" width={16} height={16} />
+          <Box position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
+            <Button key="hud-settings" plain label="   " onPress={() => void openConfig($, true)} />
+          </Box>
+        </Box>
+      </Box>
+    )
   })
 }

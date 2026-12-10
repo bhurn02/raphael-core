@@ -82,3 +82,20 @@ export function hudSvg(P: ScenePalette, s: HudState): string {
     `<style>${css}</style>${body}</svg>`
   )
 }
+
+/** The settings cog beside the HUD: eight square teeth around a ring, in the line color. */
+export function cogSvg(color: string): string {
+  const teeth: string[] = []
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4
+    const x = 8 + 6 * Math.cos(a)
+    const y = 8 + 6 * Math.sin(a)
+    teeth.push(`<rect x="${(x - 1.3).toFixed(2)}" y="${(y - 1.3).toFixed(2)}" width="2.6" height="2.6" transform="rotate(${i * 45} ${x.toFixed(2)} ${y.toFixed(2)})"/>`)
+  }
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">' +
+    `<g fill="${color}">${teeth.join('')}</g>` +
+    `<circle cx="8" cy="8" r="4.6" fill="none" stroke="${color}" stroke-width="1.6"/>` +
+    `<circle cx="8" cy="8" r="1.6" fill="${color}"/></svg>`
+  )
+}
