@@ -1,6 +1,6 @@
 # ADR-020: A Skill Tier setting, Great Sage or Raphael, replaces Palette and sets voice lines
 
-**Date:** 2026-12-10 17:40:00 · **Status:** built (owner, 2026-12-10) · Phase 4B
+**Date:** 2026-12-10 17:40:00 · **Status:** built 81094f6 (owner, 2026-12-10) · Phase 4B
 
 - **Context:** RAPHAEL_PERSONA.md section 6 names tiers; the boot line differs between the persona's English and its Sensei-mode Japanese, and the owner asked for both, one per tier.
 - **Decision:** A Skill Tier setting (`tier`: `great-sage` or `raphael`) replaces the Palette option, which is removed from the settings panel and `/raphael` (owner, 2026-12-10); a stored `palette` maps to its tier (teal to Great Sage, gold to Raphael): Great Sage uses the teal palette and Raphael the gold one (Great Sage stays teal, owner). The tier also picks voice lines. Boot: Great Sage "Notice. System online. Welcome back, Sensei." (Japanese 告。システム起動。おかえりなさい、先生。); Raphael "System initialized. Ready for instructions." Send line: Great Sage says "Affirmative", Raphael says ryoukai (了解, "Understood") (owner, 5; confirm the reading in the next session). Subtitles follow the tier's English line (ADR-019 option 1).
