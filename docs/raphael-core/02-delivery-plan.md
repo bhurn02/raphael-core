@@ -57,6 +57,19 @@ Each phase ends with working software that can be checked on this PC. The mod li
 | 4A.4 Bridge swaps kanji prefixes for hiragana before misaki | `mod/bridge/ja_phonemes.py` | One unittest per prefix |
 | 4A.5 Work cues on `tool.call` during READING, throttled, `cues` setting; check whether usage is readable for the limit warning | `mod/hooks/register.tsx`, `mod/hooks/settings.ts` | Caption and clip per tool kind; silent with cues off |
 
+## Phase 4B: Persona lines, round 2 (from `RAPHAEL_PERSONA.md` sections 3 and 4)
+
+Lines the persona file names that the mod does not say yet. Each clip gets an English take, a Japanese take per address, an `en` subtitle (ADR-019), a Whisper check and the owner's ear check.
+
+| Task | Files | Check |
+|---|---|---|
+| 4B.1 Cue endings spoken before the reply when cues ran: `cue_analysis_done` (Analysis complete. 解析完了。), `cue_search_done` (Target located. 対象を確認しました。), `cue_query` (Querying repository.) for search tools on the repo | `tools/persona-lines.json`, `mod/hooks/cues.ts`, `mod/hooks/register.tsx` | Heard once at the end of a tool run, cut by the reply |
+| 4B.2 Glossary clips for common results: `validated` (Validation complete. All tests passed.), `check_failed` (Negative. Type check failed. Isolating the error.), `pushed` with "to main" and 反映 given its reading はんえい in the spoken text | `tools/persona-lines.json`, `mod/hooks/glossary.ts` | A matching reply plays the clip, no model call |
+| 4B.3 Send line for a task: "Understood. Initiating codebase analysis." (了解。コードベースの解析を開始します。) in place of the bare "Understood." (owner to choose: every prompt, or tasks only) | `tools/persona-lines.json`, `mod/hooks/register.tsx` | Owner choice, then heard on send |
+| 4B.4 Usage-limit warning: "Warning. Five-hour usage limit at ninety-seven percent. Recommend saving state." rendered at run time with the real percent | `mod/hooks/register.tsx`, bridge | Needs a usage value a mod can read: check the engine first |
+| 4B.5 Neutral Japanese boot (告。システム起動。指示を待機しています。) for an address setting `none` (Japanese voice, no address) | `mod/hooks/settings.ts`, clips | Owner choice |
+| 4B.6 Tier states (persona section 6): Great Sage red eye during autonomous work, Ciel palette | `mod/hooks/look.ts`, scene | Owner choice; rule 3.4 bars blue glows |
+
 ## Phase 5: Terminal (D8)
 
 | Task | Files | Check |

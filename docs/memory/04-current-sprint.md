@@ -33,6 +33,10 @@
 - [x] 4.2b settings moved from the docked pane into Raphael's band: a cog beside the HUD and `/raphael` open them in place ([log](log/2026-12.md))
 - [ ] Settings in the app: cog and band panel checked by the owner 2026-12-10; palette teal, side left, motion off still to try
 
+## Next: Phase 4B, persona lines round 2
+
+- [ ] 4B.1 to 4B.6 planned in `02-delivery-plan.md` (cue endings, result clips, task send line, usage warning, neutral boot, tier states); 4B.3, 4B.5, 4B.6 wait on owner choices
+
 ## Done: Phase 4A, Persona
 
 - [x] Spec, ADR-018 and plan tasks 4A.1 to 4A.5 written; launcher pack saved ([log](log/2026-12.md))
