@@ -72,7 +72,7 @@
 | D3 | done | c01510d | images rendered from scene.ts and hud.ts and checked in Edge; romaji fixed (Koku); every command traced |
 | D4 | done | c01510d | rules scan clean |
 
-**Open items:** mermaid and SVG images seen on GitHub only after push; feel matched to RAFAEL Hub (owner); real captures as hero and tier stills, drawn SVGs kept as The core up close
+**Open items:** none; README checked on GitHub by the owner (2026-12-10 16:57:44); feel matched to RAFAEL Hub (owner); real captures as hero and tier stills, drawn SVGs kept as The core up close
 
 ### Earlier run: new-project (finished 2026-12-09 21:46:56)
 
