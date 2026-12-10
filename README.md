@@ -69,7 +69,7 @@ Without the Kokoro venv or model, Raphael still runs: replies show as subtitles 
 ## Using it
 
 - `/raphael` opens the RAPHAEL // CONFIG pane.
-- `/raphael <name> <value>` changes one setting at once: `voice on|off`, `sensei on|off` (Japanese voice and the 先生 takes), `motion on|off`, `palette gold|teal`, `side right|left`, `path <folder>|auto`.
+- `/raphael <name> <value>` changes one setting at once: `voice on|off`, `sensei on|off` (Japanese voice), `address sensei|emperor` (the Japanese voice calls you 先生 or 陛下, once per turn), `motion on|off`, `palette gold|teal`, `side right|left`, `pack persona|launcher` (persona lines, or the earlier launcher lines), `cues on|off` (work cues spoken while Claude works), `path <folder>|auto`.
 - Settings are kept across sessions.
 
 ## Checks (the gate)

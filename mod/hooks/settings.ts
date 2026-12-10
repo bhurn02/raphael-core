@@ -8,15 +8,30 @@ import type { RaphaelSettings as Settings } from '../types'
 // motion: off, a still core and still level bars.
 // side: which margin the core sits in (ADR-015).
 // lemo: the lemo-opuscar folder holding the venvs and the model; empty, found from the environment.
+// pack: persona lines (ADR-018) or the launcher lines saved in voice-packs/launcher-v1.
+// cues: work cues spoken while Claude works; off, they show as captions only.
+// address: what the Japanese voice calls the owner, sensei or emperor.
 export type { Settings }
 
-export const DEFAULTS: Settings = { voice: true, sensei: true, motion: true, palette: 'gold', side: 'right', lemo: '' }
+export const DEFAULTS: Settings = {
+  voice: true,
+  sensei: true,
+  motion: true,
+  palette: 'gold',
+  side: 'right',
+  lemo: '',
+  pack: 'persona',
+  cues: true,
+  address: 'sensei',
+}
 export const STORE_KEY = 'settings'
+
+type Flag = 'voice' | 'sensei' | 'motion' | 'cues'
 
 /** Reads whatever was stored, keeping only valid fields over the defaults. */
 export function coerce(raw: unknown): Settings {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
-  const bool = (k: 'voice' | 'sensei' | 'motion') => (typeof o[k] === 'boolean' ? (o[k] as boolean) : DEFAULTS[k])
+  const bool = (k: Flag) => (typeof o[k] === 'boolean' ? (o[k] as boolean) : DEFAULTS[k])
   return {
     voice: bool('voice'),
     sensei: bool('sensei'),
@@ -24,6 +39,9 @@ export function coerce(raw: unknown): Settings {
     palette: o.palette === 'teal' || o.palette === 'gold' ? o.palette : DEFAULTS.palette,
     side: o.side === 'left' || o.side === 'right' ? o.side : DEFAULTS.side,
     lemo: typeof o.lemo === 'string' ? o.lemo.trim() : DEFAULTS.lemo,
+    pack: o.pack === 'launcher' || o.pack === 'persona' ? o.pack : DEFAULTS.pack,
+    cues: bool('cues'),
+    address: o.address === 'emperor' || o.address === 'sensei' ? o.address : DEFAULTS.address,
   }
 }
 
@@ -31,24 +49,30 @@ const ON = new Set(['on', 'yes', 'true', '1'])
 const OFF = new Set(['off', 'no', 'false', '0'])
 
 export const USAGE =
-  'Usage: /raphael [voice on|off] [sensei on|off] [motion on|off] [palette gold|teal] [side right|left] [path <lemo-opuscar folder>|auto]'
+  'Usage: /raphael [voice on|off] [sensei on|off] [address sensei|emperor] [motion on|off] [palette gold|teal] ' +
+  '[side right|left] [pack persona|launcher] [cues on|off] [path <lemo-opuscar folder>|auto]'
 
 /** Applies one `/raphael` argument line; returns the patch, or the reason it is not one. */
 export function parseArgs(args: string): { patch: Partial<Settings> } | { error: string } {
   const [name = '', ...rest] = args.trim().split(/\s+/)
   const value = rest.join(' ').trim()
   const v = value.toLowerCase()
-  const flag = (k: 'voice' | 'sensei' | 'motion') =>
+  const flag = (k: Flag) =>
     ON.has(v) ? { patch: { [k]: true } } : OFF.has(v) ? { patch: { [k]: false } } : { error: `${k} takes on or off` }
   switch (name.toLowerCase()) {
     case 'voice':
     case 'sensei':
     case 'motion':
-      return flag(name.toLowerCase() as 'voice' | 'sensei' | 'motion')
+    case 'cues':
+      return flag(name.toLowerCase() as Flag)
     case 'palette':
       return v === 'gold' || v === 'teal' ? { patch: { palette: v } } : { error: 'palette takes gold or teal' }
     case 'side':
       return v === 'right' || v === 'left' ? { patch: { side: v } } : { error: 'side takes right or left' }
+    case 'pack':
+      return v === 'persona' || v === 'launcher' ? { patch: { pack: v } } : { error: 'pack takes persona or launcher' }
+    case 'address':
+      return v === 'sensei' || v === 'emperor' ? { patch: { address: v } } : { error: 'address takes sensei or emperor' }
     case 'path':
       return value ? { patch: { lemo: v === 'auto' ? '' : value } } : { error: 'path takes a folder, or auto' }
     default:
@@ -61,9 +85,12 @@ export function describe(s: Settings): string {
   return [
     `Voice: ${on(s.voice)}`,
     `Call me Sensei: ${on(s.sensei)}`,
+    `Address: ${s.address === 'emperor' ? 'Emperor (陛下)' : 'Sensei (先生)'}`,
     `Motion: ${on(s.motion)}`,
     `Palette: ${s.palette === 'gold' ? 'Ultimate gold' : 'Wise One teal'}`,
     `Core side: ${s.side}`,
+    `Voice pack: ${s.pack === 'persona' ? 'persona' : 'launcher (earlier lines)'}`,
+    `Work cues spoken: ${on(s.cues)}`,
     `Voice folder: ${s.lemo || 'auto (LEMO_OPUSCAR_HOME or ~/lemo-opuscar)'}`,
   ].join('\n')
 }

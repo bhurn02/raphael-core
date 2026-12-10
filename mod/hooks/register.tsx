@@ -3,14 +3,14 @@ import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { Caption, CoreMode, RaphaelSettings as Settings, Speech } from '../types'
 import { ensureBridge, queueDir, renderLine, type BridgeState } from './bridge'
-import { clip, match, type Pick } from './glossary'
+import { ADDRESSING, clip, match, type Pick } from './glossary'
 import { HUD_H, HUD_W, hudSvg } from './hud'
 import { PALETTES, themeColors } from './look'
 import { resolvePaths, type Paths } from './paths'
 import { play, type Playing } from './player'
 import { sceneSvg } from './scene'
 import { DEFAULTS, STORE_KEY, USAGE, coerce, describe, parseArgs } from './settings'
-import { fallback, summarize, type Line } from './summary'
+import { ADDRESS_WORD, addressJa, fallback, summarize, type Line } from './summary'
 
 export const SCENE = 'raphael-core'
 
@@ -35,6 +35,8 @@ let after: Timer | undefined
 let playing: Playing | undefined
 /** Bumped by every prompt, so a reply line still rendering for an older turn is dropped. */
 let turn = 0
+/** The turn in which the owner was last addressed (先生 or 陛下): at most once per turn (spec section 3). */
+let addressed = -1
 let warned = false
 
 export async function setLook($: EngineInterface): Promise<string> {
@@ -87,7 +89,16 @@ async function say($: EngineInterface, wav: string, env: number[], caption: Capt
 async function sayClip($: EngineInterface, pick: Pick, back: CoreMode = 'standby') {
   const root = $.plugin.root.replace(/[\\/]+$/, '')
   const sep = /^[A-Za-z]:[\\/]/.test(root) ? '\\' : '/'
-  await say($, `${root}${sep}assets${sep}voice${sep}${pick.id}.wav`, pick.clip.env, { tag: pick.clip.tag, text: pick.clip.text }, back)
+  const base = pick.id.replace(/_ja(_emperor)?$/, '')
+  if (pick.id !== base && ADDRESSING.has(base)) addressed = turn
+  const wav = `${root}${sep}assets${sep}voice${sep}${pick.dir}${sep}${pick.id}.wav`
+  await say($, wav, pick.clip.env, { tag: pick.clip.tag, text: pick.clip.text }, back)
+}
+
+/** The send line's caption: the clip's own, else the pack's acknowledgment (ADR-018: 《Understood》). */
+function ackCaption(pick: Pick | null, pack: Settings['pack']): Caption {
+  if (pick) return { tag: pick.clip.tag, text: pick.clip.text }
+  return pack === 'persona' ? { tag: 'Understood', text: 'Understood.' } : { tag: 'Answer', text: 'Affirmative.' }
 }
 
 /** One warning per session when the voice cannot be made (PRD 6.4). */
@@ -100,29 +111,32 @@ async function warn($: EngineInterface, why: string) {
 
 /** The reply flow (PRD 6.2): glossary clip, or summary line rendered by Kokoro. */
 async function speakReply($: EngineInterface, reply: string, mine: number) {
-  const { sensei, voice, lemo } = await read($, settings)
-  const hit = match(reply, sensei)
+  const { sensei, voice, lemo, pack, address } = await read($, settings)
+  const hit = match(reply, sensei, pack, address)
   if (hit) {
     if (mine === turn) await sayClip($, hit)
     return
   }
   let line: Line
   try {
-    line = await summarize($, reply)
+    line = await summarize($, reply, pack)
   } catch {
     line = fallback(reply)
   }
   if (mine !== turn) return
   const caption = { tag: line.tag, text: line.subtitle }
-  const ja = sensei && line.ja
+  // The owner is addressed once per turn: the send line usually already did.
+  const word = addressed === mine ? null : ADDRESS_WORD[address]
+  const ja = sensei && line.ja ? addressJa(line.ja, word) : null
   if (!voice) {
     await say($, '', [], caption)
     return
   }
   try {
     bridge ??= { p: paths ?? (paths = await resolvePaths($, lemo)) }
-    const r = await renderLine($, bridge, ja ? line.ja! : line.say, ja ? 'jf_alpha' : 'af_heart')
+    const r = await renderLine($, bridge, ja ?? line.say, ja ? 'jf_alpha' : 'af_heart')
     if (mine !== turn) return
+    if (ja && word) addressed = mine
     await update($, attention, () => false)
     await say($, r.wav, r.env, caption)
   } catch (err) {
@@ -137,7 +151,7 @@ export const HELP = [
   'Usage: /raphael-spike <look | standby | reading | speaking | listening | boot | reply TEXT>',
   'look: set the theme and Voice Core backdrop',
   'standby, reading, listening: show that core state; speaking and boot: play the boot line',
-  'reply TEXT: run the reply flow on TEXT (summary, Kokoro, player)',
+  'reply [--ack] TEXT: run the reply flow on TEXT (summary, Kokoro, player); --ack plays the send line first',
 ].join('\n')
 
 async function act($: EngineInterface, line: string): Promise<string> {
@@ -150,20 +164,30 @@ async function act($: EngineInterface, line: string): Promise<string> {
       await setState($, 'standby', null)
       return 'standby'
     case 'reading':
-      await setState($, 'reading', { tag: 'Answer', text: 'Affirmative.' })
+      await setState($, 'reading', ackCaption(null, (await read($, settings)).pack))
       return 'reading'
     case 'listening':
       await setState($, 'listening', { tag: 'Listening', text: 'Speak now…' })
       return 'listening'
     case 'speaking':
     case 'boot': {
-      const pick = clip('boot', (await read($, settings)).sensei)
+      const s = await read($, settings)
+      const pick = clip('boot', s.sensei, s.pack, s.address)
       if (pick) await sayClip($, pick)
-      return 'boot line'
+      return `boot line: ${pick?.dir}/${pick?.id}`
     }
     case 'reply': {
       const mine = ++turn
-      await setState($, 'reading', { tag: 'Answer', text: 'Affirmative.' })
+      if (rest[0] === '--ack') {
+        // As a real prompt: the send line first, so the reply follows the one-address rule.
+        rest.shift()
+        const s = await read($, settings)
+        const pick = clip('ack', s.sensei, s.pack, s.address)
+        if (pick) await sayClip($, pick, 'reading')
+        await setState($, 'reading', ackCaption(pick, s.pack))
+      } else {
+        await setState($, 'reading', ackCaption(null, (await read($, settings)).pack))
+      }
       const t = performance.now()
       await speakReply($, rest.join(' '), mine)
       const s = await read($, sub)
@@ -214,8 +238,8 @@ export const register: Register = on => {
     await setLook($)
     await $.command.register({
       name: 'raphael',
-      description: 'Raphael settings: voice, Call me Sensei, motion, palette, core side, voice folder',
-      argumentHint: 'voice|sensei|motion on|off, palette gold|teal, side right|left, path <folder>|auto',
+      description: 'Raphael settings: voice, Call me Sensei, address, motion, palette, core side, voice pack, work cues, voice folder',
+      argumentHint: 'voice|sensei|motion|cues on|off, address sensei|emperor, palette gold|teal, side right|left, pack persona|launcher, path <folder>|auto',
     })
     await $.command.register({
       name: 'raphael-spike',
@@ -232,8 +256,8 @@ export const register: Register = on => {
     // Boot line, and the bridge warmed for the first reply, without holding the session start.
     void (async () => {
       try {
-        const { sensei: boot_ja, lemo } = await read($, settings)
-        const pick = clip('boot', boot_ja)
+        const { sensei: boot_ja, lemo, pack, address } = await read($, settings)
+        const pick = clip('boot', boot_ja, pack, address)
         if (pick && e.surface !== 'terminal') await sayClip($, pick)
         paths ??= await resolvePaths($, lemo)
         bridge ??= { p: paths }
@@ -250,9 +274,10 @@ export const register: Register = on => {
     const main = (e as { agentId?: string }).agentId === undefined
     if (main && !e.text.trimStart().startsWith('/')) {
       turn++
-      const pick = clip('ack', (await read($, settings)).sensei)
+      const s = await read($, settings)
+      const pick = clip('ack', s.sensei, s.pack, s.address)
       if (pick) await sayClip($, pick, 'reading')
-      await setState($, 'reading', { tag: 'Answer', text: 'Affirmative.' })
+      await setState($, 'reading', ackCaption(pick, s.pack))
     }
     return next(e)
   })
@@ -291,12 +316,27 @@ export const register: Register = on => {
     const s = await read($, settings)
     const P = PALETTES[s.palette]
     const onOff = (b: boolean) => (b ? 'ON' : 'OFF')
-    const toggle = (k: 'voice' | 'sensei' | 'motion') => () => void applySettings($, { [k]: !s[k] })
+    const toggle = (k: 'voice' | 'sensei' | 'motion' | 'cues') => () => void applySettings($, { [k]: !s[k] })
     return (
       <Box flexDirection="column" gap={1} padding={1}>
         <Text mono color={P.hot}>RAPHAEL // CONFIG</Text>
         <Button key="voice" label={`Voice: ${onOff(s.voice)}`} onPress={toggle('voice')} />
         <Button key="sensei" label={`Call me Sensei: ${onOff(s.sensei)}`} onPress={toggle('sensei')} />
+        <Select
+          key="address"
+          label="Japanese voice calls you"
+          value={s.address}
+          options={[{ value: 'sensei', label: 'Sensei (先生)' }, { value: 'emperor', label: 'Emperor (陛下)' }]}
+          onSelect={v => void applySettings($, { address: v === 'emperor' ? 'emperor' : 'sensei' })}
+        />
+        <Select
+          key="pack"
+          label="Voice pack"
+          value={s.pack}
+          options={[{ value: 'persona', label: 'Persona' }, { value: 'launcher', label: 'Launcher (earlier lines)' }]}
+          onSelect={v => void applySettings($, { pack: v === 'launcher' ? 'launcher' : 'persona' })}
+        />
+        <Button key="cues" label={`Work cues spoken: ${onOff(s.cues)}`} onPress={toggle('cues')} />
         <Button key="motion" label={`Motion: ${onOff(s.motion)}`} onPress={toggle('motion')} />
         <Select
           key="palette"

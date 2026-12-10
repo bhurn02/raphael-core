@@ -3,8 +3,8 @@
 The Windows player plays PCM WAV only (ADR-011), so each OGG is decoded and
 written as 24 kHz mono 16-bit WAV. `ack` and `ack_ja` are the affirmative
 openings of the launcher's `analysis` takes, cut at the first pause (ADR-013).
-Writes mod/assets/voice/<id>.wav and mod/hooks/clips.ts. Run with a Python
-that has numpy and soundfile (the lemo-opuscar .venv):
+Writes mod/assets/voice/launcher/<id>.wav and mod/hooks/clips.ts (the launcher
+pack, ADR-018). Run with a Python that has numpy and soundfile (the lemo-opuscar .venv):
 
     python tools/make_clips.py [launcher repo]
 """
@@ -16,7 +16,7 @@ import numpy as np
 import soundfile as sf
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / 'mod' / 'assets' / 'voice'
+OUT = ROOT / 'mod' / 'assets' / 'voice' / 'launcher'
 TAGS = ('Notice', 'Answer', 'Report', 'Warning', 'Tip')
 # id in the mod -> (launcher clip, caption tag)
 CLIPS = {

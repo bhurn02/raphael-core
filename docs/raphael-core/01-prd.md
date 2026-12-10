@@ -90,7 +90,7 @@ A new prompt while Raphael speaks cuts the speech off.
 
 ### 6.3 Settings
 
-The owner runs `/raphael` or opens the panel's settings, changes a toggle, and the change applies at once (palette re-sends the theme; Sensei switches the voice and fixed clips).
+The owner runs `/raphael` or opens the panel's settings, changes a toggle, and the change applies at once (palette re-sends the theme; Sensei switches the voice and fixed clips; address picks 先生 or 陛下; pack switches persona and launcher lines; cues silences work cues). Settings: `specs/voice-persona.md` section 7.
 
 ### 6.4 States and moments
 

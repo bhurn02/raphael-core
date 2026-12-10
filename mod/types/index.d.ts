@@ -8,6 +8,12 @@ export type RaphaelSettings = {
   palette: 'gold' | 'teal'
   side: 'right' | 'left'
   lemo: string
+  /** Which lines Raphael speaks: the persona's (ADR-018) or the earlier launcher lines. */
+  pack: 'persona' | 'launcher'
+  /** Work cues spoken while Claude works; off, captions only. */
+  cues: boolean
+  /** How the Japanese voice addresses the owner: 先生 or 陛下. */
+  address: 'sensei' | 'emperor'
 }
 
 declare module 'claude-code' {
