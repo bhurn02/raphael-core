@@ -83,6 +83,9 @@
 
 ## Open items
 
+- Owner to answer (asked 2026-12-10, explained in plain English, no kanji): boot subtitle mismatch in Japanese mode is OK?; keep prefixes ze and ryoukai?; push line per persona file with 反映 spelled as はんえい?; setting for no address in Japanese (4B.5)?
+- Background load: two bridges ran at once (about 1 GB with the Japanese helpers), 30 min idle exit, 50 ms poll; fix offered: one shared bridge, shorter idle, slower idle poll ([log](log/2026-12.md))
+
 - Mic toggle not visible to mods, so LISTENING is dormant (BL-VOICE-003)
 - Work laptop: TypeScript not installed (`.venv-ja` built 2026-12-10) ([log](log/2026-12.md))
 - Pulse and voice line up roughly (screens mid-clip, meter peak); a finer sync check waits for the real reply flow (3.4)
