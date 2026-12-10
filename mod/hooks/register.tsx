@@ -3,6 +3,7 @@ import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { Caption, CoreMode, RaphaelSettings as Settings, Speech } from '../types'
 import { ensureBridge, queueDir, renderLine, type BridgeState } from './bridge'
+import { NO_CUE, cueFor, nextCue, type CueState } from './cues'
 import { ADDRESSING, clip, match, type Pick } from './glossary'
 import { HUD_H, HUD_W, hudSvg } from './hud'
 import { PALETTES, themeColors } from './look'
@@ -37,6 +38,8 @@ let playing: Playing | undefined
 let turn = 0
 /** The turn in which the owner was last addressed (先生 or 陛下): at most once per turn (spec section 3). */
 let addressed = -1
+/** The current turn's work cue (spec section 6). */
+let cue: CueState = NO_CUE
 let warned = false
 
 export async function setLook($: EngineInterface): Promise<string> {
@@ -101,6 +104,24 @@ function ackCaption(pick: Pick | null, pack: Settings['pack']): Caption {
   return pack === 'persona' ? { tag: 'Understood', text: 'Understood.' } : { tag: 'Answer', text: 'Affirmative.' }
 }
 
+/** A tool call during READING: the work cue's caption, spoken when the cues setting allows (spec section 6). */
+async function workCue($: EngineInterface, tool: string) {
+  if ((await read($, mode)) !== 'reading') return
+  const s = await read($, settings)
+  const kind = cueFor(tool)
+  const pick = clip(`cue_${kind}`, s.sensei, s.pack, s.address)
+  const now = performance.now()
+  const { show, speak } = nextCue(cue, kind, now, s.cues && s.voice && pick !== null)
+  if (!show) return
+  cue = { kind, shownAt: now, spokenAt: speak ? now : cue.spokenAt }
+  if (speak && pick) {
+    await sayClip($, pick, 'reading')
+    return
+  }
+  const text = { search: 'Searching...', analysis: 'Analyzing...', accel: 'Accelerating processing.' }[kind]
+  await update($, sub, () => (pick ? { tag: pick.clip.tag, text: pick.clip.text } : { tag: 'Notice', text }))
+}
+
 /** One warning per session when the voice cannot be made (PRD 6.4). */
 async function warn($: EngineInterface, why: string) {
   await update($, attention, () => true)
@@ -152,6 +173,7 @@ export const HELP = [
   'look: set the theme and Voice Core backdrop',
   'standby, reading, listening: show that core state; speaking and boot: play the boot line',
   'reply [--ack] TEXT: run the reply flow on TEXT (summary, Kokoro, player); --ack plays the send line first',
+  'cue TOOL: a work cue as if TOOL ran during READING (run reading first)',
 ].join('\n')
 
 async function act($: EngineInterface, line: string): Promise<string> {
@@ -164,8 +186,15 @@ async function act($: EngineInterface, line: string): Promise<string> {
       await setState($, 'standby', null)
       return 'standby'
     case 'reading':
+      cue = NO_CUE
       await setState($, 'reading', ackCaption(null, (await read($, settings)).pack))
       return 'reading'
+    case 'cue': {
+      // As a tool call during READING: cue <tool name>.
+      await workCue($, rest[0] ?? 'Read')
+      const c = await read($, sub)
+      return `${await read($, mode)}: ${c?.tag}: ${c?.text}`
+    }
     case 'listening':
       await setState($, 'listening', { tag: 'Listening', text: 'Speak now…' })
       return 'listening'
@@ -274,11 +303,18 @@ export const register: Register = on => {
     const main = (e as { agentId?: string }).agentId === undefined
     if (main && !e.text.trimStart().startsWith('/')) {
       turn++
+      cue = NO_CUE
       const s = await read($, settings)
       const pick = clip('ack', s.sensei, s.pack, s.address)
       if (pick) await sayClip($, pick, 'reading')
       await setState($, 'reading', ackCaption(pick, s.pack))
     }
+    return next(e)
+  })
+
+  // Work cues while Claude works: caption, and voice unless cues are off (spec section 6).
+  on('tool.call', async ($, e, next) => {
+    void workCue($, e.tool).catch(() => {})
     return next(e)
   })
 

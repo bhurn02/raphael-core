@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-10 14:09:51
+**Updated:** 2026-12-10 14:23:23
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -32,7 +32,7 @@
 - [x] 4.1 to 4.2 settings ([log](log/2026-12.md)): voice, Call me Sensei, motion, palette, core side and voice folder in `$.store`, applied at once; `/raphael` and a RAPHAEL // CONFIG pane
 - [ ] Settings not yet tried in the app (stopped for the usage limit): `/raphael`, the pane, palette teal, side left, motion off
 
-## Next: Phase 4A, Persona
+## Done: Phase 4A, Persona
 
 - [x] Spec, ADR-018 and plan tasks 4A.1 to 4A.5 written; launcher pack saved ([log](log/2026-12.md))
 
@@ -40,9 +40,10 @@
 - [x] 4A.3 persona tags, caption and spoken split, prefix added by the mod ([log](log/2026-12.md))
 - [x] 4A.1 voice packs (`pack`), `cues` and `address` (先生 or 陛下) settings; one address per turn ([log](log/2026-12.md))
 - [x] 4A.2 persona clips rendered and Whisper-checked, 先生 and 陛下 takes ([log](log/2026-12.md)); owner ear check open
-- [ ] 4A.5 work cues
+- [x] 4A.5 work cues on `tool.call` during READING, throttled, `cues` setting ([log](log/2026-12.md)); seen live once the mod reloads
+- [ ] Owner ear check of the persona clips; usage-limit warning waits for a readable usage value (spec section 6)
 
-## Then: Phase 5, Terminal
+## Next: Phase 5, Terminal
 
 ## Early: Phase 6
 

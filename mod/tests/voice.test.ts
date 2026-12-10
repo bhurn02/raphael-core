@@ -1,6 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { CLIPS } from '../hooks/clips'
+import { CAPTION_GAP_MS, NO_CUE, VOICE_GAP_MS, cueFor, nextCue } from '../hooks/cues'
 import { clip, match } from '../hooks/glossary'
 import { layout } from '../hooks/paths'
 import { PERSONA_CLIPS } from '../hooks/persona-clips'
@@ -124,4 +125,19 @@ test('the player command per OS', async () => {
   expect(w.input).toBe(wav + String.fromCharCode(10))
   expect(playerArgv('/x/a.wav', false, true).argv).toEqual(['afplay', '/x/a.wav'])
   expect(playerArgv('/x/a.wav', false).argv.at(-1)).toBe('/x/a.wav')
+})
+
+test('work cues: kind per tool, caption every 2 s at most, voice every 6 s at most', async () => {
+  expect(cueFor('Grep')).toBe('search')
+  expect(cueFor('mcp__code-review-graph__query_graph_tool')).toBe('search')
+  expect(cueFor('Read')).toBe('analysis')
+  expect(cueFor('Bash')).toBe('analysis')
+  expect(cueFor('Agent')).toBe('accel')
+  expect(nextCue(NO_CUE, 'search', 0, true)).toEqual({ show: true, speak: true })
+  const st = { kind: 'search' as const, shownAt: 0, spokenAt: 0 }
+  expect(nextCue(st, 'search', 10_000, true)).toEqual({ show: false, speak: false })
+  expect(nextCue(st, 'analysis', CAPTION_GAP_MS - 1, true)).toEqual({ show: false, speak: false })
+  expect(nextCue(st, 'analysis', CAPTION_GAP_MS, true)).toEqual({ show: true, speak: false })
+  expect(nextCue(st, 'analysis', VOICE_GAP_MS, true)).toEqual({ show: true, speak: true })
+  expect(nextCue(st, 'analysis', VOICE_GAP_MS, false)).toEqual({ show: true, speak: false })
 })
