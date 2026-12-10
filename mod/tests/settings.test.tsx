@@ -54,7 +54,7 @@ test('/raphael changes a setting at once and stores it', async ($, on) => {
   expect(shown.text?.includes('Call me Sensei: off')).toBe(true)
   const after = await $.command.run({ command: 'raphael', args: 'palette teal', ...CMD })
   expect(after.text?.includes('Motion: off')).toBe(true)
-  expect(after.text?.includes('Wise One teal')).toBe(true)
+  expect(after.text?.includes('Great Sage (teal)')).toBe(true)
   const bad = await $.command.run({ command: 'raphael', args: 'palette pink', ...CMD })
   expect(bad.text?.startsWith('palette takes gold or teal')).toBe(true)
 })

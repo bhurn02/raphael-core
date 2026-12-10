@@ -32,7 +32,7 @@ const spots = (colors: string[]): ScenePalette['spots'] =>
   SPOT_AT.map(([x, y, r], i) => [x, y, r, `rgba(${colors[i] ?? '0,0,0,0'})`])
 
 export const PALETTES: Record<PaletteName, ScenePalette> = {
-  // "Ultimate gold"
+  // "Raphael (gold)", the default
   gold: {
     line: 'hsl(40,100%,60%)', hot: '#FFE9A8', glow: 'rgba(255,190,70,0.85)', band: 'hsla(186,70%,62%,0.55)',
     coreA: 'rgba(255,236,170,0.95)', coreB: 'rgba(255,150,30,0.45)', glowMid: 'rgba(255,150,40,0.45)',
@@ -40,7 +40,7 @@ export const PALETTES: Record<PaletteName, ScenePalette> = {
     ground: ['#5A2A06', '#2A1003', '#0B0502'],
     spots: spots(['40,200,190,0.5', '40,170,220,0.45', '255,170,60,0.5', '40,200,170,0.45', '255,210,120,0.4', '255,190,90,0.4']),
   },
-  // "Wise One teal"
+  // "Great Sage (teal)"
   teal: {
     line: 'hsl(172,100%,62%)', hot: '#D9FFF6', glow: 'rgba(90,255,220,0.8)', band: 'hsla(42,100%,62%,0.5)',
     coreA: 'rgba(225,255,240,0.95)', coreB: 'rgba(60,220,190,0.45)', glowMid: 'rgba(60,200,170,0.4)',
@@ -70,7 +70,7 @@ const ROLES = {
 
 export function themeColors(palette: PaletteName): { theme: ThemeColors; problems: string[] } {
   return makeColors({
-    label: palette === 'gold' ? 'Raphael, Ultimate gold' : 'Raphael, Wise One teal',
+    label: palette === 'gold' ? 'Raphael (gold)' : 'Great Sage (teal)',
     only: 'dark',
     roles: ROLES[palette],
     dark: { gray: { anchors: SURFACES[palette] } },

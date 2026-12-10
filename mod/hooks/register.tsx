@@ -378,7 +378,7 @@ export const register: Register = on => {
           key="palette"
           label="Palette"
           value={s.palette}
-          options={[{ value: 'gold', label: 'Ultimate gold' }, { value: 'teal', label: 'Wise One teal' }]}
+          options={[{ value: 'teal', label: 'Great Sage (teal)' }, { value: 'gold', label: 'Raphael (gold)' }]}
           onSelect={v => void applySettings($, { palette: v === 'teal' ? 'teal' : 'gold' })}
         />
         <Select

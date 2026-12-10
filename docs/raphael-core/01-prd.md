@@ -44,7 +44,7 @@ v0.1 ships theme, panel and voice together.
 
 | # | Deliverable | Notes |
 |---|---|---|
-| D1 | Theme | `$.theme.set` at session start; "Ultimate gold" by default, "Wise One teal" as the alternative; dark only |
+| D1 | Theme | `$.theme.set` at session start; "Raphael (gold)" by default, "Great Sage (teal)" as the alternative; dark only |
 | D2 | Voice Core backdrop | Animated SVG core behind the conversation (layout like a full-window theme scene), pulsing with speech, still under reduced motion |
 | D3 | HUD overlay | RAPHAEL title, state label, subtitle strip with tag; in the backdrop, or a pane beside the chat if the spike says so |
 | D4 | Reply voice | On reply completion, one model call returns an English subtitle, its tag and a Japanese line; Kokoro renders the spoken line, the mod plays it, shows the subtitle and pulses the core |

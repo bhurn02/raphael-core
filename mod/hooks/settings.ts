@@ -87,7 +87,7 @@ export function describe(s: Settings): string {
     `Call me Sensei: ${on(s.sensei)}`,
     `Address: ${s.address === 'emperor' ? 'Emperor (陛下)' : 'Sensei (先生)'}`,
     `Motion: ${on(s.motion)}`,
-    `Palette: ${s.palette === 'gold' ? 'Ultimate gold' : 'Wise One teal'}`,
+    `Palette: ${s.palette === 'gold' ? 'Raphael (gold)' : 'Great Sage (teal)'}`,
     `Core side: ${s.side}`,
     `Voice pack: ${s.pack === 'persona' ? 'persona' : 'launcher (earlier lines)'}`,
     `Work cues spoken: ${on(s.cues)}`,
