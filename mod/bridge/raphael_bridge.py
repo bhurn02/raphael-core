@@ -218,10 +218,11 @@ def answer(queue: Path, req: Path, render, settle: float = 2.0) -> bool:
         try:
             ask = json.loads(req.read_text(encoding='utf-8'))
         except (ValueError, OSError):
+            # settle 0 never waits: on Windows the file time can read a hair after time.time().
             try:
-                young = time.time() - req.stat().st_mtime < settle
+                young = settle > 0 and time.time() - req.stat().st_mtime < settle
             except OSError:
-                young = True
+                young = settle > 0
             if young:
                 return False
             raise

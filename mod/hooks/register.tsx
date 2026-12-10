@@ -22,6 +22,20 @@ const project = atom({ plugin: 'raphael-core', key: 'project' } as const, 'claud
 const attention = atom({ plugin: 'raphael-core', key: 'attention' } as const, false, { shape: 'attention-1' })
 const settings = atom({ plugin: 'raphael-core', key: 'settings' } as const, DEFAULTS as Settings, { shape: 'settings-2' })
 const configOpen = atom({ plugin: 'raphael-core', key: 'configOpen' } as const, false, { shape: 'config-open-1' })
+const booted = atom({ plugin: 'raphael-core', key: 'booted' } as const, false, { shape: 'booted-1' })
+
+/**
+ * True for the first caller in a session, false after. A reload runs `session.start` again with
+ * fresh module variables, so a clip from the earlier load cannot be cut: the boot line plays once.
+ */
+export async function claimBoot($: EngineInterface): Promise<boolean> {
+  let first = false
+  await update($, booted, was => {
+    first = !was
+    return true
+  })
+  return first
+}
 
 /** From the player's `go` to sound out of the speakers (device buffer). */
 const OUTPUT_LAG_MS = 60
@@ -310,7 +324,7 @@ export const register: Register = on => {
       try {
         const { sensei: boot_ja, lemo, pack, address, tier } = await read($, settings)
         const pick = clip('boot', boot_ja, pack, address, tier)
-        if (pick && e.surface !== 'terminal') await sayClip($, pick)
+        if (pick && e.surface !== 'terminal' && (await claimBoot($))) await sayClip($, pick)
         paths ??= await resolvePaths($, lemo)
         bridge ??= { p: paths }
         if (!(await ensureBridge($, bridge))) await warn($, 'voice bridge not found')

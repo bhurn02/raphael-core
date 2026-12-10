@@ -28,6 +28,8 @@ declare module 'claude-code' {
       attention: Shaped<boolean>
       settings: Shaped<RaphaelSettings>
       configOpen: Shaped<boolean>
+      /** The boot line played in this session; kept across reloads so a reload does not speak it again. */
+      booted: Shaped<boolean>
     }
   }
 }
