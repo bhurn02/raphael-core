@@ -3,14 +3,14 @@ import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { Caption, CoreMode, RaphaelSettings as Settings, Speech } from '../types'
 import { ensureBridge, leaveBridge, queueDir, renderLine, type BridgeState } from './bridge'
-import { NO_CUE, cueFor, nextCue, type CueState } from './cues'
-import { ADDRESSING, clip, match, taskLike, type Pick } from './glossary'
+import { CUE_TEXT, NO_CUE, cueEnding, cueFor, nextCue, type CueState } from './cues'
+import { clip, match, taskLike, type Pick } from './glossary'
 import { cogSvg, hudSvg } from './hud'
 import { PALETTES, themeColors } from './look'
 import { resolvePaths, type Paths } from './paths'
 import { play, type Playing } from './player'
 import { sceneSvg } from './scene'
-import { DEFAULTS, STORE_KEY, USAGE, coerce, describe, parseArgs } from './settings'
+import { ADDRESS_LABEL, DEFAULTS, STORE_KEY, USAGE, coerce, describe, paletteOf, parseArgs } from './settings'
 import { ADDRESS_WORD, addressJa, fallback, subtitleOf, summarize, type Line } from './summary'
 
 export const SCENE = 'raphael-core'
@@ -20,7 +20,7 @@ const sub = atom({ plugin: 'raphael-core', key: 'sub' } as const, null as Captio
 const speech = atom({ plugin: 'raphael-core', key: 'speech' } as const, null as Speech | null, { shape: 'speech-1' })
 const project = atom({ plugin: 'raphael-core', key: 'project' } as const, 'claude', { shape: 'project-1' })
 const attention = atom({ plugin: 'raphael-core', key: 'attention' } as const, false, { shape: 'attention-1' })
-const settings = atom({ plugin: 'raphael-core', key: 'settings' } as const, DEFAULTS as Settings, { shape: 'settings-1' })
+const settings = atom({ plugin: 'raphael-core', key: 'settings' } as const, DEFAULTS as Settings, { shape: 'settings-2' })
 const configOpen = atom({ plugin: 'raphael-core', key: 'configOpen' } as const, false, { shape: 'config-open-1' })
 
 /** From the player's `go` to sound out of the speakers (device buffer). */
@@ -45,8 +45,7 @@ let cue: CueState = NO_CUE
 let warned = false
 
 export async function setLook($: EngineInterface): Promise<string> {
-  const { palette } = await read($, settings)
-  const { theme, problems } = themeColors(palette)
+  const { theme, problems } = themeColors(paletteOf(await read($, settings)))
   const unpainted = problems.find(l => l.startsWith("Desktop won't paint"))
   if (unpainted) $.ui.toast(unpainted)
   const set = await $.theme.set({ colors: theme, backdrop: { scene: SCENE } })
@@ -98,8 +97,8 @@ async function say($: EngineInterface, wav: string, env: number[], caption: Capt
 async function sayClip($: EngineInterface, pick: Pick, back: CoreMode = 'standby') {
   const root = $.plugin.root.replace(/[\\/]+$/, '')
   const sep = /^[A-Za-z]:[\\/]/.test(root) ? '\\' : '/'
-  const base = pick.id.replace(/_ja(_emperor)?$/, '')
-  if (pick.id !== base && ADDRESSING.has(base)) addressed = turn
+  // A take that names the owner (先生, 陛下, Master) is this turn's one address (spec section 3).
+  if (/先生|陛下|Master/.test(pick.clip.text)) addressed = turn
   const wav = `${root}${sep}assets${sep}voice${sep}${pick.dir}${sep}${pick.id}.wav`
   await say($, wav, pick.clip.env, clipCaption(pick), back)
 }
@@ -120,7 +119,7 @@ async function workCue($: EngineInterface, tool: string) {
   if ((await read($, mode)) !== 'reading') return
   const s = await read($, settings)
   const kind = cueFor(tool)
-  const pick = clip(`cue_${kind}`, s.sensei, s.pack, s.address)
+  const pick = clip(`cue_${kind}`, s.sensei, s.pack, s.address, s.tier)
   const now = performance.now()
   const { show, speak } = nextCue(cue, kind, now, s.cues && s.voice && pick !== null)
   if (!show) return
@@ -129,8 +128,7 @@ async function workCue($: EngineInterface, tool: string) {
     await sayClip($, pick, 'reading')
     return
   }
-  const text = { search: 'Searching...', analysis: 'Analyzing...', accel: 'Accelerating processing.' }[kind]
-  await update($, sub, () => (pick ? clipCaption(pick) : { tag: 'Notice', text }))
+  await update($, sub, () => (pick ? clipCaption(pick) : { tag: 'Notice', text: CUE_TEXT[kind] }))
 }
 
 /** One warning per session when the voice cannot be made (PRD 6.4). */
@@ -143,11 +141,17 @@ async function warn($: EngineInterface, why: string) {
 
 /** The reply flow (PRD 6.2): glossary clip, or summary line rendered by Kokoro. */
 async function speakReply($: EngineInterface, reply: string, mine: number) {
-  const { sensei, voice, lemo, pack, address } = await read($, settings)
-  const hit = match(reply, sensei, pack, address)
+  const { sensei, voice, lemo, pack, address, tier } = await read($, settings)
+  const hit = match(reply, sensei, pack, address, tier)
   if (hit) {
     if (mine === turn) await sayClip($, hit)
     return
+  }
+  // Work cues ran this turn: their ending plays while the reply line renders; the reply cuts it.
+  const { cues } = await read($, settings)
+  if (cue.kind && cues && voice) {
+    const end = clip(cueEnding(cue.kind), sensei, pack, address, tier)
+    if (end && mine === turn) void sayClip($, end, 'reading').catch(() => {})
   }
   let line: Line
   try {
@@ -214,7 +218,7 @@ async function act($: EngineInterface, line: string): Promise<string> {
     case 'speaking':
     case 'boot': {
       const s = await read($, settings)
-      const pick = clip('boot', s.sensei, s.pack, s.address)
+      const pick = clip('boot', s.sensei, s.pack, s.address, s.tier)
       if (pick) await sayClip($, pick)
       return `boot line: ${pick?.dir}/${pick?.id}`
     }
@@ -224,7 +228,7 @@ async function act($: EngineInterface, line: string): Promise<string> {
         // As a real prompt: the send line first, so the reply follows the one-address rule.
         rest.shift()
         const s = await read($, settings)
-        const pick = clip('ack', s.sensei, s.pack, s.address)
+        const pick = clip('ack', s.sensei, s.pack, s.address, s.tier)
         if (pick) await sayClip($, pick, 'reading')
         await setState($, 'reading', ackCaption(pick, s.pack))
       } else {
@@ -255,7 +259,7 @@ async function applySettings($: EngineInterface, patch: Partial<Settings>): Prom
   const next = coerce({ ...before, ...patch })
   await update($, settings, () => next)
   await $.store.set(STORE_KEY, next)
-  if (next.palette !== before.palette) await setLook($)
+  if (next.tier !== before.tier) await setLook($)
   if (!next.voice) cutSpeech()
   if (next.lemo !== before.lemo) {
     // A new voice folder: stop the running bridge so the next line starts one from there.
@@ -286,8 +290,8 @@ export const register: Register = on => {
     await setLook($)
     await $.command.register({
       name: 'raphael',
-      description: 'Raphael settings: voice, Call me Sensei, address, motion, palette, core side, voice pack, work cues, voice folder',
-      argumentHint: 'voice|sensei|motion|cues on|off, address sensei|emperor, palette gold|teal, side right|left, pack persona|launcher, path <folder>|auto',
+      description: 'Raphael settings: voice, Call me Sensei, address, motion, Skill Tier, core side, voice pack, work cues, voice folder',
+      argumentHint: 'voice|sensei|motion|cues on|off, address sensei|emperor|none, tier great-sage|raphael, side right|left, pack persona|launcher, path <folder>|auto',
     })
     await $.command.register({
       name: 'raphael-spike',
@@ -304,8 +308,8 @@ export const register: Register = on => {
     // Boot line, and the bridge warmed for the first reply, without holding the session start.
     void (async () => {
       try {
-        const { sensei: boot_ja, lemo, pack, address } = await read($, settings)
-        const pick = clip('boot', boot_ja, pack, address)
+        const { sensei: boot_ja, lemo, pack, address, tier } = await read($, settings)
+        const pick = clip('boot', boot_ja, pack, address, tier)
         if (pick && e.surface !== 'terminal') await sayClip($, pick)
         paths ??= await resolvePaths($, lemo)
         bridge ??= { p: paths }
@@ -332,7 +336,7 @@ export const register: Register = on => {
       turn++
       cue = NO_CUE
       const s = await read($, settings)
-      const pick = (taskLike(e.text) ? clip('task_ack', s.sensei, s.pack, s.address) : null) ?? clip('ack', s.sensei, s.pack, s.address)
+      const pick = (taskLike(e.text) ? clip('task_ack', s.sensei, s.pack, s.address, s.tier) : null) ?? clip('ack', s.sensei, s.pack, s.address, s.tier)
       if (pick) await sayClip($, pick, 'reading')
       await setState($, 'reading', ackCaption(pick, s.pack))
     }
@@ -387,7 +391,7 @@ export const register: Register = on => {
     const m = await read($, mode)
     const s = await read($, speech)
     const cfg = await read($, settings)
-    const source = sceneSvg(PALETTES[cfg.palette], { mode: m, env: s?.env, delayMs: s?.delayMs, clock: clock(), layout: cfg.side, motion: cfg.motion })
+    const source = sceneSvg(PALETTES[paletteOf(cfg)], { mode: m, env: s?.env, delayMs: s?.delayMs, clock: clock(), layout: cfg.side, motion: cfg.motion })
     return <Svg source={source} alt={`Raphael voice core, ${m}`} />
   })
 
@@ -395,7 +399,7 @@ export const register: Register = on => {
     if (e.props.hasSurvey || (e.surface !== 'desktop' && e.surface !== 'mobile')) return next(e)
     const { Box, Text, Button, Select, Input, Svg } = $.ui.resolve(e)
     const s = await read($, settings)
-    const P = PALETTES[s.palette]
+    const P = PALETTES[paletteOf(s)]
     if (await read($, configOpen)) {
       // The settings in place of the HUD: one field style throughout (label and a chip),
       // two even columns so labels and values line up, the folder on its own row.
@@ -427,10 +431,10 @@ export const register: Register = on => {
             flag('sensei', 'Call me Sensei'),
             <Select
               key="address"
-              label="Japanese voice calls you"
+              label="Raphael calls you"
               value={s.address}
-              options={[{ value: 'sensei', label: 'Sensei (先生)' }, { value: 'emperor', label: 'Emperor (陛下)' }]}
-              onSelect={v => void applySettings($, { address: v === 'emperor' ? 'emperor' : 'sensei' })}
+              options={(['sensei', 'emperor', 'none'] as const).map(value => ({ value, label: ADDRESS_LABEL[value] }))}
+              onSelect={v => void applySettings($, { address: v === 'emperor' || v === 'none' ? v : 'sensei' })}
             />,
           )}
           {row(
@@ -447,11 +451,11 @@ export const register: Register = on => {
           {row(
             'r-look',
             <Select
-              key="palette"
-              label="Palette"
-              value={s.palette}
-              options={[{ value: 'teal', label: 'Great Sage (teal)' }, { value: 'gold', label: 'Raphael (gold)' }]}
-              onSelect={v => void applySettings($, { palette: v === 'teal' ? 'teal' : 'gold' })}
+              key="tier"
+              label="Skill Tier"
+              value={s.tier}
+              options={[{ value: 'great-sage', label: 'Great Sage (teal)' }, { value: 'raphael', label: 'Raphael (gold)' }]}
+              onSelect={v => void applySettings($, { tier: v === 'great-sage' ? 'great-sage' : 'raphael' })}
             />,
             <Select
               key="side"

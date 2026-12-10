@@ -9,6 +9,7 @@ import { PERSONA_CLIPS } from './persona-clips'
 
 export type Pack = RaphaelSettings['pack']
 export type Address = RaphaelSettings['address']
+export type Tier = RaphaelSettings['tier']
 /** `dir` is the pack folder under assets/voice the file lives in. */
 export type Pick = { id: string; dir: Pack; clip: Clip }
 
@@ -43,11 +44,24 @@ function tables(pack: Pack): [Pack, Record<string, Clip>][] {
 }
 
 /**
- * The clip for `id` in the pack: with Sensei on its Japanese take, the 陛下 one
- * (`_ja_emperor`) when the owner is addressed as emperor and it exists.
+ * Clip ids to try for `id`, best first. The tier's own take first (`gs_` for Great Sage,
+ * ADR-020), then the shared one. With Sensei on the Japanese takes: 陛下 (`_ja_emperor`)
+ * for emperor, the unaddressed `_ja_none` for none (never an addressing `_ja` then), else
+ * `_ja`. English takes say Master (`_master`) unless the address is none (ADR-019).
  */
-export function clip(id: string, sensei: boolean, pack: Pack = 'launcher', address: Address = 'sensei'): Pick | null {
-  const ids = sensei ? [...(address === 'emperor' ? [`${id}_ja_emperor`] : []), `${id}_ja`, id] : [id]
+export function clipIds(id: string, sensei: boolean, address: Address = 'sensei', tier: Tier = 'raphael'): string[] {
+  const bases = tier === 'great-sage' ? [`gs_${id}`, id] : [id]
+  const en = (b: string) => (address === 'none' ? [b] : [`${b}_master`, b])
+  const ja = (b: string) =>
+    address === 'none'
+      ? [`${b}_ja_none`, ...(ADDRESSING.has(id) ? [] : [`${b}_ja`])]
+      : [...(address === 'emperor' ? [`${b}_ja_emperor`] : []), `${b}_ja`]
+  return sensei ? [...bases.flatMap(ja), ...bases.flatMap(en)] : bases.flatMap(en)
+}
+
+/** The clip for `id` in the pack, as `clipIds` orders the takes. */
+export function clip(id: string, sensei: boolean, pack: Pack = 'launcher', address: Address = 'sensei', tier: Tier = 'raphael'): Pick | null {
+  const ids = clipIds(id, sensei, address, tier)
   for (const [dir, table] of tables(pack)) {
     if (dir === 'launcher' && pack === 'persona' && NOT_BORROWED.has(id)) continue
     for (const k of ids) {
@@ -59,15 +73,15 @@ export function clip(id: string, sensei: boolean, pack: Pack = 'launcher', addre
 }
 
 /** A glossary line the reply says, as a whole and nothing more. */
-export function match(reply: string, sensei: boolean, pack: Pack = 'launcher', address: Address = 'sensei'): Pick | null {
+export function match(reply: string, sensei: boolean, pack: Pack = 'launcher', address: Address = 'sensei', tier: Tier = 'raphael'): Pick | null {
   const r = norm(reply)
   if (!r) return null
   for (const [dir, table] of tables(pack)) {
     for (const [id, c] of Object.entries(table)) {
-      if (id.includes('_ja') || SKIP_MATCH.test(id)) continue
+      if (/_ja|_master$|^gs_/.test(id) || SKIP_MATCH.test(id)) continue
       if (dir === 'launcher' && pack === 'persona' && NOT_BORROWED.has(id)) continue
       const full = norm(`${c.tag}. ${c.text}`)
-      if (r === norm(c.text) || r === full) return clip(id, sensei, pack, address)
+      if (r === norm(c.text) || r === full) return clip(id, sensei, pack, address, tier)
     }
   }
   return null

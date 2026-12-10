@@ -6,15 +6,16 @@ export type RaphaelSettings = {
   voice: boolean
   sensei: boolean
   motion: boolean
-  palette: 'gold' | 'teal'
+  /** Skill Tier (ADR-020): Great Sage (teal, "Affirmative") or Raphael (gold, 了解); sets the palette and some lines. */
+  tier: 'great-sage' | 'raphael'
   side: 'right' | 'left'
   lemo: string
   /** Which lines Raphael speaks: the persona's (ADR-018) or the earlier launcher lines. */
   pack: 'persona' | 'launcher'
   /** Work cues spoken while Claude works; off, captions only. */
   cues: boolean
-  /** How the Japanese voice addresses the owner: 先生 or 陛下. */
-  address: 'sensei' | 'emperor'
+  /** How the owner is addressed: the Japanese voice says 先生 or 陛下, the English voice Master; `none`, never. */
+  address: 'sensei' | 'emperor' | 'none'
 }
 
 declare module 'claude-code' {

@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { CLIPS } from '../hooks/clips'
-import { CAPTION_GAP_MS, NO_CUE, VOICE_GAP_MS, cueFor, nextCue } from '../hooks/cues'
+import { CAPTION_GAP_MS, NO_CUE, VOICE_GAP_MS, cueEnding, cueFor, nextCue } from '../hooks/cues'
 import { clip, match, taskLike } from '../hooks/glossary'
 import { layout } from '../hooks/paths'
 import { PERSONA_CLIPS } from '../hooks/persona-clips'
@@ -92,11 +92,34 @@ test('packs: the persona pack prefers its clips, takes 陛下 for emperor, and n
   expect(clip('boot', true, 'launcher', 'emperor')?.dir).toBe('launcher')
   expect(clip('boot', true, 'launcher', 'emperor')?.id).toBe('boot_ja')
   // The persona pack: its own take when it has one, else the launcher's.
-  const boot = clip('boot', true, 'persona', 'emperor')
-  expect(boot?.id).toBe(PERSONA_CLIPS.boot_ja_emperor ? 'boot_ja_emperor' : 'boot_ja')
+  // Raphael's boot does not address the owner (ADR-020), so emperor falls back to boot_ja.
+  expect(clip('boot', true, 'persona', 'emperor')?.id).toBe('boot_ja')
   expect(clip('ack', true, 'persona', 'sensei')?.id).toBe('ack_ja')
   expect(clip('report', false, 'persona')).toBe(null)
   expect(match('Here is the current system status.', false, 'persona')).toBe(null)
+})
+
+test('tiers and address: Great Sage takes first, Master in English, none never addresses', async () => {
+  // Great Sage (ADR-020): its own boot and its "Affirmative" send line.
+  expect(clip('boot', true, 'persona', 'sensei', 'great-sage')?.id).toBe('gs_boot_ja')
+  expect(clip('boot', true, 'persona', 'emperor', 'great-sage')?.id).toBe('gs_boot_ja_emperor')
+  expect(clip('ack', false, 'persona', 'sensei', 'great-sage')?.id).toBe('gs_ack_master')
+  expect(clip('ack', true, 'persona', 'sensei', 'great-sage')?.clip.tag).toBe('Affirmative')
+  // A line Great Sage has no take of falls back to the shared one.
+  expect(clip('nominal', true, 'persona', 'sensei', 'great-sage')?.id).toBe('nominal_ja')
+  // English says Master (ADR-019) unless the address is none.
+  expect(clip('ack', false, 'persona', 'sensei')?.id).toBe('ack_master')
+  expect(clip('ack', false, 'persona', 'none')?.id).toBe('ack')
+  // none: the unaddressed Japanese take, never one with 先生 or 陛下.
+  for (const tier of ['raphael', 'great-sage'] as const)
+    for (const id of ['boot', 'ack', 'task_ack']) {
+      const p = clip(id, true, 'persona', 'none', tier)
+      expect(p !== null && /先生|陛下|Master/.test(p.clip.text)).toBe(false)
+    }
+  // Every Japanese take with an English line keeps the English subtitle.
+  expect(PERSONA_CLIPS.gs_ack_ja?.en).toBe('Affirmative.')
+  // Results (4B.2) match as glossary lines.
+  expect(match('Validation complete. All tests passed.', true, 'persona')?.id).toBe('validated_ja')
 })
 
 test('every clip has an envelope that matches its length at 30 fps', async () => {
@@ -130,7 +153,10 @@ test('the player command per OS', async () => {
 })
 
 test('work cues: kind per tool, caption every 2 s at most, voice every 6 s at most', async () => {
-  expect(cueFor('Grep')).toBe('search')
+  expect(cueFor('Grep')).toBe('query')
+  expect(cueFor('WebSearch')).toBe('search')
+  expect(cueEnding('query')).toBe('cue_search_done')
+  expect(cueEnding('accel')).toBe('cue_analysis_done')
   expect(cueFor('mcp__code-review-graph__query_graph_tool')).toBe('search')
   expect(cueFor('Read')).toBe('analysis')
   expect(cueFor('Bash')).toBe('analysis')

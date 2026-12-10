@@ -9,6 +9,10 @@ tag, caption and envelope in mod/hooks/persona-clips.ts. Run with the Kokoro ven
     python tools/make_persona_clips.py [lemo-opuscar folder]
 
 The clip's subtitle is its spoken text without the leading prefix (the 《Tag》 shows it).
+To render only some lines, keeping the rest (a line no longer listed is dropped, its WAV removed):
+
+    python tools/make_persona_clips.py --ids boot_ja,gs_ack [lemo-opuscar folder]
+
 To refresh subtitles only, keeping the rendered audio and envelopes:
 
     python tools/make_persona_clips.py --captions
@@ -30,7 +34,7 @@ import raphael_bridge as rb  # noqa: E402
 LINES = ROOT / 'tools' / 'persona-lines.json'
 OUT = ROOT / 'mod' / 'assets' / 'voice' / 'persona'
 TAGS = ('Notice', 'Answer', 'Affirmative', 'Negative', 'Understood', 'Report', 'Warning')
-PREFIXES = ('告。', '解。', '是。', '否。', '了解。', '報告。', '警告。',
+PREFIXES = ('告。', '解。', '是。', '肯定。', '否。', '了解。', '報告。', '警告。',
             'Notice.', 'Answer.', 'Affirmative.', 'Negative.', 'Understood.', 'Report.', 'Warning.')
 DEST = ROOT / 'mod' / 'hooks' / 'persona-clips.ts'
 
@@ -74,22 +78,38 @@ def captions_only() -> None:
 
 
 def main() -> None:
-    if sys.argv[1:] == ['--captions']:
+    args = sys.argv[1:]
+    if args == ['--captions']:
         captions_only()
         return
-    lemo = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get('LEMO_OPUSCAR_HOME', Path.home() / 'lemo-opuscar'))
+    only = None
+    if args[:1] == ['--ids']:
+        only = set(args[1].split(','))
+        args = args[2:]
+    lemo = Path(args[0] if args else os.environ.get('LEMO_OPUSCAR_HOME', Path.home() / 'lemo-opuscar'))
     scripts = 'Scripts' if os.name == 'nt' else 'bin'
     ja_python = lemo / '.venv-ja' / scripts / ('python.exe' if os.name == 'nt' else 'python')
     voice = rb.Voice(str(lemo / 'core' / 'tts'), str(ja_python) if ja_python.exists() else None)
     lines = json.loads(LINES.read_text(encoding='utf-8'))
     OUT.mkdir(parents=True, exist_ok=True)
     table = {}
+    if only is not None:
+        src = DEST.read_text(encoding='utf-8')
+        kept = json.loads(src[src.index('= ') + 2:])
+        listed = {L['id'] for L in lines}
+        for gone in set(kept) - listed:
+            (OUT / f'{gone}.wav').unlink(missing_ok=True)
+        table = {k: v for k, v in kept.items() if k in listed}
+        assert not (only - listed), only - listed
     for L in lines:
         assert L['tag'] in TAGS, L
+        if only is not None and L['id'] not in only:
+            continue
         r = voice.render(L['text'], L['voice'], OUT / f"{L['id']}.wav")
         table[L['id']] = {'tag': L['tag'], **texts(L, lines), 'env': r['env'], 'seconds': r['seconds']}
         print(L['id'], r['seconds'], L['tag'], table[L['id']]['text'])
-    write(table)
+    order = [L['id'] for L in lines]
+    write({k: table[k] for k in order if k in table})
 
 
 if __name__ == '__main__':

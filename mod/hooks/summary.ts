@@ -44,7 +44,7 @@ export function subtitleOf(spoken: string): string {
 }
 
 /** What the Japanese voice calls the owner. */
-export const ADDRESS_WORD: Record<Address, string> = { sensei: '先生', emperor: '陛下' }
+export const ADDRESS_WORD: Record<Address, string | null> = { sensei: '先生', emperor: '陛下', none: null }
 
 /**
  * subtitle: the caption (detail); say: the English spoken line; ja: the Japanese

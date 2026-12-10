@@ -11,7 +11,7 @@ test('stored settings keep only valid fields over the defaults', async () => {
   expect(coerce(undefined)).toEqual(DEFAULTS)
   const s = coerce({ voice: false, palette: 'purple', side: 'left', lemo: '  /opt/lemo ', extra: 1 })
   expect(s.voice).toBe(false)
-  expect(s.palette).toBe('gold')
+  expect(s.tier).toBe('raphael')
   expect(s.side).toBe('left')
   expect(s.lemo).toBe('/opt/lemo')
   expect(s.sensei).toBe(true)
@@ -20,7 +20,9 @@ test('stored settings keep only valid fields over the defaults', async () => {
 test('/raphael arguments', async () => {
   expect(parseArgs('sensei off')).toEqual({ patch: { sensei: false } })
   expect(parseArgs('VOICE on')).toEqual({ patch: { voice: true } })
-  expect(parseArgs('palette teal')).toEqual({ patch: { palette: 'teal' } })
+  expect(parseArgs('tier great-sage')).toEqual({ patch: { tier: 'great-sage' } })
+  expect(parseArgs('tier Great Sage')).toEqual({ patch: { tier: 'great-sage' } })
+  expect(parseArgs('address none')).toEqual({ patch: { address: 'none' } })
   expect(parseArgs('pack launcher')).toEqual({ patch: { pack: 'launcher' } })
   expect(parseArgs('address emperor')).toEqual({ patch: { address: 'emperor' } })
   expect(parseArgs('cues off')).toEqual({ patch: { cues: false } })
@@ -32,6 +34,13 @@ test('/raphael arguments', async () => {
   expect('error' in parseArgs('motion maybe')).toBe(true)
   expect(parseArgs('dance')).toEqual({ error: USAGE })
   expect(describe(DEFAULTS).includes('Call me Sensei: on')).toBe(true)
+})
+
+test('a stored palette becomes its Skill Tier (ADR-020); a stored tier wins', async () => {
+  expect(coerce({ palette: 'teal' }).tier).toBe('great-sage')
+  expect(coerce({ palette: 'gold' }).tier).toBe('raphael')
+  expect(coerce({ palette: 'teal', tier: 'raphael' }).tier).toBe('raphael')
+  expect('palette' in coerce({ palette: 'teal' })).toBe(false)
 })
 
 test('motion off draws a still core with no animation', async () => {
@@ -52,9 +61,9 @@ test('/raphael changes a setting at once and stores it', async ($, on) => {
   const shown = await $.command.run({ command: 'raphael', args: 'motion off', ...CMD })
   expect(shown.text?.includes('Motion: off')).toBe(true)
   expect(shown.text?.includes('Call me Sensei: off')).toBe(true)
-  const after = await $.command.run({ command: 'raphael', args: 'palette teal', ...CMD })
+  const after = await $.command.run({ command: 'raphael', args: 'tier great-sage', ...CMD })
   expect(after.text?.includes('Motion: off')).toBe(true)
   expect(after.text?.includes('Great Sage (teal)')).toBe(true)
-  const bad = await $.command.run({ command: 'raphael', args: 'palette pink', ...CMD })
-  expect(bad.text?.startsWith('palette takes gold or teal')).toBe(true)
+  const bad = await $.command.run({ command: 'raphael', args: 'tier ciel', ...CMD })
+  expect(bad.text?.startsWith('tier takes great-sage or raphael')).toBe(true)
 })

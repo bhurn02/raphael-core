@@ -27,5 +27,5 @@
 | [ADR-017](decisions/ADR-017-official-name-raphael.md) | 2026-12-09 | The official English name is RAPHAEL | accepted | |
 | [ADR-018](decisions/ADR-018-voice-follows-persona.md) | 2026-12-10 | Voice follows the persona; launcher lines as a switchable pack | built f5ea9c1 | |
 | [ADR-019](decisions/ADR-019-english-subtitles-timed-by-player.md) | 2026-12-10 | Subtitles are the English of the line heard, timed by the player | built 978c942 | |
-| [ADR-020](decisions/ADR-020-tier-option.md) | 2026-12-10 | Skill Tier setting (Great Sage or Raphael) replaces Palette, sets colors and voice lines | queued | Phase 4B |
+| [ADR-020](decisions/ADR-020-tier-option.md) | 2026-12-10 | Skill Tier setting (Great Sage or Raphael) replaces Palette, sets colors and voice lines | accepted | Phase 4B |
 | [ADR-021](decisions/ADR-021-bridge-lives-with-its-sessions.md) | 2026-12-10 | The voice bridge lives only while a session uses it; one per queue | built d1fcaa1 | |

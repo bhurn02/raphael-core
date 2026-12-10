@@ -10,14 +10,15 @@ import type { RaphaelSettings as Settings } from '../types'
 // lemo: the lemo-opuscar folder holding the venvs and the model; empty, found from the environment.
 // pack: persona lines (ADR-018) or the launcher lines saved in voice-packs/launcher-v1.
 // cues: work cues spoken while Claude works; off, they show as captions only.
-// address: what the Japanese voice calls the owner, sensei or emperor.
+// address: what the Japanese voice calls the owner (sensei 先生, emperor 陛下, none); the English voice says Master unless none.
+// tier: Skill Tier (ADR-020), Great Sage (teal) or Raphael (gold); replaced the palette option, a stored palette maps to it.
 export type { Settings }
 
 export const DEFAULTS: Settings = {
   voice: true,
   sensei: true,
   motion: true,
-  palette: 'gold',
+  tier: 'raphael',
   side: 'right',
   lemo: '',
   pack: 'persona',
@@ -36,12 +37,12 @@ export function coerce(raw: unknown): Settings {
     voice: bool('voice'),
     sensei: bool('sensei'),
     motion: bool('motion'),
-    palette: o.palette === 'teal' || o.palette === 'gold' ? o.palette : DEFAULTS.palette,
+    tier: o.tier === 'great-sage' || o.tier === 'raphael' ? o.tier : o.palette === 'teal' ? 'great-sage' : o.palette === 'gold' ? 'raphael' : DEFAULTS.tier,
     side: o.side === 'left' || o.side === 'right' ? o.side : DEFAULTS.side,
     lemo: typeof o.lemo === 'string' ? o.lemo.trim() : DEFAULTS.lemo,
     pack: o.pack === 'launcher' || o.pack === 'persona' ? o.pack : DEFAULTS.pack,
     cues: bool('cues'),
-    address: o.address === 'emperor' || o.address === 'sensei' ? o.address : DEFAULTS.address,
+    address: o.address === 'emperor' || o.address === 'sensei' || o.address === 'none' ? o.address : DEFAULTS.address,
   }
 }
 
@@ -49,7 +50,7 @@ const ON = new Set(['on', 'yes', 'true', '1'])
 const OFF = new Set(['off', 'no', 'false', '0'])
 
 export const USAGE =
-  'Usage: /raphael [voice on|off] [sensei on|off] [address sensei|emperor] [motion on|off] [palette gold|teal] ' +
+  'Usage: /raphael [voice on|off] [sensei on|off] [address sensei|emperor|none] [motion on|off] [tier great-sage|raphael] ' +
   '[side right|left] [pack persona|launcher] [cues on|off] [path <lemo-opuscar folder>|auto]'
 
 /** Applies one `/raphael` argument line; returns the patch, or the reason it is not one. */
@@ -65,14 +66,16 @@ export function parseArgs(args: string): { patch: Partial<Settings> } | { error:
     case 'motion':
     case 'cues':
       return flag(name.toLowerCase() as Flag)
-    case 'palette':
-      return v === 'gold' || v === 'teal' ? { patch: { palette: v } } : { error: 'palette takes gold or teal' }
+    case 'tier': {
+      const t = v.replace(/[\s_]+/g, '-')
+      return t === 'great-sage' || t === 'raphael' ? { patch: { tier: t } } : { error: 'tier takes great-sage or raphael' }
+    }
     case 'side':
       return v === 'right' || v === 'left' ? { patch: { side: v } } : { error: 'side takes right or left' }
     case 'pack':
       return v === 'persona' || v === 'launcher' ? { patch: { pack: v } } : { error: 'pack takes persona or launcher' }
     case 'address':
-      return v === 'sensei' || v === 'emperor' ? { patch: { address: v } } : { error: 'address takes sensei or emperor' }
+      return v === 'sensei' || v === 'emperor' || v === 'none' ? { patch: { address: v } } : { error: 'address takes sensei, emperor or none' }
     case 'path':
       return value ? { patch: { lemo: v === 'auto' ? '' : value } } : { error: 'path takes a folder, or auto' }
     default:
@@ -80,14 +83,23 @@ export function parseArgs(args: string): { patch: Partial<Settings> } | { error:
   }
 }
 
+export const ADDRESS_LABEL: Record<Settings['address'], string> = {
+  sensei: 'Sensei (先生), Master in English',
+  emperor: 'Emperor (陛下), Master in English',
+  none: 'None',
+}
+
+/** The tier's palette (ADR-020): Great Sage teal, Raphael gold. */
+export const paletteOf = (s: Pick<Settings, 'tier'>) => (s.tier === 'great-sage' ? 'teal' : 'gold')
+
 export function describe(s: Settings): string {
   const on = (b: boolean) => (b ? 'on' : 'off')
   return [
     `Voice: ${on(s.voice)}`,
     `Call me Sensei: ${on(s.sensei)}`,
-    `Address: ${s.address === 'emperor' ? 'Emperor (陛下)' : 'Sensei (先生)'}`,
+    `Skill Tier: ${s.tier === 'great-sage' ? 'Great Sage (teal)' : 'Raphael (gold)'}`,
+    `Address: ${ADDRESS_LABEL[s.address]}`,
     `Motion: ${on(s.motion)}`,
-    `Palette: ${s.palette === 'gold' ? 'Raphael (gold)' : 'Great Sage (teal)'}`,
     `Core side: ${s.side}`,
     `Voice pack: ${s.pack === 'persona' ? 'persona' : 'launcher (earlier lines)'}`,
     `Work cues spoken: ${on(s.cues)}`,
