@@ -1,6 +1,6 @@
 # ADR-018: Raphael's voice follows the persona, with the launcher lines as a switchable pack
 
-**Date:** 2026-12-10 10:30:00 · **Status:** queued (owner, 2026-12-10) · **Target:** Plan Phase 4A (BL-VOICE-004)
+**Date:** 2026-12-10 10:30:00 · **Status:** built f5ea9c1 (owner, 2026-12-10) · Plan Phase 4A (BL-VOICE-004)
 
 - **Context:** `RAPHAEL_PERSONA.md` sets how Raphael speaks: a single-word prefix with a period, seven intents, a caption and voice split, work cues, and hiragana for Japanese prefixes. The mod today uses the launcher's recorded lines ("System online. Welcome back.", "Affirmative.") and five launcher tags including Tip.
 - **Decision:** Spec `docs/raphael-core/specs/voice-persona.md`. Seven persona tags (Notice, Answer, Affirmative, Negative, Understood, Report, Warning); Tip dropped. Fixed moments use persona lines pre-rendered with the same Kokoro voices; the send line becomes 《Understood》. Haiku returns a detailed caption and a shorter spoken line, and the mod adds the prefix. Work cues show as captions during READING and are spoken by default, with a `cues` setting to silence them. The bridge swaps kanji prefixes for hiragana before misaki. The launcher lines stay as a `launcher` pack, selected by a `pack` setting; the files are saved in `voice-packs/launcher-v1/` and git tag `voice-launcher-v1`.

@@ -25,4 +25,4 @@
 | [ADR-015](decisions/ADR-015-core-in-right-margin.md) | 2026-12-09 | The core sits in the right margin of the backdrop | built 3e46642 | |
 | [ADR-016](decisions/ADR-016-warm-bridge-inside-the-mod.md) | 2026-12-09 | A warm voice bridge that ships inside the mod | built 349162b | |
 | [ADR-017](decisions/ADR-017-official-name-raphael.md) | 2026-12-09 | The official English name is RAPHAEL | accepted | |
-| [ADR-018](decisions/ADR-018-voice-follows-persona.md) | 2026-12-10 | Voice follows the persona; launcher lines as a switchable pack | queued | Plan 4A (BL-VOICE-004) |
+| [ADR-018](decisions/ADR-018-voice-follows-persona.md) | 2026-12-10 | Voice follows the persona; launcher lines as a switchable pack | built f5ea9c1 | |
