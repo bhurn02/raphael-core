@@ -5,7 +5,7 @@ import type { Caption, CoreMode, RaphaelSettings as Settings, Speech } from '../
 import { ensureBridge, queueDir, renderLine, type BridgeState } from './bridge'
 import { NO_CUE, cueFor, nextCue, type CueState } from './cues'
 import { ADDRESSING, clip, match, type Pick } from './glossary'
-import { HUD_H, HUD_W, cogSvg, hudSvg } from './hud'
+import { cogSvg, hudSvg } from './hud'
 import { PALETTES, themeColors } from './look'
 import { resolvePaths, type Paths } from './paths'
 import { play, type Playing } from './player'
@@ -376,65 +376,80 @@ export const register: Register = on => {
     const s = await read($, settings)
     const P = PALETTES[s.palette]
     if (await read($, configOpen)) {
-      // The settings in place of the HUD: a header and four compact rows (7 rows with the border).
-      const onOff = (b: boolean) => (b ? 'ON' : 'OFF')
-      const toggle = (k: 'voice' | 'sensei' | 'motion' | 'cues') => () => void applySettings($, { [k]: !s[k] })
+      // The settings in place of the HUD: one field style throughout (label and a chip),
+      // two even columns so labels and values line up, the folder on its own row.
+      const onOff = [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]
       const flag = (k: 'voice' | 'sensei' | 'motion' | 'cues', label: string) => (
-        <Button key={k} variant={s[k] ? 'primary' : 'secondary'} label={`${label}: ${onOff(s[k])}`} onPress={toggle(k)} />
+        <Select key={k} label={label} value={s[k] ? 'on' : 'off'} options={onOff} onSelect={v => void applySettings($, { [k]: v === 'on' })} />
+      )
+      const col = (key: string, child: unknown) => (
+        <Box key={key} width="50%">
+          {child as never}
+        </Box>
+      )
+      const row = (key: string, a: unknown, b: unknown) => (
+        <Box key={key} flexDirection="row">
+          {col(`${key}-a`, a)}
+          {col(`${key}-b`, b)}
+        </Box>
       )
       return (
         <Box flexDirection="column" borderStyle="round" borderColor={P.lineSoft} paddingX={1}>
-          <Box key="cfg-head" flexDirection="row" alignItems="center">
+          <Box key="cfg-head" flexDirection="row" alignItems="center" marginBottom={1}>
             <Text mono color={P.hot}>RAPHAEL // CONFIG</Text>
             <Box flexGrow={1} />
-            <Button key="cfg-close" plain label="✕" onPress={() => void openConfig($, false)} />
+            <Button key="cfg-close" role="dismiss" label="Close settings" onPress={() => void openConfig($, false)} />
           </Box>
-          <Box key="cfg-flags" flexDirection="row" gap={1} flexWrap="wrap">
-            {flag('voice', 'Voice')}
-            {flag('sensei', 'Call me Sensei')}
-            {flag('cues', 'Work cues spoken')}
-            {flag('motion', 'Motion')}
-          </Box>
-          <Box key="cfg-voice" flexDirection="row" gap={2} flexWrap="wrap">
+          {row('r-voice', flag('voice', 'Voice'), flag('cues', 'Work cues spoken'))}
+          {row(
+            'r-address',
+            flag('sensei', 'Call me Sensei'),
             <Select
               key="address"
               label="Japanese voice calls you"
               value={s.address}
               options={[{ value: 'sensei', label: 'Sensei (先生)' }, { value: 'emperor', label: 'Emperor (陛下)' }]}
               onSelect={v => void applySettings($, { address: v === 'emperor' ? 'emperor' : 'sensei' })}
-            />
+            />,
+          )}
+          {row(
+            'r-pack',
             <Select
               key="pack"
               label="Voice pack"
               value={s.pack}
               options={[{ value: 'persona', label: 'Persona' }, { value: 'launcher', label: 'Launcher (earlier lines)' }]}
               onSelect={v => void applySettings($, { pack: v === 'launcher' ? 'launcher' : 'persona' })}
-            />
-          </Box>
-          <Box key="cfg-look" flexDirection="row" gap={2} flexWrap="wrap">
+            />,
+            flag('motion', 'Motion'),
+          )}
+          {row(
+            'r-look',
             <Select
               key="palette"
               label="Palette"
               value={s.palette}
               options={[{ value: 'teal', label: 'Great Sage (teal)' }, { value: 'gold', label: 'Raphael (gold)' }]}
               onSelect={v => void applySettings($, { palette: v === 'teal' ? 'teal' : 'gold' })}
-            />
+            />,
             <Select
               key="side"
               label="Core side"
               value={s.side}
               options={[{ value: 'right', label: 'Right margin' }, { value: 'left', label: 'Left margin' }]}
               onSelect={v => void applySettings($, { side: v === 'left' ? 'left' : 'right' })}
+            />,
+          )}
+          <Box key="r-folder" marginTop={1}>
+            <Input
+              key="lemo"
+              label="Voice folder"
+              placeholder="auto: LEMO_OPUSCAR_HOME or ~/lemo-opuscar"
+              value={s.lemo}
+              submitLabel="Save"
+              onSubmit={v => void applySettings($, { lemo: v.trim().toLowerCase() === 'auto' ? '' : v.trim() })}
             />
           </Box>
-          <Input
-            key="lemo"
-            label="Voice folder"
-            placeholder="auto: LEMO_OPUSCAR_HOME or ~/lemo-opuscar"
-            value={s.lemo}
-            submitLabel="Save"
-            onSubmit={v => void applySettings($, { lemo: v.trim().toLowerCase() === 'auto' ? '' : v.trim() })}
-          />
         </Box>
       )
     }
@@ -445,14 +460,22 @@ export const register: Register = on => {
       sub: await read($, sub),
       attention: await read($, attention),
     })
-    // The HUD, then the cog: a blank button laid over the drawn cog takes the click.
+    // The HUD shrinks to the band's width and the cog keeps its own: at a fixed 960 px the HUD
+    // pushed the cog past the band's edge. The cog follows effortless: drawn in the flow, a blank
+    // button in an absolute layer over it takes the click, and an empty absolute child makes the
+    // box positioned so it paints over the art.
     return (
       <Box flexDirection="row" alignItems="center">
-        <Svg source={source} alt="Raphael status" width={HUD_W} height={HUD_H} />
-        <Box key="hud-cog" position="relative" alignItems="center" justifyContent="center" paddingX={1}>
-          <Svg source={cogSvg(P.line)} alt="Raphael settings" width={16} height={16} />
-          <Box position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
-            <Button key="hud-settings" plain label="   " onPress={() => void openConfig($, true)} />
+        <Box key="hud-art" flexGrow={1} flexShrink={1} minWidth={0} width={0}>
+          <Svg source={source} alt="Raphael status" />
+        </Box>
+        <Box key="hud-actions" flexShrink={0} flexDirection="row" alignItems="center" marginLeft={1}>
+          <Box position="absolute" top={0} left={0} />
+          <Box key="hud-cog" position="relative" alignItems="center" justifyContent="center" paddingX={1}>
+            <Svg source={cogSvg(P.line)} alt="Raphael settings" width={16} height={16} />
+            <Box position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
+              <Button key="hud-settings" plain label="   " onPress={() => void openConfig($, true)} />
+            </Box>
           </Box>
         </Box>
       </Box>
