@@ -107,7 +107,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
  },
  "boot_ja": {
   "tag": "Notice",
-  "text": "System initialized. Ready for instructions.",
+  "text": "システム起動。おかえりなさい、先生。",
   "env": [
    0.04,
    0.36,
@@ -191,11 +191,12 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0,
    0.0
   ],
-  "seconds": 2.678
+  "seconds": 2.678,
+  "en": "System online. Welcome back, Sensei."
  },
  "boot_ja_emperor": {
   "tag": "Notice",
-  "text": "System initialized. Ready for instructions.",
+  "text": "システム起動。おかえりなさい、陛下。",
   "env": [
    0.04,
    0.38,
@@ -280,7 +281,8 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0,
    0.0
   ],
-  "seconds": 2.715
+  "seconds": 2.715,
+  "en": "System online. Welcome back, Your Majesty."
  },
  "ack": {
   "tag": "Understood",
@@ -316,7 +318,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
  },
  "ack_ja": {
   "tag": "Understood",
-  "text": "Understood.",
+  "text": "了解しました、先生。",
   "env": [
    0.02,
    0.28,
@@ -372,11 +374,12 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0,
    0.0
   ],
-  "seconds": 1.753
+  "seconds": 1.753,
+  "en": "Understood, Sensei."
  },
  "ack_ja_emperor": {
   "tag": "Understood",
-  "text": "Understood.",
+  "text": "了解しました、陛下。",
   "env": [
    0.02,
    0.28,
@@ -427,7 +430,8 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.01,
    0.0
   ],
-  "seconds": 1.592
+  "seconds": 1.592,
+  "en": "Understood, Your Majesty."
  },
  "nominal": {
   "tag": "Answer",
@@ -537,7 +541,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
  },
  "nominal_ja": {
   "tag": "Answer",
-  "text": "No issues detected. All systems nominal.",
+  "text": "問題ありません。全システム正常です。",
   "env": [
    0.07,
    0.24,
@@ -636,7 +640,8 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0,
    0.0
   ],
-  "seconds": 3.2
+  "seconds": 3.2,
+  "en": "No problems. All systems nominal."
  },
  "pushed": {
   "tag": "Report",
@@ -707,7 +712,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
  },
  "pushed_ja": {
   "tag": "Report",
-  "text": "Changes committed and pushed.",
+  "text": "変更をコミットし、プッシュしました。",
   "env": [
    0.01,
    0.27,
@@ -794,7 +799,8 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0,
    0.0
   ],
-  "seconds": 2.779
+  "seconds": 2.779,
+  "en": "Changes committed and pushed."
  },
  "not_heard": {
   "tag": "Negative",
@@ -900,7 +906,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
  },
  "not_heard_ja": {
   "tag": "Negative",
-  "text": "Input not recognized. Please repeat.",
+  "text": "入力を認識できません。もう一度お願いします。",
   "env": [
    0.01,
    0.04,
@@ -1021,11 +1027,12 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0,
    0.0
   ],
-  "seconds": 3.918
+  "seconds": 3.918,
+  "en": "Input not recognized. Please say it again."
  },
  "cue_search": {
   "tag": "Notice",
-  "text": "Searching...",
+  "text": "Searching.",
   "env": [
    0.02,
    0.24,
@@ -1053,7 +1060,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
  },
  "cue_search_ja": {
   "tag": "Notice",
-  "text": "Searching...",
+  "text": "検索中。",
   "env": [
    0.02,
    0.15,
@@ -1088,11 +1095,12 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0,
    0.0
   ],
-  "seconds": 1.036
+  "seconds": 1.036,
+  "en": "Searching."
  },
  "cue_analysis": {
   "tag": "Notice",
-  "text": "Analyzing...",
+  "text": "Analyzing.",
   "env": [
    0.16,
    0.9,
@@ -1123,7 +1131,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
  },
  "cue_analysis_ja": {
   "tag": "Notice",
-  "text": "Analyzing...",
+  "text": "解析中。",
   "env": [
    0.04,
    0.21,
@@ -1158,7 +1166,8 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.0,
    0.0
   ],
-  "seconds": 1.056
+  "seconds": 1.056,
+  "en": "Analyzing."
  },
  "cue_accel": {
   "tag": "Notice",
@@ -1273,7 +1282,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
  },
  "cue_accel_ja": {
   "tag": "Notice",
-  "text": "Accelerating processing. Evaluating optimal solution.",
+  "text": "思考加速を実行。最適解を演算します。",
   "env": [
    0.01,
    0.08,
@@ -1384,6 +1393,7 @@ export const PERSONA_CLIPS: Record<string, Clip> = {
    0.01,
    0.0
   ],
-  "seconds": 3.589
+  "seconds": 3.589,
+  "en": "Thought Acceleration engaged. Calculating the optimal solution."
  }
 }

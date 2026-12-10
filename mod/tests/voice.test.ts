@@ -9,6 +9,7 @@ import { playerArgv } from '../hooks/player'
 import {
   LAUNCHER_TAGS,
   TAGS,
+  addressEn,
   addressJa,
   clean,
   fallback,
@@ -16,6 +17,7 @@ import {
   parseLauncher,
   spokenEn,
   spokenJa,
+  subtitleOf,
   stripAddress,
   toTag,
 } from '../hooks/summary'
@@ -123,7 +125,8 @@ test('the player command per OS', async () => {
   const w = playerArgv(wav, true)
   expect(w.argv[0]).toBe('powershell.exe')
   expect(w.input).toBe(wav + String.fromCharCode(10))
-  expect(playerArgv('/x/a.wav', false, true).argv).toEqual(['afplay', '/x/a.wav'])
+  expect(w.argv.at(-1)).toContain("WriteLine('go')")
+  expect(playerArgv('/x/a.wav', false, true).argv).toEqual(['sh', '-c', 'echo go; exec afplay "$1"', 'raphael-play', '/x/a.wav'])
   expect(playerArgv('/x/a.wav', false).argv.at(-1)).toBe('/x/a.wav')
 })
 
@@ -140,4 +143,16 @@ test('work cues: kind per tool, caption every 2 s at most, voice every 6 s at mo
   expect(nextCue(st, 'analysis', CAPTION_GAP_MS, true)).toEqual({ show: true, speak: false })
   expect(nextCue(st, 'analysis', VOICE_GAP_MS, true)).toEqual({ show: true, speak: true })
   expect(nextCue(st, 'analysis', VOICE_GAP_MS, false)).toEqual({ show: true, speak: false })
+})
+
+test('subtitle is the line heard, without the prefix the tag already shows', () => {
+  expect(subtitleOf('報告。ビルド成功です、先生。')).toBe('ビルド成功です、先生。')
+  expect(subtitleOf('Report. All checks passed.')).toBe('All checks passed.')
+  expect(subtitleOf('Understood.')).toBe('Understood.')
+})
+
+test('a Japanese line addressing the owner gets the same address in its English subtitle', () => {
+  expect(addressEn('Build passed.', '陛下')).toBe('Build passed, Your Majesty.')
+  expect(addressEn('Build passed.', '先生')).toBe('Build passed, Sensei.')
+  expect(addressEn('Build passed.', null)).toBe('Build passed.')
 })

@@ -5,28 +5,39 @@ import type { EngineInterface } from 'claude-code'
 export function playerArgv(wav: string, windows: boolean, mac = false): { argv: string[]; input?: string } {
   if (windows) {
     return {
-      argv: ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', '$p=[Console]::In.ReadLine();(New-Object Media.SoundPlayer $p).PlaySync()'],
+      // Loads the clip first, then prints `go` the moment playback begins, so the pulse and the
+      // subtitle start with the sound rather than after a guessed powershell start-up.
+      argv: [
+        'powershell.exe',
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        "$p=[Console]::In.ReadLine();$s=New-Object Media.SoundPlayer $p;$s.Load();[Console]::Out.WriteLine('go');[Console]::Out.Flush();$s.PlaySync()",
+      ],
       input: wav + '\n',
     }
   }
-  if (mac) return { argv: ['afplay', wav] }
-  return { argv: ['sh', '-c', 'paplay "$1" 2>/dev/null || aplay -q "$1"', 'raphael-play', wav] }
+  if (mac) return { argv: ['sh', '-c', 'echo go; exec afplay "$1"', 'raphael-play', wav] }
+  return { argv: ['sh', '-c', 'echo go; paplay "$1" 2>/dev/null || aplay -q "$1"', 'raphael-play', wav] }
 }
 
-/** One playing clip; `stop()` cuts it off (a new prompt while Raphael speaks). */
-export type Playing = { done: Promise<void>; stop: () => void }
+/** One playing clip: `started` when the sound begins (the player's `go`, or its end), `stop()` cuts it off. */
+export type Playing = { started: Promise<void>; done: Promise<void>; stop: () => void }
 
 export function play($: EngineInterface, wav: string, windows: boolean): Playing {
   const { argv, input } = playerArgv(wav, windows)
   const child = $.process.spawn(input === undefined ? { argv } : { argv, input })
+  let begin = () => {}
+  const started = new Promise<void>(r => (begin = r))
   const done = (async () => {
     try {
-      for await (const _ of child) {
-        // the player prints nothing worth keeping
+      for await (const chunk of child) {
+        if (chunk.stream === 'stdout' && chunk.text.includes('go')) begin()
       }
     } catch {
       // stopped or failed: either way the clip is over
     }
+    begin()
   })()
-  return { done, stop: () => void child.return(undefined as never).catch(() => {}) }
+  return { started, done, stop: () => void child.return(undefined as never).catch(() => {}) }
 }

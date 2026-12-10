@@ -26,3 +26,4 @@
 | [ADR-016](decisions/ADR-016-warm-bridge-inside-the-mod.md) | 2026-12-09 | A warm voice bridge that ships inside the mod | built 349162b | |
 | [ADR-017](decisions/ADR-017-official-name-raphael.md) | 2026-12-09 | The official English name is RAPHAEL | accepted | |
 | [ADR-018](decisions/ADR-018-voice-follows-persona.md) | 2026-12-10 | Voice follows the persona; launcher lines as a switchable pack | built f5ea9c1 | |
+| [ADR-019](decisions/ADR-019-english-subtitles-timed-by-player.md) | 2026-12-10 | Subtitles are the English of the line heard, timed by the player | built | |

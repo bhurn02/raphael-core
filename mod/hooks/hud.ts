@@ -4,6 +4,7 @@
 
 import type { ScenePalette } from './look'
 import type { CoreMode } from './scene'
+import { GLYPHS } from './glyphs'
 import { fit, measure, textSvg } from './text'
 
 export type Caption = { tag: string; text: string }
@@ -30,6 +31,28 @@ function bracket(open: boolean, x: number, base: number, size: number, color: st
       : `M${(x + dx).toFixed(1)} ${top.toFixed(1)}L${(x + dx + w * 0.55).toFixed(1)} ${(top + h / 2).toFixed(1)}L${(x + dx).toFixed(1)} ${(top + h).toFixed(1)}`
   const d = one(0) + one(w * 0.42)
   return [`<path d="${d}" fill="none" stroke="${color}" stroke-width="${(size * 0.08).toFixed(1)}" stroke-linejoin="miter"/>`, w + size * 0.12]
+}
+
+const xml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/** True when every character has an outline in the launcher face. */
+const drawable = (t: string) => [...t].every(ch => GLYPHS.medium.adv[ch] !== undefined)
+
+/**
+ * One subtitle line. Latin text is drawn as outlines in the launcher face; text the face
+ * lacks (Japanese, should any reach it) falls back to an SVG text element in the system's Japanese UI font,
+ * since an outline set for every kanji would not fit the mod. Cut with an ellipsis to `max`.
+ */
+function line(t: string, x: number, y: number, size: number, max: number, fill: string): string {
+  if (drawable(t)) return textSvg('medium', fit('medium', t, size, max), x, y, size, fill)
+  const width = (s: string) => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e7f ? size : size * 0.55), 0)
+  let cut = t
+  while (cut.length > 0 && width(cut) > max) cut = cut.slice(0, -1)
+  if (cut !== t) cut = cut.slice(0, -1) + '…'
+  return (
+    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" fill="${fill}" ` +
+    `font-family="'Yu Gothic UI','Yu Gothic','Meiryo','Hiragino Sans','Noto Sans CJK JP',sans-serif" font-weight="500">${xml(cut)}</text>`
+  )
 }
 
 export function hudSvg(P: ScenePalette, s: HudState): string {
@@ -70,8 +93,7 @@ export function hudSvg(P: ScenePalette, s: HudState): string {
     const [c, cw] = bracket(false, x, mid + 7, 20, P.hot)
     body += c
     x += cw + 12
-    const text = fit('medium', s.sub.text, 21, right - 16 - x)
-    body += textSvg('medium', text, x, mid + 7, 21, '#FFFDF6')
+    body += line(s.sub.text, x, mid + 7, 21, right - 16 - x, '#FFFDF6')
   }
 
   const css =

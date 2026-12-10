@@ -11,20 +11,22 @@ import { resolvePaths, type Paths } from './paths'
 import { play, type Playing } from './player'
 import { sceneSvg } from './scene'
 import { DEFAULTS, STORE_KEY, USAGE, coerce, describe, parseArgs } from './settings'
-import { ADDRESS_WORD, addressJa, fallback, summarize, type Line } from './summary'
+import { ADDRESS_WORD, addressEn, addressJa, fallback, subtitleOf, summarize, type Line } from './summary'
 
 export const SCENE = 'raphael-core'
 
 const mode = atom({ plugin: 'raphael-core', key: 'mode' } as const, 'standby' as CoreMode, { shape: 'mode-1' })
-const sub = atom({ plugin: 'raphael-core', key: 'sub' } as const, null as Caption | null, { shape: 'sub-1' })
+const sub = atom({ plugin: 'raphael-core', key: 'sub' } as const, null as Caption | null, { shape: 'sub-2' })
 const speech = atom({ plugin: 'raphael-core', key: 'speech' } as const, null as Speech | null, { shape: 'speech-1' })
 const project = atom({ plugin: 'raphael-core', key: 'project' } as const, 'claude', { shape: 'project-1' })
 const attention = atom({ plugin: 'raphael-core', key: 'attention' } as const, false, { shape: 'attention-1' })
 const settings = atom({ plugin: 'raphael-core', key: 'settings' } as const, DEFAULTS as Settings, { shape: 'settings-1' })
 const configOpen = atom({ plugin: 'raphael-core', key: 'configOpen' } as const, false, { shape: 'config-open-1' })
 
-/** The player starts about this long after it is asked (powershell start-up). */
-const PLAYER_LAG_MS = 350
+/** From the player's `go` to sound out of the speakers (device buffer). */
+const OUTPUT_LAG_MS = 60
+/** The longest wait for a player's `go` before the pulse starts anyway. */
+const START_WAIT_MS = 3000
 
 /** Seconds since this load, so the rings keep their phase across redraws. */
 const t0 = performance.now()
@@ -84,9 +86,13 @@ async function say($: EngineInterface, wav: string, env: number[], caption: Capt
     return
   }
   const p = paths ?? (paths = await resolvePaths($, (await read($, settings)).lemo))
-  await setState($, 'speaking', caption, { env, delayMs: PLAYER_LAG_MS })
-  playing = play($, wav, p.windows)
-  settle($, PLAYER_LAG_MS + (env.length / 30) * 1000 + 250, back)
+  // Pulse and subtitle start when the sound does (the player says so), not on a guess.
+  const mine = play($, wav, p.windows)
+  playing = mine
+  await Promise.race([mine.started, $.clock.sleep(START_WAIT_MS)])
+  if (playing !== mine) return
+  await setState($, 'speaking', caption, { env, delayMs: OUTPUT_LAG_MS })
+  settle($, OUTPUT_LAG_MS + (env.length / 30) * 1000 + 250, back)
 }
 
 async function sayClip($: EngineInterface, pick: Pick, back: CoreMode = 'standby') {
@@ -95,12 +101,17 @@ async function sayClip($: EngineInterface, pick: Pick, back: CoreMode = 'standby
   const base = pick.id.replace(/_ja(_emperor)?$/, '')
   if (pick.id !== base && ADDRESSING.has(base)) addressed = turn
   const wav = `${root}${sep}assets${sep}voice${sep}${pick.dir}${sep}${pick.id}.wav`
-  await say($, wav, pick.clip.env, { tag: pick.clip.tag, text: pick.clip.text }, back)
+  await say($, wav, pick.clip.env, clipCaption(pick), back)
+}
+
+/** A clip's subtitle: English, the line heard or a Japanese take's translation. */
+function clipCaption(pick: Pick): Caption {
+  return { tag: pick.clip.tag, text: pick.clip.en ?? pick.clip.text }
 }
 
 /** The send line's caption: the clip's own, else the pack's acknowledgment (ADR-018: 《Understood》). */
 function ackCaption(pick: Pick | null, pack: Settings['pack']): Caption {
-  if (pick) return { tag: pick.clip.tag, text: pick.clip.text }
+  if (pick) return clipCaption(pick)
   return pack === 'persona' ? { tag: 'Understood', text: 'Understood.' } : { tag: 'Answer', text: 'Affirmative.' }
 }
 
@@ -119,7 +130,7 @@ async function workCue($: EngineInterface, tool: string) {
     return
   }
   const text = { search: 'Searching...', analysis: 'Analyzing...', accel: 'Accelerating processing.' }[kind]
-  await update($, sub, () => (pick ? { tag: pick.clip.tag, text: pick.clip.text } : { tag: 'Notice', text }))
+  await update($, sub, () => (pick ? clipCaption(pick) : { tag: 'Notice', text }))
 }
 
 /** One warning per session when the voice cannot be made (PRD 6.4). */
@@ -145,10 +156,12 @@ async function speakReply($: EngineInterface, reply: string, mine: number) {
     line = fallback(reply)
   }
   if (mine !== turn) return
-  const caption = { tag: line.tag, text: line.subtitle }
   // The owner is addressed once per turn: the send line usually already did.
   const word = addressed === mine ? null : ADDRESS_WORD[address]
   const ja = sensei && line.ja ? addressJa(line.ja, word) : null
+  // The subtitle is the line Raphael says (or would say, voice off), not a separate caption.
+  // The subtitle is English, timed with the voice: the line said, or for Japanese its translation.
+  const caption: Caption = { tag: line.tag, text: subtitleOf(ja ? addressEn(line.say, word) : line.say) }
   if (!voice) {
     await say($, '', [], caption)
     return

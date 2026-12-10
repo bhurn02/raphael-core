@@ -26,8 +26,35 @@ export const PREFIX: Record<Tag, { en: string; ja: string }> = {
   Warning: { en: 'Warning.', ja: '警告。' },
 }
 
+/**
+ * The subtitle for a spoken line (owner, 2026-12-10): the words heard, without the leading
+ * prefix, which the 《Tag》 already shows. A line that is only its prefix keeps it.
+ */
+export function subtitleOf(spoken: string): string {
+  const t = spoken.trim()
+  for (const { en, ja } of Object.values(PREFIX)) {
+    for (const k of [ja, en]) {
+      if (t.startsWith(k)) {
+        const rest = t.slice(k.length).trim()
+        return rest || t
+      }
+    }
+  }
+  return t
+}
+
 /** What the Japanese voice calls the owner. */
 export const ADDRESS_WORD: Record<Address, string> = { sensei: '先生', emperor: '陛下' }
+
+/** The same address in the English subtitle. */
+export const ADDRESS_EN: Record<string, string> = { 先生: 'Sensei', 陛下: 'Your Majesty' }
+
+/** The English subtitle of a line that addresses the owner: `Done.` becomes `Done, Sensei.` */
+export function addressEn(text: string, word: string | null): string {
+  const en = word ? ADDRESS_EN[word] : undefined
+  if (!en || !text) return text
+  return text.replace(/[.。]?$/, `, ${en}.`)
+}
 
 /**
  * subtitle: the caption (detail); say: the English spoken line; ja: the Japanese
@@ -42,7 +69,7 @@ export const SYSTEM =
   'Answer with JSON only: {"tag": one of "Notice", "Answer", "Affirmative", "Negative", "Understood", "Report", "Warning"; ' +
   '"caption": English, the technical detail, at most 20 words, digits allowed, no code, no file paths, no markdown; ' +
   '"say": English, the short semantic summary to speak, at most 10 words, small numbers written as words, no prefix word; ' +
-  '"ja": the same summary in natural spoken Japanese, at most 30 characters, no prefix word, never addressing the user (no 先生, no 陛下)}. ' +
+  '"ja": "say" translated into natural spoken Japanese, the same meaning with nothing added or left out, since "say" is shown as its subtitle; at most 30 characters, no prefix word, never addressing the user (no 先生, no 陛下)}. ' +
   'Tags: Notice for unprompted updates and background completion; Answer for answering a question or presenting results; ' +
   'Affirmative for confirming a condition is true; Negative for a failed check, a missing file or a request that cannot be done; ' +
   'Understood for accepting a task before work begins; Report for a summary of finished multi-step work, commits or cleanups; ' +

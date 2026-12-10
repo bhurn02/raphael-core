@@ -31,7 +31,7 @@ Seven tags. The caption shows `《Tag》 line`; the spoken line starts with the 
 
 Each reply line has two forms:
 
-- **Caption** (HUD, English): the technical detail, up to 20 words, digits allowed. Example: `《Report》 Build succeeded: 20 of 20 tests passed.`
+- **Subtitle** (HUD, English, ADR-019): the line heard, in English, shown when the sound starts: the English spoken line, or the translation of the Japanese one, address included, without the prefix (the `《Tag》` shows it). Example: `《Report》 Validation complete. All checks passed, Sensei.` Haiku's `caption` field (technical detail) is kept in the JSON but not shown.
 - **Spoken line:** the prefix plus the semantic summary, up to 10 words after the prefix in English, up to 30 characters in Japanese. Example: `Report. All checks passed.` or `報告。検証完了、全テスト正常です、先生。`
 
 Address: with Call me Sensei on, the voice is Japanese and addresses the owner; with it off, the voice is English and neutral (no "Master").
