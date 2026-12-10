@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-10 13:02:59
+**Updated:** 2026-12-10 13:13:53
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -37,7 +37,8 @@
 - [x] Spec, ADR-018 and plan tasks 4A.1 to 4A.5 written; launcher pack saved ([log](log/2026-12.md))
 
 - [x] 4A.4 bridge swaps kanji prefixes for hiragana before misaki ([log](log/2026-12.md)); its unittests still to add
-- [ ] 4A.1, 4A.2, 4A.3, 4A.5 code; auto mode often gives no verdict on edits under `mod/`
+- [x] 4A.3 persona tags, caption and spoken split, prefix added by the mod ([log](log/2026-12.md))
+- [ ] 4A.1, 4A.2, 4A.5 code; auto mode still gives no verdict on some edits (larger or Japanese-heavy ones)
 
 ## Then: Phase 5, Terminal
 

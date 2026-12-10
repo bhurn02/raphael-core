@@ -10,7 +10,7 @@ import { resolvePaths, type Paths } from './paths'
 import { play, type Playing } from './player'
 import { sceneSvg } from './scene'
 import { DEFAULTS, STORE_KEY, USAGE, coerce, describe, parseArgs } from './settings'
-import { summarize, type Line } from './summary'
+import { fallback, summarize, type Line } from './summary'
 
 export const SCENE = 'raphael-core'
 
@@ -110,7 +110,7 @@ async function speakReply($: EngineInterface, reply: string, mine: number) {
   try {
     line = await summarize($, reply)
   } catch {
-    line = { tag: 'Answer', subtitle: 'Done.', ja: null }
+    line = fallback(reply)
   }
   if (mine !== turn) return
   const caption = { tag: line.tag, text: line.subtitle }
@@ -121,7 +121,7 @@ async function speakReply($: EngineInterface, reply: string, mine: number) {
   }
   try {
     bridge ??= { p: paths ?? (paths = await resolvePaths($, lemo)) }
-    const r = await renderLine($, bridge, ja ? line.ja! : line.subtitle, ja ? 'jf_alpha' : 'af_heart')
+    const r = await renderLine($, bridge, ja ? line.ja! : line.say, ja ? 'jf_alpha' : 'af_heart')
     if (mine !== turn) return
     await update($, attention, () => false)
     await say($, r.wav, r.env, caption)
