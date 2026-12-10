@@ -83,8 +83,8 @@
 
 ## Open items
 
-- Owner to answer (asked 2026-12-10, explained in plain English, no kanji): boot subtitle mismatch in Japanese mode is OK?; keep prefixes ze and ryoukai?; push line per persona file with 反映 spelled as はんえい?; setting for no address in Japanese (4B.5)?
-- Background load: two bridges ran at once (about 1 GB with the Japanese helpers), 30 min idle exit, 50 ms poll; fix offered: one shared bridge, shorter idle, slower idle poll ([log](log/2026-12.md))
+- **FIRST FIX next session (owner):** the voice engines keep running after Claude or raphael-core is closed, until 30 min idle. Make them stop when the app closes or the mod is turned off (session end hook, parent-process check in the bridge), run only one at a time, idle out sooner and poll slower when idle. Measured: two bridges, about 1 GB ([log](log/2026-12.md))
+- Owner answers 2026-12-10 (ADR-020, queued): Tier setting Great Sage or Raphael sets palette and voice (boot per tier); send word Great Sage "Affirmative", Raphael ryoukai (confirm reading); push line stays ours; add address `none` (4B.5, yes). Explain in plain English, no kanji: the owner does not read kanji
 
 - Mic toggle not visible to mods, so LISTENING is dormant (BL-VOICE-003)
 - Work laptop: TypeScript not installed (`.venv-ja` built 2026-12-10) ([log](log/2026-12.md))
