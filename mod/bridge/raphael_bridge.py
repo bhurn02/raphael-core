@@ -67,6 +67,23 @@ def is_japanese(voice: str) -> bool:
     return voice.startswith(JA_VOICES)
 
 
+# Persona status prefixes (RAPHAEL_PERSONA.md section 2) and their on'yomi in hiragana.
+# A bare kanji prefix can be misread (告 as つげ), so it reaches misaki as hiragana.
+JA_PREFIXES = {
+    '告': 'こく', '解': 'かい', '是': 'ぜ', '肯定': 'こうてい', '否': 'ひ',
+    '了解': 'りょうかい', '了': 'りょう', '報告': 'ほうこく', '警告': 'けいこく',
+}
+
+
+def speakable_ja(text: str) -> str:
+    """Swaps a leading persona prefix (kanji then 。) for its hiragana; the 。 pause stays."""
+    t = text.lstrip()
+    for kanji in sorted(JA_PREFIXES, key=len, reverse=True):
+        if t.startswith(kanji + '。'):
+            return JA_PREFIXES[kanji] + t[len(kanji):]
+    return t
+
+
 class Phonemizer:
     """The ja_phonemes.py helper, started once and kept for every Japanese line."""
 
@@ -102,7 +119,7 @@ class Voice:
         if is_japanese(voice):
             if self.ja is None:
                 raise RuntimeError('Japanese voice needs --ja-python')
-            a, sr = self.kokoro.create(self.ja(text), voice=voice, speed=1.0, is_phonemes=True)
+            a, sr = self.kokoro.create(self.ja(speakable_ja(text)), voice=voice, speed=1.0, is_phonemes=True)
         else:
             a, sr = self.kokoro.create(text, voice=voice, speed=1.0, lang='en-us')
         a = level(trim(np.asarray(a, dtype=np.float32), sr))
