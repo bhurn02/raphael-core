@@ -1,6 +1,10 @@
 {
   "name": "raphael-core",
-  "version": "0.1.0",
-  "description": "Raphael Voice Core inside Claude: theme, animated core and spoken replies (Phase 1 spike)",
+  "version": "1.0.0",
+  "description": "Raphael, the Wisdom King, inside Claude: animated voice core, spoken one-line reports and English subtitles",
+  "author": {
+    "name": "bhurn02"
+  },
+  "homepage": "https://github.com/bhurn02/raphael-core",
   "types": "./types/index.d.ts"
 }

@@ -1,0 +1,14 @@
+{
+  "name": "raphael-core",
+  "owner": {
+    "name": "bhurn02"
+  },
+  "description": "Raphael Core: a fan-made Tensura voice core mod for the Claude desktop app, voiced locally by Kokoro",
+  "plugins": [
+    {
+      "name": "raphael-core",
+      "source": "./mod",
+      "description": "Raphael, the Wisdom King, inside Claude: an animated voice core that reads while Claude works and speaks a one-line report when the reply lands"
+    }
+  ]
+}

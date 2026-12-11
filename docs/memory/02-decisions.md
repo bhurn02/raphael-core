@@ -29,4 +29,5 @@
 | [ADR-019](decisions/ADR-019-english-subtitles-timed-by-player.md) | 2026-12-10 | Subtitles are the English of the line heard, timed by the player | built 978c942 | |
 | [ADR-020](decisions/ADR-020-tier-option.md) | 2026-12-10 | Skill Tier setting (Great Sage or Raphael) replaces Palette, sets colors and voice lines | built 81094f6 | Phase 4B |
 | [ADR-021](decisions/ADR-021-bridge-lives-with-its-sessions.md) | 2026-12-10 | The voice bridge lives only while a session uses it; one per queue | built d1fcaa1 | |
-| [ADR-022](decisions/ADR-022-setup-script-and-install-path.md) | 2026-12-11 | One-command voice engine setup; env var install now, marketplace after Phase 5 | built 9bd787d | marketplace: BL-REL-002 |
+| [ADR-022](decisions/ADR-022-setup-script-and-install-path.md) | 2026-12-11 | One-command voice engine setup; env var install now, marketplace after Phase 5 | built 9bd787d | marketplace part: ADR-023 |
+| [ADR-023](decisions/ADR-023-marketplace-launch-and-raphael-setup.md) | 2026-12-11 | Marketplace install now, voice engine through `/raphael setup`, `setup.sh` for macOS and Linux | accepted | done |

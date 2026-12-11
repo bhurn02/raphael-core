@@ -11,6 +11,7 @@ import { resolvePaths, type Paths } from './paths'
 import { play, type Playing } from './player'
 import { sceneSvg } from './scene'
 import { ADDRESS_LABEL, DEFAULTS, STORE_KEY, USAGE, coerce, describe, paletteOf, parseArgs } from './settings'
+import { runSetup } from './setup'
 import { ADDRESS_WORD, addressJa, fallback, subtitleOf, summarize, type Line } from './summary'
 
 export const SCENE = 'raphael-core'
@@ -57,6 +58,40 @@ let addressed = -1
 /** The current turn's work cue (spec section 6). */
 let cue: CueState = NO_CUE
 let warned = false
+/** True while /raphael setup runs, so a second one waits for it. */
+let settingUp = false
+
+/**
+ * /raphael setup: the shipped script installs the Kokoro engine, steps shown as toasts; once it
+ * ends the bridge starts at once, so replies speak without a restart.
+ */
+async function startSetup($: EngineInterface): Promise<string> {
+  if (settingUp) return 'Raphael setup is already running.'
+  settingUp = true
+  const { lemo } = await read($, settings)
+  void (async () => {
+    try {
+      const r = await runSetup($, lemo, step => {
+        if (step !== 'Done') $.ui.toast(`Raphael setup: ${step}`)
+      })
+      if (!r.ok) {
+        $.ui.toast(`Raphael setup stopped: ${r.reason}`)
+        return
+      }
+      paths = await resolvePaths($, lemo)
+      bridge = { p: paths }
+      warned = false
+      const up = await ensureBridge($, bridge)
+      await update($, attention, () => !up)
+      $.ui.toast(up ? 'Raphael: voice engine ready. Replies are spoken from now on.' : 'Raphael: setup finished, but the voice engine did not start.')
+    } catch (err) {
+      $.ui.toast(`Raphael setup stopped: ${err instanceof Error ? err.message : String(err)}`)
+    } finally {
+      settingUp = false
+    }
+  })()
+  return 'Raphael setup started: the Lemo-Opuscar core and the Kokoro voice engine (about 350 MB). Steps show as toasts; it takes a few minutes.'
+}
 
 export async function setLook($: EngineInterface): Promise<string> {
   const { theme, problems } = themeColors(paletteOf(await read($, settings)))
@@ -305,7 +340,7 @@ export const register: Register = on => {
     await $.command.register({
       name: 'raphael',
       description: 'Raphael settings: voice, Call me Sensei, address, motion, Skill Tier, core side, voice pack, work cues, voice folder',
-      argumentHint: 'voice|sensei|motion|cues on|off, address sensei|emperor|none, tier great-sage|raphael, side right|left, pack persona|launcher, path <folder>|auto',
+      argumentHint: 'setup, voice|sensei|motion|cues on|off, address sensei|emperor|none, tier great-sage|raphael, side right|left, pack persona|launcher, path <folder>|auto',
     })
     await $.command.register({
       name: 'raphael-spike',
@@ -327,7 +362,7 @@ export const register: Register = on => {
         if (pick && e.surface !== 'terminal' && (await claimBoot($))) await sayClip($, pick)
         paths ??= await resolvePaths($, lemo)
         bridge ??= { p: paths }
-        if (!(await ensureBridge($, bridge))) await warn($, 'voice bridge not found')
+        if (!(await ensureBridge($, bridge))) await warn($, 'voice engine not installed (type /raphael setup)')
       } catch (err) {
         await warn($, err instanceof Error ? err.message : String(err))
       }
@@ -387,6 +422,7 @@ export const register: Register = on => {
       await openConfig($, true)
       return { text: describe(await read($, settings)) }
     }
+    if (args.toLowerCase() === 'setup') return { text: await startSetup($) }
     const r = parseArgs(args)
     if ('error' in r) return { text: r.error === USAGE ? USAGE : `${r.error}. ${USAGE}` }
     return { text: describe(await applySettings($, r.patch)) }

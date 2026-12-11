@@ -50,7 +50,7 @@ const ON = new Set(['on', 'yes', 'true', '1'])
 const OFF = new Set(['off', 'no', 'false', '0'])
 
 export const USAGE =
-  'Usage: /raphael [voice on|off] [sensei on|off] [address sensei|emperor|none] [motion on|off] [tier great-sage|raphael] ' +
+  'Usage: /raphael [setup] [voice on|off] [sensei on|off] [address sensei|emperor|none] [motion on|off] [tier great-sage|raphael] ' +
   '[side right|left] [pack persona|launcher] [cues on|off] [path <lemo-opuscar folder>|auto]'
 
 /** Applies one `/raphael` argument line; returns the patch, or the reason it is not one. */

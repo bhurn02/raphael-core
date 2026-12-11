@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-11 16:00:00
+**Updated:** 2026-12-11 17:30:00
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -54,6 +54,7 @@
 
 - [x] `setup.ps1` and README one-line setup with clips-only note (2026-12-11, [log](log/2026-12.md)); fresh folder from empty to 16 tests passing, re-run skips all; marketplace waits for BL-REL-002 after Phase 5
 - [x] Setup: dependencies automatic (Lemo-Opuscar `core/` sparse clone, mod registered), Kokoro asked as optional; README setup is clone, script, restart; Raphael's toolkit added (2026-12-11, ADR-022 amendment, [log](log/2026-12.md))
+- [x] Marketplace install (ADR-023, 2026-12-11, [log](log/2026-12.md)): `marketplace.json`, plugin 1.0.0, `/raphael setup`, `setup.sh` for macOS and Linux, README install like Lemo-Opuscar's; gate passes; open: owner runs `/raphael setup` in the app, a clean-machine marketplace install, a real macOS or Linux run
 - [x] Mod loads in every session on the work laptop: `CLAUDE_CODE_PLUGIN_DIRS` set 2026-12-11, app restarted, one bridge; dev link removed from the session that had both
 
 ## Next: Phase 5, Terminal

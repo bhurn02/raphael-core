@@ -13,7 +13,7 @@
 
 ## 2. Data Access & Security
 
-1. No network calls except the `$.model` summary call. No cloud TTS.
+1. No network calls except the `$.model` summary call. No cloud TTS. The setup script downloads only when the owner types `/raphael setup` (ADR-023), never on load or on its own.
 2. No personal data stored beyond settings in `$.store`.
 3. Machine paths (venvs, model) are settings, never hard-coded in shipped code.
 

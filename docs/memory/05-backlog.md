@@ -15,4 +15,4 @@
 | BL-UI-001 | Editor (VS Code) surface beyond the terminal row | Red | PRD section 4 non-goals |
 | BL-UI-002 | Flightdeck-style session HUD (model, effort, context, usage, permission gate, session log) restyled in Raphael colors beside the Voice Core; parked 2026-12-09 until the core is seen | Yellow | owner, 2026-12-09 (Flightdeck screenshot) |
 | BL-REL-001 | Public release decision and launch | Red | PRD section 8 |
-| BL-REL-002 | Marketplace install: `.claude-plugin/marketplace.json`, README install line, public or private repo choice, secrets scan | Yellow | owner, 2026-12-11; ADR-022, after Phase 5 |
+| BL-REL-002 | Marketplace install | Done | built 2026-12-11 (ADR-023); open: a clean-machine install and a macOS or Linux run |
