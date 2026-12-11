@@ -1,6 +1,6 @@
 # ADR-022: One-command setup for the voice engine; install by env var now, marketplace later
 
-**Date:** 2026-12-11 10:30:00 · **Status:** queued · **Target:** next session (before Phase 5)
+**Date:** 2026-12-11 10:30:00 · **Status:** built 9bd787d (setup script and README) · **Target:** done 2026-12-11; marketplace part waits for BL-REL-002
 
 - **Context:** Owner asked why the voice is not all in the repo. The fixed lines are: every clip is a WAV in `mod/assets/voice/` (6.5 MB), so any install hears them. Reply summaries are rendered live by Kokoro, which needs `kokoro-v1.0.onnx` (325 MB, over GitHub's 100 MB file limit), `voices-v1.0.bin` (28 MB) and two Python venvs (`.venv`, `.venv-ja`, the latter 656 MB). A venv only works on the machine that built it (compiled packages, absolute paths), so it cannot be committed. Today each machine follows the README Setup by hand. The mod loads in every session through `CLAUDE_CODE_PLUGIN_DIRS` (set on the work laptop 2026-12-11); the repo has no `.claude-plugin/marketplace.json`, so `/plugin install` cannot find it.
 - **Decision:**

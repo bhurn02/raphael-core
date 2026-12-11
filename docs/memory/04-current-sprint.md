@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-11 10:30:00
+**Updated:** 2026-12-11 14:20:00
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -52,7 +52,7 @@
 
 ## Next: ADR-022, setup and install
 
-- [ ] `setup.ps1` (venvs, pinned packages, model and voices download with a size or hash check, unittest smoke run), README one-line setup and clips-only note; marketplace waits for BL-REL-002 after Phase 5
+- [x] `setup.ps1` and README one-line setup with clips-only note (2026-12-11, [log](log/2026-12.md)); fresh folder from empty to 16 tests passing, re-run skips all; marketplace waits for BL-REL-002 after Phase 5
 - [x] Mod loads in every session on the work laptop: `CLAUDE_CODE_PLUGIN_DIRS` set 2026-12-11, app restarted, one bridge; dev link removed from the session that had both
 
 ## Next: Phase 5, Terminal
