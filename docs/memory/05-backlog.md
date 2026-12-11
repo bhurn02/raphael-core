@@ -1,6 +1,6 @@
 # Raphael Core Backlog (Future Phases)
 
-**Updated:** 2026-12-09 22:23:50
+**Updated:** 2026-12-11 10:30:00
 **Priority flags:** Green = Core · Yellow = Post-Core · Red = Nice-to-Have
 
 ---
@@ -15,3 +15,4 @@
 | BL-UI-001 | Editor (VS Code) surface beyond the terminal row | Red | PRD section 4 non-goals |
 | BL-UI-002 | Flightdeck-style session HUD (model, effort, context, usage, permission gate, session log) restyled in Raphael colors beside the Voice Core; parked 2026-12-09 until the core is seen | Yellow | owner, 2026-12-09 (Flightdeck screenshot) |
 | BL-REL-001 | Public release decision and launch | Red | PRD section 8 |
+| BL-REL-002 | Marketplace install: `.claude-plugin/marketplace.json`, README install line, public or private repo choice, secrets scan | Yellow | owner, 2026-12-11; ADR-022, after Phase 5 |

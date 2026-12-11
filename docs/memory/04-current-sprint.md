@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-10 18:40:00
+**Updated:** 2026-12-11 10:30:00
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -49,6 +49,11 @@
 - [x] 4A.2 persona clips rendered and Whisper-checked, 先生 and 陛下 takes ([log](log/2026-12.md)); owner ear check open
 - [x] 4A.5 work cues on `tool.call` during READING, throttled, `cues` setting ([log](log/2026-12.md)); seen live once the mod reloads
 - [x] Owner ear check of the persona clips passed (2026-12-10); usage-limit warning still waits for a readable usage value (spec section 6)
+
+## Next: ADR-022, setup and install
+
+- [ ] `setup.ps1` (venvs, pinned packages, model and voices download with a size or hash check, unittest smoke run), README one-line setup and clips-only note; marketplace waits for BL-REL-002 after Phase 5
+- [x] Mod loads in every session on the work laptop: `CLAUDE_CODE_PLUGIN_DIRS` set 2026-12-11, app restarted, one bridge; dev link removed from the session that had both
 
 ## Next: Phase 5, Terminal
 
