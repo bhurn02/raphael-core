@@ -1,6 +1,6 @@
 # 00 Memory Index (always loaded)
 
-**Updated:** 2026-12-11 15:30:00
+**Updated:** 2026-12-11 16:00:00
 **How it works:** like a skill. This file and `03-rules.md` load every session through `CLAUDE.md`. The index files below hold one line per item; detail files open only when the task touches them.
 
 ## Files
@@ -19,7 +19,7 @@
 
 - **Active:** Phase 4B round 2 built (tier, Master, address none, cue endings, result clips); owner ear check passed 2026-12-10 (all clips); 4B.4 waits on a usage value; Phase 4A Persona built (spec `docs/raphael-core/specs/voice-persona.md`), ear check passed; Phase 4 in-app check passed 2026-12-11 (teal, left, motion off); next Phase 5 Terminal in `docs/raphael-core/02-delivery-plan.md`; layout source is the Voice core artboard (ADR-006), on-screen text per PRD 6.4
 - **Queued decisions:** none
-- **Done 2026-12-11:** ADR-022 built: `setup.ps1` (venvs, pinned packages, Kokoro files with SHA-256 check, bridge tests) and README one-command setup; tested on a fresh folder; built 9bd787d. README hero animated WebP checked on GitHub by the owner 2026-12-11 (passed)
+- **Done 2026-12-11:** ADR-022 built: `setup.ps1` (venvs, pinned packages, Kokoro files with SHA-256 check, bridge tests) and README one-command setup; tested on a fresh folder; built 9bd787d. README hero animated WebP checked on GitHub by the owner 2026-12-11 (passed). Setup amended: Lemo-Opuscar cloned on its own, Kokoro optional (asked), mod registered; README Raphael's toolkit added
 - **Done 2026-12-10:** voice engines stop with Claude, one at a time (ADR-021); owner check passed 2026-12-11 (quit and mod off leave no bridge)
 - **2026-12-11:** boot line plays once per session across reloads (`claimBoot`), owner check passed, unit test in `mod/tests/boot.test.tsx`
 - **Open items:** in `04-current-sprint.md`: mic (BL-VOICE-003), dictation and terminal origins wait on Phase 5 or the platform

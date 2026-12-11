@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-  Sets up Raphael Core's voice engine (ADR-022): two Python venvs, the Kokoro model and voices,
-  then the bridge unit tests as a smoke check.
+  Sets up Raphael Core (ADR-022): the Lemo-Opuscar voice folder (a sparse clone of its core),
+  the optional Kokoro voice engine (two Python venvs, the model and voices, then the bridge unit
+  tests as a smoke check), and CLAUDE_CODE_PLUGIN_DIRS so the mod loads in every session.
 
 .DESCRIPTION
   Safe to run twice: a venv that already imports its packages and a model file that already matches
@@ -16,6 +17,14 @@
 .PARAMETER Python
   A Python 3.12 launcher command. Default: "py -3.12".
 
+.PARAMETER Kokoro
+  Install the Kokoro voice engine without asking. -NoKokoro skips it without asking (clips only).
+  With neither, the script asks, unless the engine is already in place.
+
+.PARAMETER NoRegister
+  Leave CLAUDE_CODE_PLUGIN_DIRS alone. By default the script adds this repo's mod folder to that
+  user variable, so the mod loads in every session after the app restarts.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\setup.ps1
 #>
@@ -23,7 +32,10 @@
 param(
   [string]$VoiceDir = '',
   [string]$Python = 'py -3.12',
-  [switch]$SkipTests
+  [switch]$SkipTests,
+  [switch]$NoRegister,
+  [switch]$Kokoro,
+  [switch]$NoKokoro
 )
 
 $ErrorActionPreference = 'Stop'
@@ -96,7 +108,8 @@ function Get-ModelFile([string]$Dir, [hashtable]$Spec) {
   Write-Ok "$($Spec.Name) downloaded, hash matches"
 }
 
-# --- Voice folder ---
+# --- Voice folder: Lemo-Opuscar ---
+$LemoRepo = 'https://github.com/lemomo-ai/lemo-opuscar.git'
 if (-not $VoiceDir) {
   $VoiceDir = $env:LEMO_OPUSCAR_HOME
   if (-not $VoiceDir) { $VoiceDir = Join-Path $env:USERPROFILE 'lemo-opuscar' }
@@ -104,28 +117,90 @@ if (-not $VoiceDir) {
 $VoiceDir = $VoiceDir.TrimEnd('\', '/')
 $ModelDir = Join-Path $VoiceDir 'core\tts'
 Write-Step "Voice folder: $VoiceDir"
+if (Test-Path (Join-Path $VoiceDir '*')) {
+  Write-Ok 'already there, left as it is'
+} elseif (Get-Command git -ErrorAction SilentlyContinue) {
+  # Raphael uses only core/ (the Kokoro core and asr_check.py); the films stay on GitHub.
+  Invoke-Checked 'git' @('clone', '--depth', '1', '--filter=blob:none', '--sparse', $LemoRepo, $VoiceDir)
+  Invoke-Checked 'git' @('-C', $VoiceDir, 'sparse-checkout', 'set', 'core')
+  Write-Ok 'Lemo-Opuscar cloned (core only; the whole library: git -C <folder> sparse-checkout disable)'
+} else {
+  Write-Host '   git not found: making an empty voice folder instead of cloning Lemo-Opuscar' -ForegroundColor DarkYellow
+}
 New-Item -ItemType Directory -Force $ModelDir | Out-Null
 
-Write-Step 'Kokoro venv (.venv)'
-New-Venv (Join-Path $VoiceDir '.venv') $KokoroPackages $KokoroImport
-
-Write-Step 'Japanese venv (.venv-ja)'
-New-Venv (Join-Path $VoiceDir '.venv-ja') $JaPackages $JaImport
-
-# A lemo-opuscar git checkout should not see the Japanese venv as new files.
+# A Lemo-Opuscar git checkout should not see the voice engine as new files.
 $exclude = Join-Path $VoiceDir '.git\info\exclude'
-if ((Test-Path $exclude) -and -not (Select-String -Path $exclude -SimpleMatch '.venv-ja/' -Quiet)) {
-  Add-Content $exclude '.venv-ja/'
-  Write-Ok '.venv-ja/ added to .git/info/exclude'
+if (Test-Path $exclude) {
+  foreach ($entry in '.venv/', '.venv-ja/', 'core/tts/*.onnx', 'core/tts/*.bin') {
+    if (-not (Select-String -Path $exclude -SimpleMatch $entry -Quiet)) { Add-Content $exclude $entry }
+  }
 }
 
-Write-Step "Kokoro model ($ModelDir)"
-foreach ($spec in $ModelFiles) { Get-ModelFile $ModelDir $spec }
+# --- Kokoro voice engine (optional) ---
+$KokoroPy = Join-Path $VoiceDir '.venv\Scripts\python.exe'
+$JaPy = Join-Path $VoiceDir '.venv-ja\Scripts\python.exe'
+function Test-Engine {
+  (Test-Imports $KokoroPy $KokoroImport) -and (Test-Imports $JaPy $JaImport) -and
+  -not ($ModelFiles | Where-Object { -not (Test-ModelFile (Join-Path $ModelDir $_.Name) $_) })
+}
 
-if (-not $SkipTests) {
-  Write-Step 'Smoke check: bridge unit tests'
-  $kokoroPy = Join-Path $VoiceDir '.venv\Scripts\python.exe'
-  Invoke-Checked $kokoroPy @('-m', 'unittest', 'discover', '-s', (Join-Path $PSScriptRoot 'mod\bridge\tests'))
+Write-Step 'Kokoro voice engine (optional)'
+$installEngine = $false
+if ($NoKokoro) {
+  Write-Ok 'skipped (-NoKokoro): recorded clips play, other replies show as subtitles'
+} elseif ($Kokoro -or (Test-Engine)) {
+  $installEngine = $true
+} else {
+  Write-Host '   Speaks every reply aloud, not only the recorded lines. Runs on this machine, no cloud.'
+  Write-Host '   Downloads about 350 MB (model) plus Python packages. Without it, replies show as subtitles.'
+  $answer = Read-Host '   Install Kokoro now? [Y/n]'
+  $installEngine = ($answer -eq '' -or $answer -match '^(y|yes)$')
+  if (-not $installEngine) { Write-Ok 'skipped: run setup.ps1 -Kokoro later to add it' }
+}
+
+if ($installEngine) {
+  # Python 3.12 is only needed for the engine.
+  $launcher = $Python.Split(' ', [StringSplitOptions]::RemoveEmptyEntries)
+  $launcherArgs = @(); if ($launcher.Count -gt 1) { $launcherArgs = $launcher[1..($launcher.Count - 1)] }
+  $null = & $launcher[0] @launcherArgs -c 'import sys' 2>&1
+  if ($LASTEXITCODE -ne 0 -and -not (Test-Engine)) {
+    Write-Host "   $Python not found."
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+      $answer = Read-Host '   Install Python 3.12 with winget? [Y/n]'
+      if ($answer -eq '' -or $answer -match '^(y|yes)$') {
+        Invoke-Checked 'winget' @('install', '--id', 'Python.Python.3.12', '-e', '--source', 'winget',
+          '--accept-package-agreements', '--accept-source-agreements')
+      } else { throw 'Kokoro needs Python 3.12. Install it, or run setup.ps1 -NoKokoro.' }
+    } else { throw 'Kokoro needs Python 3.12 (py -3.12). Install it, or run setup.ps1 -NoKokoro.' }
+  }
+
+  Write-Step 'Kokoro venv (.venv)'
+  New-Venv (Join-Path $VoiceDir '.venv') $KokoroPackages $KokoroImport
+
+  Write-Step 'Japanese venv (.venv-ja)'
+  New-Venv (Join-Path $VoiceDir '.venv-ja') $JaPackages $JaImport
+
+  Write-Step "Kokoro model ($ModelDir)"
+  foreach ($spec in $ModelFiles) { Get-ModelFile $ModelDir $spec }
+
+  if (-not $SkipTests) {
+    Write-Step 'Smoke check: bridge unit tests'
+    Invoke-Checked $KokoroPy @('-m', 'unittest', 'discover', '-s', (Join-Path $PSScriptRoot 'mod\bridge\tests'))
+  }
+}
+
+$ModDir = Join-Path $PSScriptRoot 'mod'
+if (-not $NoRegister) {
+  Write-Step 'Load the mod in every session (CLAUDE_CODE_PLUGIN_DIRS)'
+  $current = [Environment]::GetEnvironmentVariable('CLAUDE_CODE_PLUGIN_DIRS', 'User')
+  $dirs = @(if ($current) { $current -split ';' | Where-Object { $_ } })
+  if ($dirs | Where-Object { $_.TrimEnd('\', '/') -ieq $ModDir }) {
+    Write-Ok 'already listed'
+  } else {
+    [Environment]::SetEnvironmentVariable('CLAUDE_CODE_PLUGIN_DIRS', (($dirs + $ModDir) -join ';'), 'User')
+    Write-Ok "added $ModDir"
+  }
 }
 
 Write-Step 'Done'
@@ -137,4 +212,8 @@ if ($env:LEMO_OPUSCAR_HOME -and ($VoiceDir -eq $env:LEMO_OPUSCAR_HOME.TrimEnd('\
 } else {
   Write-Host "   Point the mod at it: /raphael path $VoiceDir"
 }
-Write-Host "   Load the mod: add $(Join-Path $PSScriptRoot 'mod') to CLAUDE_CODE_PLUGIN_DIRS and restart the app."
+if ($NoRegister) {
+  Write-Host "   Load the mod: add $ModDir to CLAUDE_CODE_PLUGIN_DIRS and restart the app."
+} else {
+  Write-Host '   Restart the Claude desktop app. Raphael boots in the next session.'
+}

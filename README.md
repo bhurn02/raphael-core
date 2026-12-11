@@ -19,7 +19,7 @@
 >
 > **Understood.** Initiating codebase analysis.
 
-[How this started](#how-this-started) · [Skill Tiers](#skill-tiers) · [Setup](#setup) · [Use](#use) · [Try the voice](#try-the-voice) · [How it works](#how-it-works) · [Develop](#develop) · [Troubleshooting](#troubleshooting)
+[How this started](#how-this-started) · [Skill Tiers](#skill-tiers) · [Setup](#setup) · [Use](#use) · [Try the voice](#try-the-voice) · [How it works](#how-it-works) · [Develop](#develop) · [Troubleshooting](#troubleshooting) · [Raphael's toolkit](#raphaels-toolkit)
 
 ## How this started
 
@@ -61,69 +61,69 @@ Drawn by the mod's own code (`scene.ts` and `hud.ts`), animated as in the app.
 
 ## Setup
 
-> **Report.** One command builds the voice engine. Recorded lines ship in `mod/` and need nothing.
+> **Report.** Clone, run one script, restart.
 
-You need the Claude desktop app (Code tab) and the lemo-opuscar folder with the Kokoro model and two Python 3.12 venvs:
+You need Windows, git and the Claude desktop app (Code tab).
 
-| Part | Where | Without it |
-|---|---|---|
-| lemo-opuscar | `~/lemo-opuscar`, or `LEMO_OPUSCAR_HOME`, or `/raphael path <folder>` | No voice for summarized lines |
-| Kokoro model | `<lemo>/core/tts/kokoro-v1.0.onnx`, `voices-v1.0.bin` | Subtitles only, one warning toast |
-| Kokoro venv | `<lemo>/.venv` | Subtitles only, one warning toast |
-| Japanese venv | `<lemo>/.venv-ja` | Recorded Japanese clips still play; summarized Japanese lines show as subtitles |
-
-**One command** (needs Python 3.12 through `py -3.12`): from the repo root, run
+```powershell
+git clone https://github.com/bhurn02/raphael-core.git; cd raphael-core
+```
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-It builds both venvs with the pinned packages, downloads the two model files from the [kokoro-onnx release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) and checks their SHA-256, then runs the bridge tests. Running it again skips what is already in place. `-VoiceDir <folder>` sets another voice folder (then `/raphael path <folder>`). The mod itself never downloads anything.
+It installs [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar)'s voice core, sets the mod to load in every session, and asks whether to add the **Kokoro voice engine**. Then restart the Claude desktop app. Raphael boots in the next session.
 
-**Clips only.** Skip setup and the mod still speaks every recorded line (boot, send, cues, results, all in `mod/assets/voice/`); summarized replies show as subtitles.
+| Kokoro | Raphael speaks | Download |
+|---|---|---|
+| **Yes** (default) | Every line: the recorded ones and a one-line report for each reply | About 350 MB, plus Python 3.12 (offered through winget if missing) |
+| **No** | The recorded lines (boot, send, work cues, common results); other replies show as subtitles | About 26 MB |
 
-**By hand** (what the script does):
+Add it later with `.\setup.ps1 -Kokoro`. The mod itself never downloads anything.
 
-1. **Voice folder.** Copy or clone lemo-opuscar to `%USERPROFILE%\lemo-opuscar`, or make an empty folder there, and put the two model files in `core\tts\`.
+**Why a script and not just a plugin install?** Most mods are a few files of code. Raphael also speaks lines it has never heard before, on your machine, with no cloud voice: that takes Kokoro and a Japanese reader, which live in Python. A marketplace install is planned after Phase 5.
 
-2. **Kokoro venv** (skip if `<lemo>\.venv\Scripts\python.exe` exists). Known good: kokoro-onnx 0.6.1, onnxruntime 1.32.0, numpy 2.5.5, soundfile 0.14.0.
+<details>
+<summary><b>What the script does</b>, and how to do it by hand</summary>
 
-   ```powershell
-   py -3.12 -m venv "$env:USERPROFILE\lemo-opuscar\.venv"
-   ```
+The voice folder is `LEMO_OPUSCAR_HOME` if set, else `%USERPROFILE%\lemo-opuscar`. If it is missing, the script clones Lemo-Opuscar there with only its `core/` folder (the Kokoro core and `asr_check.py`; the whole library: `git -C <folder> sparse-checkout disable`). If it is already there, it is left as it is and its model and venvs are reused. Without git, an empty folder works.
 
-   ```powershell
-   & "$env:USERPROFILE\lemo-opuscar\.venv\Scripts\python.exe" -m pip install kokoro-onnx==0.6.1 onnxruntime==1.32.0 numpy==2.5.5 soundfile==0.14.0
-   ```
+| Part | Where | Without it |
+|---|---|---|
+| Kokoro model | `<voice folder>/core/tts/kokoro-v1.0.onnx`, `voices-v1.0.bin` | Subtitles only, one warning toast |
+| Kokoro venv | `<voice folder>/.venv` | Subtitles only, one warning toast |
+| Japanese venv | `<voice folder>/.venv-ja` | Recorded Japanese clips still play; summarized Japanese lines show as subtitles |
+| Mod loading | `CLAUDE_CODE_PLUGIN_DIRS` lists `<repo>\mod` | No Raphael in new sessions |
 
-3. **Japanese venv.**
+The model files come from the [kokoro-onnx release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) and are checked by SHA-256; the bridge tests run at the end. Running it again skips what is in place. Options: `-Kokoro` or `-NoKokoro` (answer the question up front), `-VoiceDir <folder>` (then `/raphael path <folder>`), `-NoRegister` (leave `CLAUDE_CODE_PLUGIN_DIRS` alone), `-SkipTests`.
 
-   ```powershell
-   py -3.12 -m venv "$env:USERPROFILE\lemo-opuscar\.venv-ja"
-   ```
+By hand, with the default folder:
 
-   ```powershell
-   & "$env:USERPROFILE\lemo-opuscar\.venv-ja\Scripts\python.exe" -m pip install misaki==0.9.4 pyopenjtalk-plus==0.4.1.post10 fugashi==1.5.2 unidic-lite==1.0.8 jaconv==0.5.0 mojimoji==0.0.13 SudachiPy==0.7.0 sudachidict-core==20261015
-   ```
+```powershell
+py -3.12 -m venv "$env:USERPROFILE\lemo-opuscar\.venv"
+```
 
-   This should exit 0. The ONNX Runtime warning it prints is expected; the bridge keeps it out of its protocol.
+```powershell
+& "$env:USERPROFILE\lemo-opuscar\.venv\Scripts\python.exe" -m pip install kokoro-onnx==0.6.1 onnxruntime==1.32.0 numpy==2.5.5 soundfile==0.14.0
+```
 
-   ```powershell
-   & "$env:USERPROFILE\lemo-opuscar\.venv-ja\Scripts\python.exe" -c "import misaki, pyopenjtalk"
-   ```
+```powershell
+py -3.12 -m venv "$env:USERPROFILE\lemo-opuscar\.venv-ja"
+```
 
-   If lemo-opuscar is a git checkout, add `.venv-ja/` to its `.git/info/exclude`.
+```powershell
+& "$env:USERPROFILE\lemo-opuscar\.venv-ja\Scripts\python.exe" -m pip install misaki==0.9.4 pyopenjtalk-plus==0.4.1.post10 fugashi==1.5.2 unidic-lite==1.0.8 jaconv==0.5.0 mojimoji==0.0.13 SudachiPy==0.7.0 sudachidict-core==20261015
+```
 
-4. **Repo ownership.** If git says "dubious ownership":
+Put the two model files in `core\tts\`, and add `<repo>\mod` to the `CLAUDE_CODE_PLUGIN_DIRS` user variable. The ONNX Runtime warning the Japanese venv prints on import is expected; the bridge keeps it out of its protocol. If git says "dubious ownership", run `git config --global --add safe.directory <repo path>`.
 
-   ```powershell
-   git config --global --add safe.directory C:/System/raphael-core
-   ```
+</details>
 
-### Load the mod
+### Load the mod for development
 
-- **Every session:** add `C:\System\raphael-core\mod` to the `CLAUDE_CODE_PLUGIN_DIRS` environment variable and restart the app. Edits need a restart.
-- **One session, with hot reload:** ask Claude to load Raphael Core for testing. It loads the plugin-authoring skill, which starts the app's watch on the session's mods folder, then links `mod/` into `~/.claude/dev-mods/<session id>/raphael-core`; the app asks once to turn on mods. A link made before the skill loads is not picked up. Edits reload when each turn ends.
+- **Every session:** `setup.ps1` already lists `mod/` in `CLAUDE_CODE_PLUGIN_DIRS`. Edits need an app restart.
+- **One session, with hot reload:** ask Claude to load Raphael Core for testing. It loads the plugin-authoring skill, which starts the app's watch on the session's mods folder, then links `mod/` into `~/.claude/dev-mods/<session id>/raphael-core`; the app asks once to turn on mods. A link made before the skill loads is not picked up. Edits reload when each turn ends. Do not do this in a session that already loads the mod through the variable (two copies).
 
 ## Use
 
@@ -141,7 +141,7 @@ It builds both venvs with the pinned packages, downloads the two model files fro
 | `/raphael motion on` · `off` | Off: a still core and still level bars |
 | `/raphael side right` · `left` | Which margin the core sits in |
 | `/raphael pack persona` · `launcher` | Persona lines, or the earlier launcher lines |
-| `/raphael path <folder>` · `auto` | The lemo-opuscar folder; `auto` uses `LEMO_OPUSCAR_HOME` or `~/lemo-opuscar` |
+| `/raphael path <folder>` · `auto` | The voice folder; `auto` uses `LEMO_OPUSCAR_HOME` or `~/lemo-opuscar` |
 
 A prompt that starts with a work verb ("fix ...", "please run the tests", "commit and push") gets the longer send line, "Initiating codebase analysis."; a question or a request for an explanation gets the short one.
 
@@ -269,8 +269,27 @@ Fixed moments (boot, the send line, work cues, common results) are clips rendere
 - Voice and wording: `RAPHAEL_PERSONA.md`; the earlier launcher lines are in `voice-packs/launcher-v1/`
 - Decisions and project memory: `docs/memory/00-index.md`
 
+## Raphael's toolkit
+
+> **Report.** Listing every skill and tool used in the summoning.
+
+| Credit | What it did |
+|---|---|
+| [RAFAEL Hub](https://github.com/bhurn02/rafael-hub) (MIT) | The source of the look and voice: the Voice Core, gold and teal palettes, glyphs and the launcher's voice lines, ported without a redesign |
+| [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) by lemomo-ai | The voice folder: its Kokoro core and layout, which `setup.ps1` clones; its `asr_check.py` checks every rendered clip; its venv's fontTools outlined the HUD type |
+| `plugin-authoring` | The mod itself: hooks, the Voice Core backdrop, the HUD band, `/raphael`, the settings panel and hot reload |
+| [project-studio](https://github.com/bhurn02/project-studio) by kinetic.bhurn | The PRD, the delivery plan and ADRs, the agent memory in `docs/memory/`, and this README |
+| `brainstorming`, `writing-plans` | The intake and the phased plan behind the PRD |
+| [graphify](https://graphify.com), [code-review-graph](https://code-review-graph.com) | Knowledge graphs of the codebase, rebuilt at each wrap-up |
+| [Kokoro TTS](https://github.com/thewh1teagle/kokoro-onnx), voices `af_heart` and `jf_alpha` (Apache-2.0) | Every spoken line, recorded clips and live replies, in English and Japanese |
+| [misaki](https://github.com/hexgrad/misaki) with OpenJTalk | Reads the Japanese lines into phonemes so Kokoro pronounces them right |
+| Whisper | Listens back to each rendered clip to confirm it says the script |
+| Claude Haiku | Writes the one-line report for each reply (`$.model`, the mod's only network call) |
+| Rajdhani and Share Tech Mono (SIL Open Font License) | The HUD type, outlined into paths in `mod/hooks/glyphs.ts` because mods cannot load fonts |
+| [Claude Code](https://claude.com/claude-code) | Built the mod, bridge, scripts and docs with the owner |
+
 ## License
 
-No license file yet. Look and voice come from [RAFAEL Hub](https://github.com/bhurn02/rafael-hub) (MIT).
+No license file yet.
 
 Raphael Core is an unofficial fan project. *That Time I Got Reincarnated as a Slime* (転生したらスライムだった件, *Tensei Shitara Slime Datta Ken*) and its characters belong to their creators and publishers; this project is not affiliated with or endorsed by them.
