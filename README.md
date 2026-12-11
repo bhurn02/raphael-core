@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/demo.gif" alt="Raphael in the Claude desktop app: the gold core in the right margin, the boot line spoken with its subtitle in the band, then a switch to the teal Great Sage tier and back" width="800">
+  <img src="docs/images/demo.webp" alt="Raphael in the Claude desktop app: the gold core in the right margin, the boot line spoken with its subtitle in the band, then a switch to the teal Great Sage tier and back" width="800">
 </p>
 
 <h1 align="center">Raphael Core</h1>
@@ -61,7 +61,7 @@ Drawn by the mod's own code (`scene.ts` and `hud.ts`), animated as in the app.
 
 ## Setup
 
-> **Report.** Two venvs and one model required. Everything else ships in `mod/`.
+> **Report.** One command builds the voice engine. Recorded lines ship in `mod/` and need nothing.
 
 You need the Claude desktop app (Code tab) and the lemo-opuscar folder with the Kokoro model and two Python 3.12 venvs:
 
@@ -72,7 +72,19 @@ You need the Claude desktop app (Code tab) and the lemo-opuscar folder with the 
 | Kokoro venv | `<lemo>/.venv` | Subtitles only, one warning toast |
 | Japanese venv | `<lemo>/.venv-ja` | Recorded Japanese clips still play; summarized Japanese lines show as subtitles |
 
-1. **Voice folder.** Copy or clone lemo-opuscar to `%USERPROFILE%\lemo-opuscar` and check that the two model files are in `core\tts\`.
+**One command** (needs Python 3.12 through `py -3.12`): from the repo root, run
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+It builds both venvs with the pinned packages, downloads the two model files from the [kokoro-onnx release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) and checks their SHA-256, then runs the bridge tests. Running it again skips what is already in place. `-VoiceDir <folder>` sets another voice folder (then `/raphael path <folder>`). The mod itself never downloads anything.
+
+**Clips only.** Skip setup and the mod still speaks every recorded line (boot, send, cues, results, all in `mod/assets/voice/`); summarized replies show as subtitles.
+
+**By hand** (what the script does):
+
+1. **Voice folder.** Copy or clone lemo-opuscar to `%USERPROFILE%\lemo-opuscar`, or make an empty folder there, and put the two model files in `core\tts\`.
 
 2. **Kokoro venv** (skip if `<lemo>\.venv\Scripts\python.exe` exists). Known good: kokoro-onnx 0.6.1, onnxruntime 1.32.0, numpy 2.5.5, soundfile 0.14.0.
 
@@ -81,7 +93,7 @@ You need the Claude desktop app (Code tab) and the lemo-opuscar folder with the 
    ```
 
    ```powershell
-   & "$env:USERPROFILE\lemo-opuscar\.venv\Scripts\python.exe" -m pip install kokoro-onnx==0.6.1 onnxruntime numpy soundfile
+   & "$env:USERPROFILE\lemo-opuscar\.venv\Scripts\python.exe" -m pip install kokoro-onnx==0.6.1 onnxruntime==1.32.0 numpy==2.5.5 soundfile==0.14.0
    ```
 
 3. **Japanese venv.**
