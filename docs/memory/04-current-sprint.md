@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-11 14:20:00
+**Updated:** 2026-12-11 15:30:00
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -31,7 +31,7 @@
 
 - [x] 4.1 to 4.2 settings ([log](log/2026-12.md)): voice, Call me Sensei, motion, palette, core side and voice folder in `$.store`, applied at once; `/raphael` and a RAPHAEL // CONFIG pane
 - [x] 4.2b settings moved from the docked pane into Raphael's band: a cog beside the HUD and `/raphael` open them in place ([log](log/2026-12.md))
-- [ ] Settings in the app: cog and band panel checked by the owner 2026-12-10; palette teal, side left, motion off still to try
+- [x] Settings in the app: cog and band panel checked by the owner 2026-12-10; Great Sage (teal), side left and right, motion off checked by the owner 2026-12-11 ("all look right")
 
 ## Next: Phase 4B, persona lines round 2
 
@@ -59,7 +59,7 @@
 
 ## Early: Phase 6
 
-- [x] 6.1 setup guide written in `README.md` ([log](log/2026-12.md)); its check (followed on a clean venv) is open
+- [x] 6.1 setup guide written in `README.md` ([log](log/2026-12.md)); followed on a clean folder through `setup.ps1` (2026-12-11, 16 tests pass); second machine run is next session
 
 ## project-studio
 
@@ -109,15 +109,15 @@
 - [x] Voice engines stop with Claude (ADR-021, [log](log/2026-12.md)): one bridge per queue, sessions join and leave, exit 15 s after the last; checked 2026-12-11 on the work laptop: quitting Claude and turning the mod off both left no bridge (gone within about 8 s of unload, so the engine ends it before the 15 s grace; no leak); one bridge after restart
 - [x] Owner ear check of every clip passed (2026-12-10 16:56:48): "awesome"
 
-- [ ] Two voices overlapped on the first load (2026-12-11): a reload reruns `session.start` with fresh module variables, so the earlier load's boot clip could not be cut and a second one played. Fixed (uncommitted): `claimBoot` in `register.tsx`, a `booted` value in `$.state` that survives reloads, so the boot line plays once per session; owner check passed 2026-12-11 (one voice on the first reload, silent on the next); a unit test for it waits (auto mode could not evaluate the test edit)
+- [x] Two voices overlapped on the first load (2026-12-11): a reload reruns `session.start` with fresh module variables, so the earlier load's boot clip could not be cut and a second one played. Fixed (uncommitted): `claimBoot` in `register.tsx`, a `booted` value in `$.state` that survives reloads, so the boot line plays once per session; owner check passed 2026-12-11 (one voice on the first reload, silent on the next); built f719c52, unit test c5cc617
 - [x] Flaky bridge test fixed 2026-12-11: on Windows a file's mtime can read a hair after `time.time()`, so `settle=0` still counted a request young; `answer()` now never waits when `settle` is 0 (5 of 5 runs pass)
 - [x] Unit test for the boot guard (`mod/tests/boot.test.tsx`, 2026-12-11): two `session.start` calls spawn one boot clip; fails with 2 when the guard is removed
 - Mic toggle not visible to mods, so LISTENING is dormant (BL-VOICE-003)
 - Work laptop: TypeScript 7.0.2 installed globally 2026-12-11, `tsc -p mod` passes (`.venv-ja` built 2026-12-10) ([log](log/2026-12.md))
 - Pulse and voice line up roughly (screens mid-clip, meter peak); a finer sync check waits for the real reply flow (3.4)
-- Teal palette and reduced motion not yet looked at in the app; light spots a touch dimmer than the launcher's web copy
+- Light spots a touch dimmer than the launcher's web copy (teal and reduced motion passed 2026-12-11)
 - Dictation not tested by voice; terminal `prompt.change` origins untested
-- pyopenjtalk-plus prints an ONNX Runtime warning to stdout on import; the Phase 2 bridge must keep stdout clean ([log](log/2026-12.md))
+- [x] pyopenjtalk-plus ONNX Runtime warning kept off stdout: `ja_phonemes.py` wraps the import in `redirect_stdout` (checked 2026-12-11)
 
 ## Guardrails
 
