@@ -76,8 +76,8 @@
 | Batch | Status | Commit | Notes |
 |---|---|---|---|
 | L1 | done | | launch plan signed 2026-12-12 18:20:34; roadmap: terminal, Flightdeck HUD, effort and cache (BL-SUITE-001) |
-| L2 | in progress | | |
-| L3 | pending | | |
+| L2 | done | | MIT LICENSE, CHANGELOG, README roadmap and license, 3 corrections, live counts 0 stars 0 forks (2026-12-12 18:22:07) |
+| L3 | next | | |
 | L4 | pending | | |
 
 **Open items:** none yet

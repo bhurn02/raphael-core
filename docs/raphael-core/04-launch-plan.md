@@ -79,3 +79,29 @@ Each feature gets its own ADR and spec before it is built (which parts come firs
 ## Signature
 
 - [x] Signed by the owner: 2026-12-12 18:20:34
+
+## L2 fact-check (2026-12-12)
+
+| Claim | Source | Result |
+|---|---|---|
+| Install: `claude plugin marketplace add bhurn02/raphael-core`, `claude plugin install raphael-core@raphael-core` | `.claude-plugin/marketplace.json`, `mod/.claude-plugin/plugin.json:2`; clean-machine install 2026-12-12 | confirmed |
+| `/raphael` settings: tier, voice, sensei, address, cues, motion, side, pack, setup, path | `mod/hooks/register.tsx:343` (argument hint) | confirmed |
+| `/raphael-spike` look, standby, listening, boot, reply, `--ack`, cue | `mod/hooks/register.tsx:238`, `:241`, `:258`, `:276` | confirmed |
+| Full voice is about 350 MB | `kokoro-v1.0.onnx` 311 MB + `voices-v1.0.bin` 27 MB on this machine | confirmed |
+| Diagram nodes (`register.tsx`, `player.ts`, `scene.ts`, `hud.ts`, `raphael_bridge.py`, `ja_phonemes.py`) | `ls mod/hooks mod/bridge` | confirmed |
+| Bridge error file under `plugins/data/raphael-core-inline` | marketplace installs use `raphael-core-raphael-core` (`ls ~/.claude/plugins/data`) | corrected |
+| Clip playback commands used `C:\System\raphael-core` | private machine path | corrected to paths from the clone root |
+| "No license file yet" | owner chose MIT 2026-12-12 | corrected: `LICENSE`, `mod/LICENSE`, manifest `license`, badge |
+
+**Live traction** (fetched 2026-12-12):
+
+```
+$ gh api repos/bhurn02/raphael-core --jq "{stars:.stargazers_count,forks:.forks_count,visibility:.visibility}"
+{"forks":0,"stars":0,"visibility":"public"}
+$ gh search code "bhurn02/raphael-core"        -> none found
+$ gh search code "raphael-core@raphael-core"   -> none found
+```
+
+Downloads: not published to npm, PyPI or crates.io (plugin marketplace only, no install counter). External use: none found. Social-proof gate: no popularity claim in the README or this plan; none may be added.
+
+**For L3:** tracked files outside the README still carry local paths with the owner's user name (`CLAUDE.md:42`, `docs/raphael-core/01-prd.md:175`, `docs/memory/`); these are docs, not runtime paths.

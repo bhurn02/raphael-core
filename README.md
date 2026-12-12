@@ -13,13 +13,14 @@
   <img alt="Claude desktop app mod" src="https://img.shields.io/badge/Claude%20desktop-mod-FFC53D?style=flat&labelColor=02090B">
   <img alt="Voice: local Kokoro" src="https://img.shields.io/badge/voice-local%20Kokoro-3DFFE5?style=flat&labelColor=02090B">
   <img alt="Built with Claude Code" src="https://img.shields.io/badge/built%20with-Claude%20Code-E6FBFF?style=flat&labelColor=02090B">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-FFC53D?style=flat&labelColor=02090B"></a>
 </p>
 
 > **Rimuru:** Raphael, I do most of my work in Claude now, and it never says a word. Can you take over?
 >
 > **Understood.** Initiating codebase analysis.
 
-[How this started](#how-this-started) · [Skill Tiers](#skill-tiers) · [Install](#install) · [Use](#use) · [Try the voice](#try-the-voice) · [How it works](#how-it-works) · [Develop](#develop) · [Troubleshooting](#troubleshooting) · [Raphael's toolkit](#raphaels-toolkit)
+[How this started](#how-this-started) · [Skill Tiers](#skill-tiers) · [Install](#install) · [Use](#use) · [Try the voice](#try-the-voice) · [How it works](#how-it-works) · [Develop](#develop) · [Troubleshooting](#troubleshooting) · [Roadmap](#roadmap) · [Raphael's toolkit](#raphaels-toolkit)
 
 ## How this started
 
@@ -192,16 +193,16 @@ A round to check everything, then back to your settings:
 5. Ask "where is cueFor defined?": "Querying repository." while Claude searches, "Target located." as the reply comes.
 6. `/raphael tier raphael`, `/raphael address sensei`, `/raphael sensei on`.
 
-One clip on its own (names are in `mod/assets/voice/persona/`):
+One clip on its own, from the root of a clone (names are in `mod/assets/voice/persona/`):
 
 ```powershell
-(New-Object Media.SoundPlayer "C:\System\raphael-core\mod\assets\voice\persona\gs_ack_ja.wav").PlaySync()
+(New-Object Media.SoundPlayer "$PWD\mod\assets\voice\persona\gs_ack_ja.wav").PlaySync()
 ```
 
 Every clip in a row, its name printed first:
 
 ```powershell
-Get-ChildItem "C:\System\raphael-core\mod\assets\voice\persona\*.wav" | ForEach-Object { $_.Name; (New-Object Media.SoundPlayer $_.FullName).PlaySync() }
+Get-ChildItem ".\mod\assets\voice\persona\*.wav" | ForEach-Object { $_.Name; (New-Object Media.SoundPlayer $_.FullName).PlaySync() }
 ```
 
 Clip names: `<line>` English, `<line>_master` English with Master, `<line>_ja` Japanese with 先生, `_ja_emperor` with 陛下, `_ja_none` with no address; a `gs_` prefix is Great Sage's take.
@@ -277,7 +278,7 @@ node tools/render_readme_images.mjs
 | Toast "Raphael: voice engine not installed (type /raphael setup). Replies show as subtitles only." | Kokoro venv or model missing | `/raphael setup`, or `/raphael path <folder>` if the engine is elsewhere |
 | Japanese replies silent, English fine | `.venv-ja` missing | `/raphael setup` |
 | `/raphael` missing in a new session | The dev link is per session | Load it in that session, or use `CLAUDE_CODE_PLUGIN_DIRS` |
-| A line failed to render | The bridge's answer | Read the `error` field in `~/.claude/plugins/data/raphael-core-inline/bridge/*.res.json` |
+| A line failed to render | The bridge's answer | Read the `error` field in `~/.claude/plugins/data/raphael-core-raphael-core/bridge/*.res.json` (`raphael-core-inline` when loaded from a clone) |
 
 ## About Raphael's voice
 
@@ -286,6 +287,18 @@ node tools/render_readme_images.mjs
 Raphael's voice in the anime belongs to its voice actors, and a fan project has no way to ask their permission, so this mod never imitates or clones them. Every line is spoken by Kokoro (through `kokoro-onnx`), an open text-to-speech model (Apache-2.0), with its built-in synthetic voices: `af_heart` in English and `jf_alpha` in Japanese, the Japanese read through [misaki](https://github.com/hexgrad/misaki) and OpenJTalk so the words come out right. The glyphs on the core are an invented script from the launcher. The anime's art, lettering and voice are not used.
 
 Fixed moments (boot, the send line, work cues, common results) are clips rendered ahead of time in `mod/assets/voice/`; anything else is rendered on your machine as the reply lands. Please keep new lines synthetic or your own voice.
+
+## Roadmap
+
+> **Notice.** Planned, not shipped. Raphael is becoming one plugin for the whole session.
+
+| Next | What |
+|---|---|
+| 1 | **Terminal:** the core, its state and the subtitle in the row above the prompt in `claude`, with the same voice |
+| 2 | **HUD options:** session info in the band and a panel, in Raphael's colors, each part switchable: model, effort, context, usage, permission checks, subagents, turn receipt, session log |
+| 3 | **Effort and cache:** reasoning effort set per prompt, a prompt-cache meter and countdown, keep-warm during a break, and the cost of a cold cache, with Raphael speaking the warning |
+
+Items 2 and 3 are Raphael's own versions of features from [Flightdeck](https://github.com/scasella/claude-flightdeck), [effortless](https://github.com/HeyCubit/effortless), [cache-tax](https://github.com/karanb192/cache-tax) and [prompt-cache-control](https://github.com/Nasrallah-Adel/claude-prompt-cache-control) (all MIT), credited here as the inspiration.
 
 ## Docs
 
@@ -314,6 +327,6 @@ Fixed moments (boot, the send line, work cues, common results) are clips rendere
 
 ## License
 
-No license file yet.
+[MIT](LICENSE). Kokoro and its voices are Apache-2.0; the HUD fonts are SIL Open Font License.
 
 Raphael Core is an unofficial fan project. *That Time I Got Reincarnated as a Slime* (転生したらスライムだった件, *Tensei Shitara Slime Datta Ken*) and its characters belong to their creators and publishers; this project is not affiliated with or endorsed by them.
