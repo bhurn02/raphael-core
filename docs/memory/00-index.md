@@ -1,6 +1,6 @@
 # 00 Memory Index (always loaded)
 
-**Updated:** 2026-12-11 17:30:00
+**Updated:** 2026-12-12 19:00:00
 **How it works:** like a skill. This file and `03-rules.md` load every session through `CLAUDE.md`. The index files below hold one line per item; detail files open only when the task touches them.
 
 ## Files
@@ -23,7 +23,8 @@
 - **Done 2026-12-10:** voice engines stop with Claude, one at a time (ADR-021); owner check passed 2026-12-11 (quit and mod off leave no bridge)
 - **2026-12-11:** boot line plays once per session across reloads (`claimBoot`), owner check passed, unit test in `mod/tests/boot.test.tsx`
 - **Open items:** in `04-current-sprint.md`: mic (BL-VOICE-003), dictation and terminal origins wait on Phase 5 or the platform
-- **Next session:** on the personal laptop, install from the marketplace (not the env var) and run `/raphael setup` as the clean-machine check, then plan Phase 5 Terminal. The mod now loads in every session on the work laptop through `CLAUDE_CODE_PLUGIN_DIRS` (no dev link needed there; edits need an app restart). Personal laptop: pull `main`, set the same variable or use the dev link. `docs/demo/demo.mp4` stays on the work laptop (not committed).
+- **Done 2026-12-12:** launch run L1 to L4 (BL-REL-001): plan signed, MIT license, README roadmap, v1.0.0 released (https://github.com/bhurn02/raphael-core/releases/tag/v1.0.0), drafts in `docs/raphael-core/04-launch-plan.md` waiting for the owner's word-for-word approval; bridge leave fix for engines without `$.fs.remove` (not yet checked in the app after `claude plugin update`)
+- **Next session:** check the bridge leave fix in the app, approve and send the launch drafts, then Phase 5 Terminal; after it, BL-UI-002 (Flightdeck HUD options) and BL-SUITE-001 (effort, cache, keep-warm). Clean-machine install passed on the personal laptop 2026-12-12. Work laptop loads the mod through `CLAUDE_CODE_PLUGIN_DIRS`; `docs/demo/demo.mp4` stays there.
 
 ## Conventions
 

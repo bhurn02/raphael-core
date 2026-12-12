@@ -15,5 +15,5 @@
 | BL-UI-001 | Editor (VS Code) surface beyond the terminal row | Red | PRD section 4 non-goals |
 | BL-UI-002 | Flightdeck features replicated in Raphael: HUD options (model, effort, context, usage, permission checks, subagents, turn receipt, session log) in Raphael colors, each switchable; after Phase 5 | Green | owner, 2026-12-09 (Flightdeck screenshot); 2026-12-12 roadmap |
 | BL-SUITE-001 | All-in-one plugin: replicate effortless (effort per prompt), cache-tax and prompt-cache-control (keep-warm during breaks, cache meter, TTL countdown, Clear with handoff) inside Raphael, spoken as Warning or Notice; one ADR and spec per feature; originals are MIT, credited | Green | owner, 2026-12-12 |
-| BL-REL-001 | Public launch: repo set public by the owner 2026-12-12; positioning, release and promotion next, before Phase 5 Terminal | Green | PRD section 8; owner, 2026-12-12 |
+| BL-REL-001 | Public launch | Done | v1.0.0 released 2026-12-12; L4 drafts wait on the owner (launch plan) |
 | BL-REL-002 | Marketplace install | Done | built 2026-12-11 (ADR-023); clean-machine install passed on the personal laptop 2026-12-12; open: a macOS or Linux run |
