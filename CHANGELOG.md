@@ -11,5 +11,5 @@ First public release.
 - `/raphael` settings panel and commands: tier, voice, sensei, address, cues, motion, side, pack, path
 - `/raphael setup` installs the Lemo-Opuscar core and the Kokoro voice engine on Windows, macOS and Linux; the mod never downloads on its own
 - Marketplace install: `claude plugin marketplace add bhurn02/raphael-core`, then `claude plugin install raphael-core@raphael-core`
-- One voice engine at a time, stopped when Claude closes
+- One voice engine at a time, stopped when Claude closes; a session that ends leaves the bridge even on engines without `$.fs.remove`
 - MIT license

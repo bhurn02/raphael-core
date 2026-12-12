@@ -13,7 +13,7 @@ once loaded, refreshed every 2 s as a heartbeat ({"pid", "at"}), and exits after
 
 One bridge per queue: QUEUE/owner.json names the serving pid, and a second start exits
 before loading Kokoro. Each Claude session using it writes QUEUE/clients/<session>.json
-{"pid"} and removes it at session end; the bridge exits once no client is left (a client
+{"pid"} and removes it at session end (or writes {"pid": -1} where the engine cannot remove files); the bridge exits once no client is left (a client
 whose Claude process died is dropped), so closing Claude or turning the mod off stops it.
 """
 from __future__ import annotations
@@ -193,7 +193,7 @@ def release(queue: Path, pid: int | None = None) -> None:
 
 
 def live_clients(queue: Path) -> int:
-    """Counts QUEUE/clients/*.json; one whose Claude pid is gone is removed. pid 0 counts (unknown)."""
+    """Counts QUEUE/clients/*.json; one whose Claude pid is gone, or pid -1 (session left), is removed. pid 0 counts (unknown)."""
     n = 0
     for c in (queue / 'clients').glob('*.json'):
         try:

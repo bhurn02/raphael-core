@@ -143,6 +143,15 @@ class Clients(unittest.TestCase):
             self.assertEqual(rb.live_clients(q), 1)
             self.assertFalse((q / 'clients' / 'gone.json').exists())
 
+    def test_left_client_is_dropped(self):
+        # An engine without $.fs.remove marks a session that ended with pid -1.
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d)
+            (q / 'clients').mkdir()
+            (q / 'clients' / 'left.json').write_text(json.dumps({'pid': -1}))
+            self.assertEqual(rb.live_clients(q), 0)
+            self.assertFalse((q / 'clients' / 'left.json').exists())
+
     def test_serve_exits_when_no_client_is_left(self):
         with tempfile.TemporaryDirectory() as d:
             q = Path(d)

@@ -39,7 +39,7 @@ Before completing any task or making a git commit, execute in order:
    - `04-current-sprint.md`: one line per finished batch or task; detail goes to `log/YYYY-MM.md`; finished runs and sprints move to `archive/`.
    - `02-decisions.md`: new decisions as `decisions/ADR-NNN-<slug>.md` plus one index row; set `built <commit>` on rows that shipped.
    - `01-architecture.md`: structural changes in the matching `architecture/*.md`, and the module map when a module is added.
-   - Check: `python C:/Users/Bhurn/.claude/skills/project-studio/scripts/icm_check.py --strict` (memory rows must be ok).
+   - Check: `python ~/.claude/skills/project-studio/scripts/icm_check.py --strict` (memory rows must be ok).
 2. Run codebase graph updates at the project root:
    - `code-review-graph build`
    - `graphify update .`

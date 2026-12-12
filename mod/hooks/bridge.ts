@@ -27,9 +27,20 @@ export async function joinBridge($: EngineInterface, b: BridgeState): Promise<vo
   await $.fs.write(b.client, JSON.stringify({ pid }))
 }
 
-/** Removes this session's client file; the bridge exits soon after if no session is left. */
+/**
+ * Removes this session's client file; the bridge exits soon after if no session is left.
+ * Engines without `$.fs.remove` (Claude Code 2.1.330) get `{"pid": -1}` instead, which the
+ * bridge drops as a client that has left.
+ */
 export async function leaveBridge($: EngineInterface, b: BridgeState): Promise<void> {
-  if (b.client) await $.fs.remove(b.client).catch(() => {})
+  if (b.client) {
+    const client = b.client
+    try {
+      await ($.fs as typeof $.fs & { remove(path: string): Promise<void> }).remove(client)
+    } catch {
+      await $.fs.write(client, JSON.stringify({ pid: -1 })).catch(() => {})
+    }
+  }
   b.client = undefined
 }
 
