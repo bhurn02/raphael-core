@@ -105,3 +105,124 @@ $ gh search code "raphael-core@raphael-core"   -> none found
 Downloads: not published to npm, PyPI or crates.io (plugin marketplace only, no install counter). External use: none found. Social-proof gate: no popularity claim in the README or this plan; none may be added.
 
 **For L3:** tracked files outside the README still carry local paths with the owner's user name (`CLAUDE.md:42`, `docs/raphael-core/01-prd.md:175`, `docs/memory/`); these are docs, not runtime paths.
+
+## L4 distribution kit (2026-12-12)
+
+Nothing here has been posted, submitted or opened as a pull request. Each draft goes out only after the owner approves it word for word.
+
+### Checklist
+
+| Channel | Why this one | Status | Draft |
+|---|---|---|---|
+| [awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods) (mods.aidojo.si) | The catalog of Claude Code mods; its scanner finds repos with the `claude-code-mod` topic within hours of a push | ready: needs the `claude-code-mod` topic (owner's yes) and one push, or a seed PR adding `bhurn02/raphael-core` to `data/seeds.txt` in alphabetical order | none needed |
+| [awesome-claude-code-plugins](https://github.com/ccplugins/awesome-claude-code-plugins) | Plugin list; no contributing rules published | ready | PR summary A |
+| [jqueryscript/awesome-claude-code](https://github.com/jqueryscript/awesome-claude-code) | General Claude Code list; no contributing rules published | ready | PR summary A |
+| [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code) | Largest list, but the maintainer asks for projects with users first and takes suggestions through issues only | later: after outside installs or stars | issue text B |
+| Anthropic plugin directory | Reviewed listing in Claude's own plugin browser | later: needs a square PNG icon (`mod/.claude-plugin/icon.png`, 512 to 2048 px; validator warning) | listing copy C |
+| r/ClaudeAI | Claude users, the main audience | ready: check the sub's current rules and flair before posting (the rules page could not be fetched here) | Reddit 1 |
+| r/TenseiSlime | Tensura fans, the second audience | ready: check fan-content and self-promotion rules first | Reddit 2 |
+| Show HN | Developer audience with a technical angle (local TTS, file-queue bridge, mod API) | ready | Show HN |
+| X post and thread | Claude and anime crowds; the demo carries it | ready: the visual is `docs/images/demo.webp`; X may show an animated WebP as a still, so convert it to MP4 or use `docs/demo/demo.mp4` from the work laptop | X |
+| Dev.to | A build write-up for search and developers | later: write after the first posts | Dev.to outline |
+| Product Hunt | Wide launch audience | later: needs a warmed-up account and supporters; no product page beyond the repo | none |
+| skills.sh, awesome-claude-skills, MCP registries, Cursor directories | Not a fit: Raphael Core is a mod, not a skill; its one tool is registered inside the mod, not an MCP server; it does not run in Cursor | skipped | none |
+| npm, PyPI, crates.io | No package to publish: installs go through the plugin marketplace | skipped | none |
+
+### PR summary A (one line to add, matching each list's format)
+
+```
+- [Raphael Core](https://github.com/bhurn02/raphael-core): Tensura fan mod for the Claude desktop app. An animated voice core that speaks a one-line report of each reply, voiced locally by Kokoro, with English subtitles. MIT.
+```
+
+### Issue text B (later)
+
+> **Raphael Core** · https://github.com/bhurn02/raphael-core
+> A mod for the Claude desktop app: an animated voice core in the margin and a HUD band above the prompt. When a reply lands, Raphael speaks a one-line report of it, rendered on your machine by Kokoro, with an English subtitle. Japanese voice by default, English with one setting. Installs with two commands; the voice engine is an optional `/raphael setup`. MIT.
+
+### Listing copy C (later)
+
+- **Name:** Raphael Core
+- **Short (60):** A voice core that speaks a one-line report of each reply
+- **Description:** Raphael from *That Time I Got Reincarnated as a Slime*, as a fan mod for the Claude desktop app. A gold or teal voice core sits in the margin and shows Raphael's state. When Claude finishes, Raphael speaks one line about the reply, in a local Kokoro voice, with an English subtitle. Unofficial fan project; original art and synthetic voices.
+
+### Reddit 1: r/ClaudeAI
+
+**DRAFT**
+
+**Title:** I gave Claude a voice core: Raphael speaks a one-line report when each reply lands (local TTS, open source)
+
+I do most of my work in the Claude desktop app, and on long runs I kept watching the window to see whether it was done. So I built a mod: an animated voice core in the margin that pulses while Claude works, and when the reply lands, Raphael says one line about it with a subtitle.
+
+- The line comes from Haiku; the voice is Kokoro running on your machine. No cloud TTS and no API key.
+- Recorded lines play right after install (boot, the send line, work cues like "Querying repository." while Claude searches).
+- Japanese voice with English subtitles by default; `/raphael sensei off` for English.
+- Two tiers: Raphael (gold) and Great Sage (teal).
+
+Install:
+
+```
+claude plugin marketplace add bhurn02/raphael-core
+claude plugin install raphael-core@raphael-core
+```
+
+Then `/raphael setup` if you want every reply spoken (about 350 MB, Python 3.12).
+
+It is a fan project for *That Time I Got Reincarnated as a Slime*, built with Claude Code. Next up: a terminal version and session info (effort, context, cache) in the HUD. Feedback welcome, especially on what the one-line report should say.
+
+Repo: https://github.com/bhurn02/raphael-core
+
+### Reddit 2: r/TenseiSlime
+
+**DRAFT**
+
+**Title:** I made Raphael (and Great Sage) into a voice core for my AI coding assistant
+
+Fan project: Raphael lives in the corner of the Claude app I use for work. A gold core with glyph rings pulses while it works, and when it finishes Raphael reports back: "Report. Validation complete. All tests passed." Japanese voice by default, calling you 先生 or 陛下, with English subtitles. Switch to the Great Sage tier for the teal core and "Affirmative."
+
+The voices are synthetic (Kokoro); I did not use or imitate the anime's voice actors, and the art is original.
+
+Free and open source: https://github.com/bhurn02/raphael-core
+
+### Show HN
+
+**DRAFT**
+
+**Title:** Show HN: Raphael Core, a voice core mod for Claude with local Kokoro TTS
+
+**Body:**
+
+Raphael Core is a mod for the Claude desktop app. It draws an animated core in the margin that shows state (standby, reading, speaking), and when a reply lands it speaks a one-line report of it with a subtitle.
+
+How it works: the mod is a TypeScript hooks module. A reply that matches a recorded line plays its clip at once; anything else goes to Haiku for a one-line summary, then to a Python bridge running Kokoro (kokoro-onnx) on your machine. The mod and the bridge talk through request and response files in the plugin's data folder; one bridge serves every session and exits about 15 seconds after the last one closes. Japanese lines go through misaki and OpenJTalk for phonemes. Audio plays through the OS player (SoundPlayer, afplay, paplay or aplay).
+
+The mod installs with two commands and speaks recorded lines out of the box; full voice is an opt-in `/raphael setup` that fetches Kokoro (about 350 MB) and checks it by SHA-256. It is a fan project for the anime *That Time I Got Reincarnated as a Slime*, MIT licensed.
+
+https://github.com/bhurn02/raphael-core
+
+### X
+
+**DRAFT post**
+
+Raphael, the Wisdom King, now lives inside Claude.
+
+An animated voice core that reads while Claude works and speaks a one-line report when the reply lands. Local Kokoro voice, English subtitles, Japanese by default.
+
+Free, MIT: github.com/bhurn02/raphael-core
+
+[visual: demo video converted from docs/images/demo.webp, or docs/demo/demo.mp4]
+
+**DRAFT thread**
+
+1. (the post above, with the demo)
+2. Two Skill Tiers: Raphael in gold ("Understood.") and Great Sage in teal ("Affirmative."). `/raphael tier great-sage` switches.
+3. The voice runs on your machine: Kokoro through a small Python bridge. The one network call is the summary, made through Claude's own model.
+4. While Claude searches and reads, Raphael calls it out: "Querying repository." then "Target located."
+5. Install: `claude plugin marketplace add bhurn02/raphael-core`, then `claude plugin install raphael-core@raphael-core`. Next: a terminal version and session info in the HUD.
+
+### Dev.to outline (later)
+
+**Title:** Giving Claude a voice: a local TTS mod in two days
+
+First paragraph: On 2026-12-08 I turned my TV into Raphael's home screen. The next evening I wondered why Claude, where I do most of my work, had none of it. This is how the mod came together: a hooks module that draws the core, a Python bridge for Kokoro, and a persona that says the meaning while the subtitle shows the detail.
+
+Sections: the mod API and the HUD band · glossary clips first, Haiku second · the file-queue bridge and one engine per machine · Japanese phonemes with misaki · what the owner check caught · what is next.

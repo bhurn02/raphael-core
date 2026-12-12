@@ -78,9 +78,9 @@
 | L1 | done | c476616 | launch plan signed 2026-12-12 18:20:34; roadmap: terminal, Flightdeck HUD, effort and cache (BL-SUITE-001) |
 | L2 | done | a3565f6 | MIT LICENSE, CHANGELOG, README roadmap and license, 3 corrections, live counts 0 stars 0 forks (2026-12-12 18:22:07) |
 | L3 | done | 22104f6 | user name out of doc paths, bridge leave fix, gate green, metadata set, v1.0.0 released (2026-12-12 18:37:48) |
-| L4 | next | | drafts only: directories, Reddit, X, Show HN |
+| L4 | done | | 13 channel rows, drafts: PR line, Reddit x2, Show HN, X post and thread, Dev.to outline; nothing posted (2026-12-12 18:43:51) |
 
-**Open items:** none yet
+**Open items:** owner approves each draft before it goes out; `claude-code-mod` topic for the mods catalog; plugin icon for the Anthropic directory; subreddit rules unread (fetch blocked); fallback: social, copy-editing, stop-slop, launch rules applied inline
 
 ### Earlier run: docs (finished 2026-12-10 16:57:44)
 
