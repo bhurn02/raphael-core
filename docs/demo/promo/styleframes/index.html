@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Raphael Core promo styleframes</title>
+<style>
+  @font-face { font-family: Rajdhani; src: url(assets/Rajdhani-Light.ttf); font-weight: 300; }
+  @font-face { font-family: Rajdhani; src: url(assets/Rajdhani-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Rajdhani; src: url(assets/Rajdhani-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: ShareTech; src: url(assets/ShareTechMono-Regular.ttf); }
+  :root {
+    --ground: #02090B; --gold: #FFC53D; --teal: #3DFFE5; --text: #FFF6E2; --dim: #8C7B5A;
+    --ja: "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--ground); color: var(--text); overflow: hidden; }
+  .frame { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); display: none; }
+  .frame.v { width: 1080px; height: 1920px; }
+  .frame.on { display: block; }
+  .mono { font-family: ShareTech, monospace; letter-spacing: 0.08em; }
+  .raj { font-family: Rajdhani, sans-serif; }
+  .ja { font-family: var(--ja); }
+  .tag { color: var(--gold); }
+  .teal .tag { color: var(--teal); }
+  .corner { position: absolute; top: 56px; left: 72px; font-size: 18px; color: var(--dim); }
+  .corner b { color: var(--text); font-weight: 400; letter-spacing: 0.5em; font-family: Rajdhani, sans-serif; font-size: 26px; display: block; margin-bottom: 6px; }
+  .ember { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,197,61,0.35) 0%, rgba(255,197,61,0.08) 35%, rgba(2,9,11,0) 70%); }
+  .core { position: absolute; }
+  .core svg, .core img { width: 100%; height: 100%; display: block; }
+  .core { -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 34%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0) 70%); mask-image: radial-gradient(circle at 50% 50%, #000 34%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0) 70%); }
+  .band { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 22px; padding: 18px 30px; border: 1px solid rgba(255,197,61,0.35); background: rgba(2,9,11,0.82); }
+  .teal .band { border-color: rgba(61,255,229,0.35); }
+  .bars { display: flex; gap: 4px; align-items: center; height: 26px; }
+  .bars i { width: 4px; background: var(--gold); display: block; }
+  .teal .bars i { background: var(--teal); }
+  .sub { font-family: Rajdhani, sans-serif; font-weight: 500; font-size: 34px; }
+  .jaline { font-size: 26px; color: rgba(255,246,226,0.72); position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  .hairline { position: absolute; height: 1px; background: rgba(255,197,61,0.55); transform-origin: left center; }
+  .label { position: absolute; font-size: 20px; color: var(--gold); white-space: nowrap; }
+  .label small { display: block; color: var(--dim); font-size: 15px; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- F1 cold open: B, the silence -->
+<section class="frame" id="f1">
+  <div class="corner mono"><b>RAPHAEL</b>// CLAUDE · RAPHAEL-CORE</div>
+  <div class="ember" style="left:810px;top:390px;width:300px;height:300px"></div>
+  <div class="raj" style="position:absolute;left:0;right:0;top:470px;text-align:center;font-weight:300;font-size:92px;letter-spacing:0.04em">Claude works in silence.</div>
+  <div class="mono" style="position:absolute;left:0;right:0;top:610px;text-align:center;font-size:20px;color:var(--dim)">STATE · STANDBY</div>
+</section>
+
+<!-- F2 ignition: B, Notice -->
+<section class="frame" id="f2">
+  <div class="corner mono"><b>RAPHAEL</b>// CLAUDE · RAPHAEL-CORE</div>
+  <div class="core" style="left:600px;top:40px;width:720px;height:720px"><img src="assets/core-raphael.svg" alt=""></div>
+  <div class="raj" style="position:absolute;left:0;right:0;top:770px;text-align:center;font-weight:600;font-size:72px;letter-spacing:0.06em;color:var(--gold)">Raphael reports.</div>
+  <div class="jaline ja" style="top:878px">告。システム起動。指示を待機しています。</div>
+  <div class="band" style="top:934px">
+    <div class="bars"><i style="height:12px"></i><i style="height:24px"></i><i style="height:16px"></i><i style="height:26px"></i></div>
+    <div class="sub"><span class="tag">《Notice》</span> System initialized. Ready for instructions.</div>
+  </div>
+</section>
+
+<!-- F3 inside the app: A + C, the work cue -->
+<section class="frame" id="f3">
+  <div style="position:absolute;inset:0;perspective:2200px">
+    <img src="assets/app-raphael.png" alt="" style="position:absolute;left:-180px;top:40px;width:2260px;transform:rotateY(-14deg) rotateX(4deg);transform-origin:70% 50%;border:1px solid rgba(255,197,61,0.18);opacity:0.92">
+  </div>
+  <div style="position:absolute;inset:0;background:radial-gradient(circle at 76% 46%, rgba(2,9,11,0) 0%, rgba(2,9,11,0) 22%, rgba(2,9,11,0.78) 58%)"></div>
+  <div style="position:absolute;left:0;top:0;bottom:0;width:760px;background:linear-gradient(90deg, rgba(2,9,11,0.96) 60%, rgba(2,9,11,0))"></div>
+  <div class="label mono" style="left:120px;top:300px">STATE · READING<small>Claude is searching the repository</small></div>
+  <div class="label mono" style="left:120px;top:420px">CUE · SPOKEN<small>a line for each tool Claude runs</small></div>
+  <div class="label mono" style="left:120px;top:540px;color:var(--text)">NEXT<small>Target located. · Report.</small></div>
+  <div class="hairline" style="left:520px;top:318px;width:1180px;transform:rotate(12.6deg)"></div>
+  <div class="jaline ja" style="top:878px">リポジトリを照会中。</div>
+  <div class="band" style="top:934px">
+    <div class="bars"><i style="height:20px"></i><i style="height:10px"></i><i style="height:26px"></i><i style="height:14px"></i></div>
+    <div class="sub"><span class="tag">《Notice》</span> Querying repository.</div>
+  </div>
+</section>
+
+<!-- F4 tier split and end card -->
+<section class="frame" id="f4">
+  <div style="position:absolute;inset:0;clip-path:polygon(0 0, 58% 0, 42% 100%, 0 100%)">
+    <div class="core" style="left:40px;top:150px;width:760px;height:760px"><img src="assets/core-raphael.svg" alt=""></div>
+  </div>
+  <div style="position:absolute;inset:0;clip-path:polygon(58% 0, 100% 0, 100% 100%, 42% 100%)">
+    <div class="core" style="left:1120px;top:150px;width:760px;height:760px"><img src="assets/core-great-sage.svg" alt=""></div>
+  </div>
+  <div style="position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg, rgba(2,9,11,0.0) 40%, rgba(2,9,11,0.92) 72%)"></div>
+  <div class="mono" style="position:absolute;left:120px;top:80px;font-size:20px;color:var(--gold)">TIER · RAPHAEL</div>
+  <div class="mono" style="position:absolute;right:120px;top:80px;font-size:20px;color:var(--teal)">TIER · GREAT SAGE</div>
+  <div class="raj" style="position:absolute;left:0;right:0;top:690px;text-align:center;font-weight:600;font-size:96px;letter-spacing:0.42em;padding-left:0.42em">RAPHAEL CORE</div>
+  <div class="mono" style="position:absolute;left:50%;transform:translateX(-50%);top:836px;font-size:28px;padding:18px 34px;border:1px solid rgba(255,197,61,0.45);white-space:nowrap">claude plugin install raphael-core@raphael-core</div>
+  <div class="mono" style="position:absolute;left:0;right:0;top:940px;text-align:center;font-size:22px;color:var(--teal)">github.com/bhurn02/raphael-core · MIT · fan project</div>
+</section>
+
+<!-- F5 vertical: the report -->
+<section class="frame v" id="f5">
+  <div class="corner mono" style="top:90px;left:72px"><b>RAPHAEL</b>// CLAUDE · RAPHAEL-CORE</div>
+  <div class="core" style="left:90px;top:330px;width:900px;height:900px"><img src="assets/core-raphael.svg" alt=""></div>
+  <div class="raj" style="position:absolute;left:0;right:0;top:1290px;text-align:center;font-weight:600;font-size:76px;color:var(--gold)">Raphael reports.</div>
+  <div class="jaline ja" style="top:1410px;font-size:30px">報告。検証完了。すべてのテストが正常に通過しました。</div>
+  <div class="band" style="top:1480px;flex-direction:column;gap:10px;align-items:flex-start;width:900px">
+    <div class="bars"><i style="height:14px"></i><i style="height:26px"></i><i style="height:18px"></i><i style="height:24px"></i></div>
+    <div class="sub" style="font-size:38px"><span class="tag">《Report》</span> Validation complete.<br>All tests passed.</div>
+  </div>
+</section>
+
+<script>
+  const f = new URLSearchParams(location.search).get('f') || 'f1';
+  document.getElementById(f).classList.add('on');
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Rendered videos and build output stay local; the promo source is committed.
+*.mp4
+promo/project/node_modules/
+promo/project/out/
+promo/styleframes/out/
+promo/captures/

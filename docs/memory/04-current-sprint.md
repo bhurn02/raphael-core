@@ -80,6 +80,8 @@
 | L3 | done | 22104f6 | user name out of doc paths, bridge leave fix, gate green, metadata set, v1.0.0 released (2026-12-12 18:37:48) |
 | L4 | done | 9ddd391 | 13 channel rows, drafts: PR line, Reddit x2, Show HN, X post and thread, Dev.to outline; nothing posted (2026-12-12 18:43:51) |
 
+- **Promo video (2026-12-12 20:37:12):** two cuts rendered, source in `docs/demo/promo/` ([log](log/2026-12.md))
+
 **Open items:** owner approves each draft before it goes out; `claude-code-mod` topic for the mods catalog; plugin icon for the Anthropic directory; subreddit rules unread (fetch blocked); fallback: social, copy-editing, stop-slop, launch rules applied inline
 
 - **Earlier runs:** docs (finished 2026-12-10) and new-project (finished 2026-12-09), in [archive/project-studio-runs.md](archive/project-studio-runs.md)
