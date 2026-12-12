@@ -125,6 +125,10 @@ Nothing here has been posted, submitted or opened as a pull request. Each draft 
 | r/TenseiSlime | Tensura fans, the second audience | owner posts today (decided 2026-12-12); check fan-content and self-promotion rules first | Reddit 2 |
 | Show HN | Developer audience with a technical angle (local TTS, file-queue bridge, mod API) | in about a week, after Reddit feedback (decided 2026-12-12) | Show HN |
 | X post and thread | Claude and anime crowds; the demo carries it | owner posts today with `docs/demo/demo-x.mp4` (converted from `docs/images/demo.webp`: H.264, 1024x550, 15.6 s, 5 MB; kept out of git like `demo.mp4`) | X |
+| TikTok | Short video reaches anime fans and developers outside the Claude crowd | ready: needs a recording with sound for best results; `docs/demo/demo-vertical.mp4` (1080x1920, 15.6 s) is silent | TikTok |
+| Instagram Reel | Same vertical video; fans and creators | ready: same video note as TikTok | Instagram |
+| Threads | Short text plus the video; the X crowd on Meta | ready | Threads |
+| Facebook | Anime fan groups and a personal post | ready: post in groups only where their rules allow fan projects | Facebook |
 | Dev.to | A build write-up for search and developers | later: write after the first posts | Dev.to outline |
 | Product Hunt | Wide launch audience | later: needs a warmed-up account and supporters; no product page beyond the repo | none |
 | skills.sh, awesome-claude-skills, MCP registries, Cursor directories | Not a fit: Raphael Core is a mod, not a skill; its one tool is registered inside the mod, not an MCP server; it does not run in Cursor | skipped | none |
@@ -244,6 +248,54 @@ Free, MIT: github.com/bhurn02/raphael-core
 3. The voice runs on your machine: Kokoro through a small Python bridge. The one network call is the summary, made through Claude's own model.
 4. While Claude searches and reads, Raphael calls it out: "Querying repository." then "Target located."
 5. Install: `claude plugin marketplace add bhurn02/raphael-core`, then `claude plugin install raphael-core@raphael-core`. Next: a terminal version and session info in the HUD.
+
+### Video for TikTok, Reels and Threads
+
+`docs/demo/demo-vertical.mp4`: 1080x1920, 15.6 s, the demo centered on the launcher's ground with "Raphael lives inside Claude" in Rajdhani and the repo in Share Tech Mono. Kept out of git like `demo.mp4`. It has no sound, since the README WebP has none; Raphael's voice is the point, so a screen recording with audio (or `docs/demo/demo.mp4` from the work laptop, if it has sound) will do better on TikTok and Reels. Add captions in the app either way.
+
+### TikTok
+
+**DRAFT**
+
+**On-screen text, first second:** Raphael lives inside Claude
+
+**Caption:**
+
+I gave my AI coding assistant Raphael's voice core. It pulses while Claude works, then reports back in Japanese with English subtitles. Free and open source, link in bio: github.com/bhurn02/raphael-core
+
+#tensura #raphael #claudeai #anime #coding
+
+### Instagram Reel
+
+**DRAFT**
+
+**Caption:**
+
+Raphael now lives in the corner of my Claude app. The core pulses while Claude works, and when the reply lands Raphael reports back: "Report. Validation complete. All tests passed." Gold Raphael tier or teal Great Sage, Japanese voice with English subtitles.
+
+Fan project with original art and a synthetic Kokoro voice, free and open source. Link in bio.
+
+#tensura #tenseishitaraslimedattaken #raphael #claudeai #coding
+
+### Threads
+
+**DRAFT**
+
+I built Raphael from Tensura into the Claude desktop app. An animated voice core sits in the margin, pulses while Claude works, and speaks a one-line report when the reply lands, with English subtitles. The voice is Kokoro running on my machine.
+
+Free, MIT: github.com/bhurn02/raphael-core
+
+Topic tag: Claude AI
+
+### Facebook
+
+**DRAFT post** (your profile, with `docs/demo/demo-vertical.mp4` or the landscape `demo-x.mp4`)
+
+I made Raphael from That Time I Got Reincarnated as a Slime into a voice for the AI coding tool I use every day. A gold core pulses while it works, and when it finishes Raphael reports back in Japanese with English subtitles. Switch to Great Sage for the teal version. It is a free fan project with original art and a synthetic voice: github.com/bhurn02/raphael-core
+
+**DRAFT group post** (Tensura fan groups that allow fan projects; read each group's rules first)
+
+Fan project to share: Raphael as a voice core inside Claude, the AI app I code with. It says "Understood" when I send a task and reports back when the work is done, in Japanese with English subtitles, or the Great Sage version says "Affirmative." Original art and a synthetic voice, nothing taken from the anime. Free on GitHub if anyone wants to try it: github.com/bhurn02/raphael-core
 
 ### Dev.to outline (later)
 
