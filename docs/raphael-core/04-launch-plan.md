@@ -114,17 +114,17 @@ Nothing here has been posted, submitted or opened as a pull request. Each draft 
 
 | Channel | Why this one | Status | Draft |
 |---|---|---|---|
-| [awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods) (mods.aidojo.si) | The catalog of Claude Code mods; its scanner finds repos with the `claude-code-mod` topic within hours of a push | ready: needs the `claude-code-mod` topic (owner's yes) and one push, or a seed PR adding `bhurn02/raphael-core` to `data/seeds.txt` in alphabetical order | none needed |
+| [awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods) (mods.aidojo.si) | The catalog of Claude Code mods; its scanner finds repos with the `claude-code-mod` topic within hours of a push | done: `claude-code-mod` topic added 2026-12-12 (owner), picked up after the next push | none needed |
 | [Build with Claude, Themes](https://buildwithclaude.com/themes) ([davepoon/buildwithclaude](https://github.com/davepoon/buildwithclaude)) | 110 listed themes, a Desktop app group of mods with animated backdrops (Snowfall, Pixel Office); entries are added by PR to `web-ui/lib/themes.json` (CONTRIBUTING, "Contributing Themes") | sent: [davepoon/buildwithclaude#1034](https://github.com/davepoon/buildwithclaude/pull/1034), 2026-12-12 | themes.json entry D |
 | [claudecodeagents.com, Themes & HUDs](https://www.claudecodeagents.com/mods/category/ui/) | 59 mods ranked by GitHub stars (Flightdeck is there at 357); an aggregator: each page shows the curated lists that carry the mod ("Listed in": awesome-claude-code, jqueryscript/awesome-claude-code, subinium/awesome-claude-code); no submit form seen (owner screenshots, 2026-12-12) | later: follows from the list PRs above; nothing to submit |
 | [awesome-claude-code-plugins](https://github.com/ccplugins/awesome-claude-code-plugins) | Plugin list | blocked: GitHub refused the PR ("does not have the correct permissions to execute CreatePullRequest"); the list has merged nothing since 2026-08-12; branch `add-raphael-core` kept on the owner's fork | PR summary A |
 | [jqueryscript/awesome-claude-code](https://github.com/jqueryscript/awesome-claude-code) | General Claude Code list, read by claudecodeagents.com | held: the maintainer adds entries in his own batches and merged none of the last 30 PRs; entries show star counts; revisit once Raphael Core has stars | PR summary A |
 | [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code) | Largest list, but the maintainer asks for projects with users first and takes suggestions through issues only | later: after outside installs or stars | issue text B |
-| Anthropic plugin directory | Reviewed listing in Claude's own plugin browser | later: needs a square PNG icon (`mod/.claude-plugin/icon.png`, 512 to 2048 px; validator warning) | listing copy C |
-| r/ClaudeAI | Claude users, the main audience | ready: check the sub's current rules and flair before posting (the rules page could not be fetched here) | Reddit 1 |
-| r/TenseiSlime | Tensura fans, the second audience | ready: check fan-content and self-promotion rules first | Reddit 2 |
-| Show HN | Developer audience with a technical angle (local TTS, file-queue bridge, mod API) | ready | Show HN |
-| X post and thread | Claude and anime crowds; the demo carries it | ready: the visual is `docs/images/demo.webp`; X may show an animated WebP as a still, so convert it to MP4 or use `docs/demo/demo.mp4` from the work laptop | X |
+| Anthropic plugin directory | Reviewed listing in Claude's own plugin browser | ready: icon added at `mod/.claude-plugin/icon.png` (1024 px, the gold core); validator warning cleared | listing copy C |
+| r/ClaudeAI | Claude users, the main audience | owner posts today (decided 2026-12-12); check the rules and flair first | Reddit 1 |
+| r/TenseiSlime | Tensura fans, the second audience | owner posts today (decided 2026-12-12); check fan-content and self-promotion rules first | Reddit 2 |
+| Show HN | Developer audience with a technical angle (local TTS, file-queue bridge, mod API) | in about a week, after Reddit feedback (decided 2026-12-12) | Show HN |
+| X post and thread | Claude and anime crowds; the demo carries it | owner posts today with `docs/demo/demo-x.mp4` (converted from `docs/images/demo.webp`: H.264, 1024x550, 15.6 s, 5 MB; kept out of git like `demo.mp4`) | X |
 | Dev.to | A build write-up for search and developers | later: write after the first posts | Dev.to outline |
 | Product Hunt | Wide launch audience | later: needs a warmed-up account and supporters; no product page beyond the repo | none |
 | skills.sh, awesome-claude-skills, MCP registries, Cursor directories | Not a fit: Raphael Core is a mod, not a skill; its one tool is registered inside the mod, not an MCP server; it does not run in Cursor | skipped | none |
@@ -235,7 +235,7 @@ An animated voice core that reads while Claude works and speaks a one-line repor
 
 Free, MIT: github.com/bhurn02/raphael-core
 
-[visual: demo video converted from docs/images/demo.webp, or docs/demo/demo.mp4]
+[visual: docs/demo/demo-x.mp4]
 
 **DRAFT thread**
 
