@@ -124,11 +124,11 @@ Nothing here has been posted, submitted or opened as a pull request. Each draft 
 | r/ClaudeAI | Claude users, the main audience | owner posts today (decided 2026-12-12); check the rules and flair first | Reddit 1 |
 | r/TenseiSlime | Tensura fans, the second audience | owner posts today (decided 2026-12-12); check fan-content and self-promotion rules first | Reddit 2 |
 | Show HN | Developer audience with a technical angle (local TTS, file-queue bridge, mod API) | in about a week, after Reddit feedback (decided 2026-12-12) | Show HN |
-| X post and thread | Claude and anime crowds; the demo carries it | owner posts today with `docs/demo/demo-x.mp4` (converted from `docs/images/demo.webp`: H.264, 1024x550, 15.6 s, 5 MB; kept out of git like `demo.mp4`) | X |
-| TikTok | Short video reaches anime fans and developers outside the Claude crowd | ready: needs a recording with sound for best results; `docs/demo/demo-vertical.mp4` (1080x1920, 15.6 s) is silent | TikTok |
-| Instagram Reel | Same vertical video; fans and creators | ready: same video note as TikTok | Instagram |
-| Threads | Short text plus the video; the X crowd on Meta | ready | Threads |
-| Facebook | Anime fan groups and a personal post | ready: post in groups only where their rules allow fan projects | Facebook |
+| X post and thread | Claude and anime crowds; the demo carries it | owner posts today with `docs/demo/raphael-core-promo-16x9.mp4` (37 s, with sound) | X |
+| TikTok | Short video reaches anime fans and developers outside the Claude crowd | ready: `docs/demo/raphael-core-promo-9x16.mp4` (26.6 s, with sound) | TikTok |
+| Instagram Reel | Same vertical video; fans and creators | ready: `docs/demo/raphael-core-promo-9x16.mp4` | Instagram |
+| Threads | Short text plus the video; the X crowd on Meta | ready: `docs/demo/raphael-core-promo-9x16.mp4` | Threads |
+| Facebook | Anime fan groups and a personal post | ready: `docs/demo/raphael-core-promo-16x9.mp4` on the profile, `docs/demo/raphael-core-promo-9x16.mp4` in groups; post in groups only where their rules allow fan projects | Facebook |
 | Dev.to | A build write-up for search and developers | later: write after the first posts | Dev.to outline |
 | Product Hunt | Wide launch audience | later: needs a warmed-up account and supporters; no product page beyond the repo | none |
 | skills.sh, awesome-claude-skills, MCP registries, Cursor directories | Not a fit: Raphael Core is a mod, not a skill; its one tool is registered inside the mod, not an MCP server; it does not run in Cursor | skipped | none |
@@ -177,7 +177,7 @@ PR title: `Add Raphael Core theme`. PR body: one line, "Desktop app mod: Raphael
 
 ### Reddit 1: r/ClaudeAI
 
-**DRAFT**
+**DRAFT** · video: `docs/demo/raphael-core-promo-16x9.mp4` (upload it as the post's video, text in the body)
 
 **Title:** I gave Claude a voice core: Raphael speaks a one-line report when each reply lands (local TTS, open source)
 
@@ -203,7 +203,7 @@ Repo: https://github.com/bhurn02/raphael-core
 
 ### Reddit 2: r/TenseiSlime
 
-**DRAFT**
+**DRAFT** · video: `docs/demo/raphael-core-promo-9x16.mp4`
 
 **Title:** I made Raphael (and Great Sage) into a voice core for my AI coding assistant
 
@@ -215,7 +215,7 @@ Free and open source: https://github.com/bhurn02/raphael-core
 
 ### Show HN
 
-**DRAFT**
+**DRAFT** · HN takes no video: link `docs/demo/raphael-core-promo-16x9.mp4` from the repo README or a first comment if you upload it to GitHub or YouTube
 
 **Title:** Show HN: Raphael Core, a voice core mod for Claude with local Kokoro TTS
 
@@ -239,7 +239,7 @@ An animated voice core that reads while Claude works and speaks a one-line repor
 
 Free, MIT: github.com/bhurn02/raphael-core
 
-[visual: docs/demo/demo-x.mp4]
+[video: `docs/demo/raphael-core-promo-16x9.mp4`]
 
 **DRAFT thread**
 
@@ -249,15 +249,22 @@ Free, MIT: github.com/bhurn02/raphael-core
 4. While Claude searches and reads, Raphael calls it out: "Querying repository." then "Target located."
 5. Install: `claude plugin marketplace add bhurn02/raphael-core`, then `claude plugin install raphael-core@raphael-core`. Next: a terminal version and session info in the HUD.
 
-### Video for TikTok, Reels and Threads
+### The videos
 
-`docs/demo/demo-vertical.mp4`: 1080x1920, 15.6 s, the demo centered on the launcher's ground with "Raphael lives inside Claude" in Rajdhani and the repo in Share Tech Mono. Kept out of git like `demo.mp4`. It has no sound, since the README WebP has none; Raphael's voice is the point, so a screen recording with audio (or `docs/demo/demo.mp4` from the work laptop, if it has sound) will do better on TikTok and Reels. Add captions in the app either way.
+Both cuts are the promo made with video-shotcraft (source in `docs/demo/promo/`), kept out of git; attach the file when posting.
+
+| File | Size | Use on | Notes |
+|---|---|---|---|
+| `docs/demo/raphael-core-promo-16x9.mp4` | 1920x1080, 37 s, -14.5 LUFS | X, YouTube, Facebook profile, README, Show HN comment | Opens on "Claude works in silence.", HUD boot-up, the real app, work cues, the report, the Great Sage switch, end card with both install lines |
+| `docs/demo/raphael-core-promo-9x16.mp4` | 1080x1920, 26.6 s, -14.3 LUFS | TikTok, Instagram Reels, YouTube Shorts, Threads, Facebook groups | Same story with large English captions for phones; the tier switch plays behind the end card |
+
+Both have Raphael's real voice (Japanese) with English subtitles burned in, so no captions are needed in the app. The older `demo-x.mp4` and `demo-vertical.mp4` are silent and replaced by these.
 
 ### TikTok
 
 **DRAFT**
 
-**On-screen text, first second:** Raphael lives inside Claude
+**Video:** `docs/demo/raphael-core-promo-9x16.mp4`. It opens on "Claude works in silence." within the first half second, so no extra on-screen text is needed.
 
 **Caption:**
 
@@ -267,7 +274,7 @@ I gave my AI coding assistant Raphael's voice core. It pulses while Claude works
 
 ### Instagram Reel
 
-**DRAFT**
+**DRAFT** · video: `docs/demo/raphael-core-promo-9x16.mp4`
 
 **Caption:**
 
@@ -279,7 +286,7 @@ Fan project with original art and a synthetic Kokoro voice, free and open source
 
 ### Threads
 
-**DRAFT**
+**DRAFT** · video: `docs/demo/raphael-core-promo-9x16.mp4`
 
 I built Raphael from Tensura into the Claude desktop app. An animated voice core sits in the margin, pulses while Claude works, and speaks a one-line report when the reply lands, with English subtitles. The voice is Kokoro running on my machine.
 
@@ -289,11 +296,11 @@ Topic tag: Claude AI
 
 ### Facebook
 
-**DRAFT post** (your profile, with `docs/demo/demo-vertical.mp4` or the landscape `demo-x.mp4`)
+**DRAFT post** (your profile, with `docs/demo/raphael-core-promo-16x9.mp4`)
 
 I made Raphael from That Time I Got Reincarnated as a Slime into a voice for the AI coding tool I use every day. A gold core pulses while it works, and when it finishes Raphael reports back in Japanese with English subtitles. Switch to Great Sage for the teal version. It is a free fan project with original art and a synthetic voice: github.com/bhurn02/raphael-core
 
-**DRAFT group post** (Tensura fan groups that allow fan projects; read each group's rules first)
+**DRAFT group post** (Tensura fan groups that allow fan projects; read each group's rules first; with `docs/demo/raphael-core-promo-9x16.mp4`)
 
 Fan project to share: Raphael as a voice core inside Claude, the AI app I code with. It says "Understood" when I send a task and reports back when the work is done, in Japanese with English subtitles, or the Great Sage version says "Affirmative." Original art and a synthetic voice, nothing taken from the anime. Free on GitHub if anyone wants to try it: github.com/bhurn02/raphael-core
 
