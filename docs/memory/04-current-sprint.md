@@ -75,10 +75,10 @@
 
 | Batch | Status | Commit | Notes |
 |---|---|---|---|
-| L1 | done | | launch plan signed 2026-12-12 18:20:34; roadmap: terminal, Flightdeck HUD, effort and cache (BL-SUITE-001) |
-| L2 | done | | MIT LICENSE, CHANGELOG, README roadmap and license, 3 corrections, live counts 0 stars 0 forks (2026-12-12 18:22:07) |
-| L3 | next | | |
-| L4 | pending | | |
+| L1 | done | c476616 | launch plan signed 2026-12-12 18:20:34; roadmap: terminal, Flightdeck HUD, effort and cache (BL-SUITE-001) |
+| L2 | done | a3565f6 | MIT LICENSE, CHANGELOG, README roadmap and license, 3 corrections, live counts 0 stars 0 forks (2026-12-12 18:22:07) |
+| L3 | done | 22104f6 | user name out of doc paths, bridge leave fix, gate green, metadata set, v1.0.0 released (2026-12-12 18:37:48) |
+| L4 | next | | drafts only: directories, Reddit, X, Show HN |
 
 **Open items:** none yet
 
