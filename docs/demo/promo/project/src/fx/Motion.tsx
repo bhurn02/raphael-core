@@ -1,4 +1,4 @@
-// Motion 动效公共件 —— 源自 motion-lab 孵化轮沉淀的 48 张卡共用：
+// Motion 动效公共件 , ,  源自 motion-lab 孵化轮沉淀的 48 张卡共用：
 // 缓动表 E / 分段进度 seg / 插值 lerp / 确定性伪随机 rand + DesignStage 设计坐标容器。
 // 全部是纯函数，由 useCurrentFrame 驱动，满足 Remotion 确定性渲染要求。
 import React from 'react';
@@ -29,7 +29,7 @@ export const E = {
 
 export const lerp = (t: number, a: number, b: number) => a + (b - a) * t;
 
-// 分段进度：t 在 [t0,t1] 内归一化后过 ease，越界钳位——所有动效的时间轴原语
+// 分段进度：t 在 [t0,t1] 内归一化后过 ease，越界钳位, , 所有动效的时间轴原语
 export const seg = (t: number, t0: number, t1: number, ease: (x: number) => number = E.linear) =>
   ease(Math.min(1, Math.max(0, (t - t0) / (t1 - t0))));
 

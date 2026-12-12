@@ -1,7 +1,7 @@
-// Polish 质感工具件（Phase 0）——给 demo 做"成品感"收尾的小工具：贝塞尔缓动、
+// Polish 质感工具件（Phase 0）, , 给 demo 做"成品感"收尾的小工具：贝塞尔缓动、
 // 胶片颗粒、暗角、两层软阴影 / 发丝线 / 内高光、按速度计算的方向性运动模糊、
 // 柔光渐变背景。全部是 props / frame 的纯函数，确定性渲染（无 Math.random / Date）。
-// 依赖仅 remotion + react；可选共享件——copy demo 时一并带上并改 import 路径。
+// 依赖仅 remotion + react；可选共享件, , copy demo 时一并带上并改 import 路径。
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 
@@ -143,7 +143,7 @@ const grainTile = (variant: number, tile: number, freq: number) => {
 };
 
 // 胶片颗粒：铺满父级（absolute inset 0）的灰度噪点层，每 step 帧换一次纹理与偏移（确定性）。
-// 亮场 opacity 0.04–0.08、暗场 0.06–0.12；blend 默认 overlay（暗场可试 'soft-light' / 'screen'）。
+// 亮场 opacity 0.04 to 0.08、暗场 0.06 to 0.12；blend 默认 overlay（暗场可试 'soft-light' / 'screen'）。
 // 用途：大面积渐变防色带、给平面 UI 一点胶片质感。放在要覆盖的内容之后（上层）。
 export const Grain: React.FC<{
   opacity?: number; step?: number; scale?: number; freq?: number;
@@ -164,7 +164,7 @@ export const Grain: React.FC<{
 };
 
 // 暗角：铺满父级的径向渐变压边。strength = 四角最大不透明度（0.2 轻 / 0.4 中 / 0.6 重），
-// inner = 完全透明的中心半径比例（0–1），color 用带色相的深色而非纯黑；cx/cy 可偏移光心（0–1）。
+// inner = 完全透明的中心半径比例（0 to 1），color 用带色相的深色而非纯黑；cx/cy 可偏移光心（0 to 1）。
 export const Vignette: React.FC<{
   strength?: number; inner?: number; color?: string; cx?: number; cy?: number; style?: React.CSSProperties;
 }> = ({ strength = 0.35, inner = 0.5, color = '#0b0c12', cx = 0.5, cy = 0.46, style }) => {
@@ -210,7 +210,7 @@ export const SpeedBlur: React.FC<{
 };
 
 // 柔光背景：低对比纵向渐变 + 一处柔和主光斑（+ 可选强调色余光）+ 暗角 + 颗粒，替代死平纯色底。
-// tone 亮/暗；light = 主光位置（0–1，默认左上偏中）；accent 给一抹极淡的色相余光；drift>0 时光斑缓慢漂移（px 幅度）。
+// tone 亮/暗；light = 主光位置（0 to 1，默认左上偏中）；accent 给一抹极淡的色相余光；drift>0 时光斑缓慢漂移（px 幅度）。
 export const Backdrop: React.FC<{
   tone?: 'light' | 'dark'; light?: { x: number; y: number }; accent?: string;
   grain?: number; vignette?: number; drift?: number; style?: React.CSSProperties;
