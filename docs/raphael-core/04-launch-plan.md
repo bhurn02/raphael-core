@@ -115,6 +115,8 @@ Nothing here has been posted, submitted or opened as a pull request. Each draft 
 | Channel | Why this one | Status | Draft |
 |---|---|---|---|
 | [awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods) (mods.aidojo.si) | The catalog of Claude Code mods; its scanner finds repos with the `claude-code-mod` topic within hours of a push | ready: needs the `claude-code-mod` topic (owner's yes) and one push, or a seed PR adding `bhurn02/raphael-core` to `data/seeds.txt` in alphabetical order | none needed |
+| [Build with Claude, Themes](https://buildwithclaude.com/themes) ([davepoon/buildwithclaude](https://github.com/davepoon/buildwithclaude)) | 110 listed themes, a Desktop app group of mods with animated backdrops (Snowfall, Pixel Office); entries are added by PR to `web-ui/lib/themes.json` (CONTRIBUTING, "Contributing Themes") | ready | themes.json entry D |
+| [claudecodeagents.com, Mods, UI](https://www.claudecodeagents.com/mods/category/ui/) | A mods catalog by category | later: the site refused the fetch (HTTP 403), so how it lists mods is unread; check it in your browser | none yet |
 | [awesome-claude-code-plugins](https://github.com/ccplugins/awesome-claude-code-plugins) | Plugin list; no contributing rules published | ready | PR summary A |
 | [jqueryscript/awesome-claude-code](https://github.com/jqueryscript/awesome-claude-code) | General Claude Code list; no contributing rules published | ready | PR summary A |
 | [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code) | Largest list, but the maintainer asks for projects with users first and takes suggestions through issues only | later: after outside installs or stars | issue text B |
@@ -133,6 +135,30 @@ Nothing here has been posted, submitted or opened as a pull request. Each draft 
 ```
 - [Raphael Core](https://github.com/bhurn02/raphael-core): Tensura fan mod for the Claude desktop app. An animated voice core that speaks a one-line report of each reply, voiced locally by Kokoro, with English subtitles. MIT.
 ```
+
+### themes.json entry D (Build with Claude)
+
+Appended to `web-ui/lib/themes.json` in a PR, per the repo's CONTRIBUTING:
+
+```json
+{
+  "slug": "raphael-core",
+  "name": "Raphael Core",
+  "author": "bhurn02",
+  "repo": "bhurn02/raphael-core",
+  "path": "mod",
+  "kind": "desktop",
+  "appearance": "dark",
+  "description": "Raphael from Tensura as a gold or teal voice core in the margin that pulses while Claude works, then speaks a one-line report of each reply in a local Kokoro voice, with English subtitles.",
+  "preview": "https://raw.githubusercontent.com/bhurn02/raphael-core/main/docs/images/app-raphael.png",
+  "install": [
+    "/plugin marketplace add bhurn02/raphael-core",
+    "/plugin install raphael-core@raphael-core"
+  ]
+}
+```
+
+PR title: `Add Raphael Core theme`. PR body: one line, "Desktop app mod: Raphael's voice core in the margin with spoken one-line reports, local Kokoro voice. MIT."
 
 ### Issue text B (later)
 
