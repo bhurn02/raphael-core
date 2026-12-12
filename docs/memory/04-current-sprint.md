@@ -65,6 +65,25 @@
 
 ## project-studio
 
+- **Started:** 2026-12-12 18:03:06
+- **Mode / track:** launch / Open-Source Git Project (Claude Code plugin), commercializing no; L4 channels: Claude and skill directories, Reddit, X post and thread, Show HN
+- **Stack:** Claude mod (TypeScript hooks module) + Python Kokoro bridge
+- **Scope:** `docs/raphael-core/04-launch-plan.md`, `README.md`, `LICENSE` (MIT, owner 2026-12-12), GitHub metadata, release; adoption goal: plugin installs
+- **Binding constraints:** no redesign (ADR-002), original art and voice (ADR-010), no dashes, no CDN; nothing posted, tagged or submitted without the owner's yes
+- **Companions:** found product-marketing, copywriting, cro, copy-editing, stop-slop, dx-fact-check, publish-project-to-github, launch, directory-submissions, community-marketing, social; fallback: readme-studio (README sections inline), pricing (not needed, free)
+- **Routed in:** BL-REL-001
+
+| Batch | Status | Commit | Notes |
+|---|---|---|---|
+| L1 | done | | launch plan signed 2026-12-12 18:20:34; roadmap: terminal, Flightdeck HUD, effort and cache (BL-SUITE-001) |
+| L2 | in progress | | |
+| L3 | pending | | |
+| L4 | pending | | |
+
+**Open items:** none yet
+
+### Earlier run: docs (finished 2026-12-10 16:57:44)
+
 - **Started:** 2026-12-10 16:31:05
 - **Mode / track:** docs / n/a · deliverable README, vibe Visual (modeled on the structure of ishuagrawal/claude-code-themes), reader: owner on another machine
 - **Stack:** Claude mod (TypeScript hooks module) + Python Kokoro bridge
