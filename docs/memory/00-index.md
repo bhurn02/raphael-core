@@ -23,8 +23,8 @@
 - **Done 2026-12-10:** voice engines stop with Claude, one at a time (ADR-021); owner check passed 2026-12-11 (quit and mod off leave no bridge)
 - **2026-12-11:** boot line plays once per session across reloads (`claimBoot`), owner check passed, unit test in `mod/tests/boot.test.tsx`
 - **Open items:** in `04-current-sprint.md`: mic (BL-VOICE-003), dictation and terminal origins wait on Phase 5 or the platform
-- **Done 2026-12-12:** launch run L1 to L4 (BL-REL-001): plan signed, MIT license, README roadmap, v1.0.0 released (https://github.com/bhurn02/raphael-core/releases/tag/v1.0.0), drafts in `docs/raphael-core/04-launch-plan.md` waiting for the owner's word-for-word approval; bridge leave fix for engines without `$.fs.remove` (not yet checked in the app after `claude plugin update`)
-- **Next session:** check the bridge leave fix in the app, approve and send the launch drafts, then Phase 5 Terminal; after it, BL-UI-002 (Flightdeck HUD options) and BL-SUITE-001 (effort, cache, keep-warm). Clean-machine install passed on the personal laptop 2026-12-12. Work laptop loads the mod through `CLAUDE_CODE_PLUGIN_DIRS`; `docs/demo/demo.mp4` stays there.
+- **Done 2026-12-12:** launch run L1 to L4 (BL-REL-001): plan signed, MIT license, README roadmap, v1.0.0 released (https://github.com/bhurn02/raphael-core/releases/tag/v1.0.0), drafts in `docs/raphael-core/04-launch-plan.md` waiting for the owner's word-for-word approval; bridge leave fix for engines without `$.fs.remove`, owner check passed 2026-12-12 19:02:23 after a reinstall (settings kept)
+- **Next session:** approve and send the launch drafts, then Phase 5 Terminal; after it, BL-UI-002 (Flightdeck HUD options) and BL-SUITE-001 (effort, cache, keep-warm). Clean-machine install passed on the personal laptop 2026-12-12. Work laptop loads the mod through `CLAUDE_CODE_PLUGIN_DIRS`; `docs/demo/demo.mp4` stays there.
 
 ## Conventions
 
