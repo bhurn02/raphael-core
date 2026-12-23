@@ -3,6 +3,7 @@
 
 import type { RaphaelSettings as Settings } from '../types'
 
+// enabled: the whole mod (ADR-024); off, Claude looks and sounds as without it, and only /raphael answers.
 // voice: Raphael speaks; off, captions only and the core stays idle after a reply.
 // sensei: Call me Sensei, Japanese voice and the _ja takes; off, English (ADR-004).
 // motion: off, a still core and still level bars.
@@ -15,6 +16,7 @@ import type { RaphaelSettings as Settings } from '../types'
 export type { Settings }
 
 export const DEFAULTS: Settings = {
+  enabled: true,
   voice: true,
   sensei: true,
   motion: true,
@@ -27,13 +29,14 @@ export const DEFAULTS: Settings = {
 }
 export const STORE_KEY = 'settings'
 
-type Flag = 'voice' | 'sensei' | 'motion' | 'cues'
+type Flag = 'enabled' | 'voice' | 'sensei' | 'motion' | 'cues'
 
 /** Reads whatever was stored, keeping only valid fields over the defaults. */
 export function coerce(raw: unknown): Settings {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
   const bool = (k: Flag) => (typeof o[k] === 'boolean' ? (o[k] as boolean) : DEFAULTS[k])
   return {
+    enabled: bool('enabled'),
     voice: bool('voice'),
     sensei: bool('sensei'),
     motion: bool('motion'),
@@ -50,7 +53,7 @@ const ON = new Set(['on', 'yes', 'true', '1'])
 const OFF = new Set(['off', 'no', 'false', '0'])
 
 export const USAGE =
-  'Usage: /raphael [setup] [voice on|off] [sensei on|off] [address sensei|emperor|none] [motion on|off] [tier great-sage|raphael] ' +
+  'Usage: /raphael [on|off] [setup] [voice on|off] [sensei on|off] [address sensei|emperor|none] [motion on|off] [tier great-sage|raphael] ' +
   '[side right|left] [pack persona|launcher] [cues on|off] [path <lemo-opuscar folder>|auto]'
 
 /** Applies one `/raphael` argument line; returns the patch, or the reason it is not one. */
@@ -61,6 +64,9 @@ export function parseArgs(args: string): { patch: Partial<Settings> } | { error:
   const flag = (k: Flag) =>
     ON.has(v) ? { patch: { [k]: true } } : OFF.has(v) ? { patch: { [k]: false } } : { error: `${k} takes on or off` }
   switch (name.toLowerCase()) {
+    case 'on':
+    case 'off':
+      return value ? { error: USAGE } : { patch: { enabled: name.toLowerCase() === 'on' } }
     case 'voice':
     case 'sensei':
     case 'motion':
@@ -92,9 +98,13 @@ export const ADDRESS_LABEL: Record<Settings['address'], string> = {
 /** The tier's palette (ADR-020): Great Sage teal, Raphael gold. */
 export const paletteOf = (s: Pick<Settings, 'tier'>) => (s.tier === 'great-sage' ? 'teal' : 'gold')
 
+/** The way back, shown whenever Raphael is off: the band and its cog are gone then. */
+export const OFF_HINT = 'Type /raphael on to bring it back.'
+
 export function describe(s: Settings): string {
   const on = (b: boolean) => (b ? 'on' : 'off')
   return [
+    s.enabled ? 'Raphael Core: on' : `Raphael Core: off. ${OFF_HINT}`,
     `Voice: ${on(s.voice)}`,
     `Call me Sensei: ${on(s.sensei)}`,
     `Skill Tier: ${s.tier === 'great-sage' ? 'Great Sage (teal)' : 'Raphael (gold)'}`,

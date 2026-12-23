@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `/raphael on` and `/raphael off`, also in the settings panel: turns the whole mod on or off
+
 ## 1.0.0 (2026-12-12)
 
 First public release.

@@ -157,6 +157,7 @@ For hot reload in one session, ask Claude to load Raphael Core for testing: it l
 
 | Command | What it does |
 |---|---|
+| `/raphael on` · `off` | The whole mod. Off: no theme, core, band or voice, and the voice engine stops; `/raphael on` brings it back |
 | `/raphael tier great-sage` · `raphael` | Skill Tier: palette, boot line and send word |
 | `/raphael voice on` · `off` | Off: subtitles only |
 | `/raphael sensei on` · `off` | Call me Sensei: Japanese voice with English subtitles; off, English voice |

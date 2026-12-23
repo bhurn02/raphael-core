@@ -36,6 +36,14 @@ test('/raphael arguments', async () => {
   expect(describe(DEFAULTS).includes('Call me Sensei: on')).toBe(true)
 })
 
+test('on and off switch the whole mod, on by default (ADR-024)', async () => {
+  expect(parseArgs('off')).toEqual({ patch: { enabled: false } })
+  expect(parseArgs('ON')).toEqual({ patch: { enabled: true } })
+  expect(parseArgs('off voice')).toEqual({ error: USAGE })
+  expect(coerce({ voice: false }).enabled).toBe(true)
+  expect(describe({ ...DEFAULTS, enabled: false }).includes('Type /raphael on')).toBe(true)
+})
+
 test('a stored palette becomes its Skill Tier (ADR-020); a stored tier wins', async () => {
   expect(coerce({ palette: 'teal' }).tier).toBe('great-sage')
   expect(coerce({ palette: 'gold' }).tier).toBe('raphael')

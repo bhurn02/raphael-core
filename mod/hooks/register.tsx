@@ -10,7 +10,7 @@ import { PALETTES, themeColors } from './look'
 import { resolvePaths, type Paths } from './paths'
 import { play, type Playing } from './player'
 import { sceneSvg } from './scene'
-import { ADDRESS_LABEL, DEFAULTS, STORE_KEY, USAGE, coerce, describe, paletteOf, parseArgs } from './settings'
+import { ADDRESS_LABEL, DEFAULTS, OFF_HINT, STORE_KEY, USAGE, coerce, describe, paletteOf, parseArgs } from './settings'
 import { runSetup } from './setup'
 import { ADDRESS_WORD, addressJa, fallback, subtitleOf, summarize, type Line } from './summary'
 
@@ -21,7 +21,7 @@ const sub = atom({ plugin: 'raphael-core', key: 'sub' } as const, null as Captio
 const speech = atom({ plugin: 'raphael-core', key: 'speech' } as const, null as Speech | null, { shape: 'speech-1' })
 const project = atom({ plugin: 'raphael-core', key: 'project' } as const, 'claude', { shape: 'project-1' })
 const attention = atom({ plugin: 'raphael-core', key: 'attention' } as const, false, { shape: 'attention-1' })
-const settings = atom({ plugin: 'raphael-core', key: 'settings' } as const, DEFAULTS as Settings, { shape: 'settings-2' })
+const settings = atom({ plugin: 'raphael-core', key: 'settings' } as const, DEFAULTS as Settings, { shape: 'settings-3' })
 const configOpen = atom({ plugin: 'raphael-core', key: 'configOpen' } as const, false, { shape: 'config-open-1' })
 const booted = atom({ plugin: 'raphael-core', key: 'booted' } as const, false, { shape: 'booted-1' })
 
@@ -58,6 +58,8 @@ let addressed = -1
 /** The current turn's work cue (spec section 6). */
 let cue: CueState = NO_CUE
 let warned = false
+/** False where the boot line stays silent: the terminal draws no core. */
+let bootSpeaks = false
 /** True while /raphael setup runs, so a second one waits for it. */
 let settingUp = false
 
@@ -81,6 +83,10 @@ async function startSetup($: EngineInterface): Promise<string> {
       paths = await resolvePaths($, lemo)
       bridge = { p: paths }
       warned = false
+      if (!(await read($, settings)).enabled) {
+        $.ui.toast(`Raphael: setup finished. ${OFF_HINT}`)
+        return
+      }
       const up = await ensureBridge($, bridge)
       await update($, attention, () => !up)
       $.ui.toast(up ? 'Raphael: voice engine ready. Replies are spoken from now on.' : 'Raphael: setup finished, but the voice engine did not start.')
@@ -94,6 +100,7 @@ async function startSetup($: EngineInterface): Promise<string> {
 }
 
 export async function setLook($: EngineInterface): Promise<string> {
+  if (!(await read($, settings)).enabled) return 'Raphael Core is off'
   const { theme, problems } = themeColors(paletteOf(await read($, settings)))
   const unpainted = problems.find(l => l.startsWith("Desktop won't paint"))
   if (unpainted) $.ui.toast(unpainted)
@@ -127,6 +134,8 @@ function settle($: EngineInterface, ms: number, back: CoreMode = 'standby') {
 /** Speaks a WAV with its envelope: SPEAKING, caption, player, then STANDBY. */
 async function say($: EngineInterface, wav: string, env: number[], caption: Caption, back: CoreMode = 'standby') {
   cutSpeech()
+  // Turned off while this line was on its way.
+  if (!(await read($, settings)).enabled) return
   if (!(await read($, settings)).voice) {
     // Voice off: the caption alone, the core as idle (PRD 6.4).
     await setState($, back, caption)
@@ -182,6 +191,7 @@ async function workCue($: EngineInterface, tool: string) {
 
 /** One warning per session when the voice cannot be made (PRD 6.4). */
 async function warn($: EngineInterface, why: string) {
+  if (!(await read($, settings)).enabled) return
   await update($, attention, () => true)
   if (warned) return
   warned = true
@@ -244,6 +254,7 @@ export const HELP = [
 
 async function act($: EngineInterface, line: string): Promise<string> {
   const [action = '', ...rest] = line.trim().split(/\s+/)
+  if (action !== 'raphael' && !(await read($, settings)).enabled) return `Raphael Core is off. ${OFF_HINT}`
   switch (action) {
     case 'look':
       return setLook($)
@@ -302,13 +313,47 @@ async function act($: EngineInterface, line: string): Promise<string> {
   }
 }
 
+/** Boot line (once per session) and the bridge warmed for the first reply, without holding the caller. */
+async function wake($: EngineInterface) {
+  try {
+    const s = await read($, settings)
+    const pick = clip('boot', s.sensei, s.pack, s.address, s.tier)
+    if (pick && bootSpeaks && (await claimBoot($))) await sayClip($, pick)
+    paths ??= await resolvePaths($, s.lemo)
+    const b = (bridge ??= { p: paths })
+    const up = await ensureBridge($, b)
+    // Turned off while the bridge was starting: leave it, so it exits.
+    if (!(await read($, settings)).enabled) await leaveBridge($, b)
+    else if (!up) await warn($, 'voice engine not installed (type /raphael setup)')
+  } catch (err) {
+    await warn($, err instanceof Error ? err.message : String(err))
+  }
+}
+
+/** The master switch (ADR-024), run after the setting changed: the whole mod comes up, or goes quiet. */
+async function setPower($: EngineInterface, on: boolean) {
+  turn++ // drops a reply line still rendering
+  cue = NO_CUE
+  cutSpeech()
+  await setState($, 'standby', null)
+  if (on) {
+    await setLook($)
+    void wake($)
+  } else {
+    // The owner asked for it, which is the only time a clear is right: it drops whatever theme stands.
+    await $.theme.clear()
+    if (bridge) await leaveBridge($, bridge)
+  }
+  $.ui.invalidate('ui.render')
+}
+
 /** Saves a settings change and applies it at once (PRD 6.3). */
 async function applySettings($: EngineInterface, patch: Partial<Settings>): Promise<Settings> {
   const before = await read($, settings)
   const next = coerce({ ...before, ...patch })
   await update($, settings, () => next)
   await $.store.set(STORE_KEY, next)
-  if (next.tier !== before.tier) await setLook($)
+  if (next.tier !== before.tier && next.enabled === before.enabled) await setLook($)
   if (!next.voice) cutSpeech()
   if (next.lemo !== before.lemo) {
     // A new voice folder: stop the running bridge so the next line starts one from there.
@@ -316,6 +361,7 @@ async function applySettings($: EngineInterface, patch: Partial<Settings>): Prom
     paths = undefined
     bridge = undefined
   }
+  if (next.enabled !== before.enabled) await setPower($, next.enabled)
   return next
 }
 
@@ -339,8 +385,8 @@ export const register: Register = on => {
     await setLook($)
     await $.command.register({
       name: 'raphael',
-      description: 'Raphael settings: voice, Call me Sensei, address, motion, Skill Tier, core side, voice pack, work cues, voice folder',
-      argumentHint: 'setup, voice|sensei|motion|cues on|off, address sensei|emperor|none, tier great-sage|raphael, side right|left, pack persona|launcher, path <folder>|auto',
+      description: 'Raphael settings: on or off, voice, Call me Sensei, address, motion, Skill Tier, core side, voice pack, work cues, voice folder',
+      argumentHint: 'on|off, setup, voice|sensei|motion|cues on|off, address sensei|emperor|none, tier great-sage|raphael, side right|left, pack persona|launcher, path <folder>|auto',
     })
     await $.command.register({
       name: 'raphael-spike',
@@ -354,19 +400,8 @@ export const register: Register = on => {
       isDeferred: false,
     })
     const r = await next(e)
-    // Boot line, and the bridge warmed for the first reply, without holding the session start.
-    void (async () => {
-      try {
-        const { sensei: boot_ja, lemo, pack, address, tier } = await read($, settings)
-        const pick = clip('boot', boot_ja, pack, address, tier)
-        if (pick && e.surface !== 'terminal' && (await claimBoot($))) await sayClip($, pick)
-        paths ??= await resolvePaths($, lemo)
-        bridge ??= { p: paths }
-        if (!(await ensureBridge($, bridge))) await warn($, 'voice engine not installed (type /raphael setup)')
-      } catch (err) {
-        await warn($, err instanceof Error ? err.message : String(err))
-      }
-    })()
+    bootSpeaks = e.surface !== 'terminal'
+    if ((await read($, settings)).enabled) void wake($)
     return r
   })
 
@@ -381,10 +416,10 @@ export const register: Register = on => {
   // A sent prompt: speech cut off, the launcher's affirmative, READING while Claude responds (ADR-013).
   on('prompt.submit', async ($, e, next) => {
     const main = (e as { agentId?: string }).agentId === undefined
-    if (main && !e.text.trimStart().startsWith('/')) {
+    const s = await read($, settings)
+    if (s.enabled && main && !e.text.trimStart().startsWith('/')) {
       turn++
       cue = NO_CUE
-      const s = await read($, settings)
       const pick = (taskLike(e.text) ? clip('task_ack', s.sensei, s.pack, s.address, s.tier) : null) ?? clip('ack', s.sensei, s.pack, s.address, s.tier)
       if (pick) await sayClip($, pick, 'reading')
       await setState($, 'reading', ackCaption(pick, s.pack))
@@ -402,7 +437,7 @@ export const register: Register = on => {
   on('turn.complete', async ($, e, next) => {
     const r = await next(e)
     const ended = e as { agentId?: string; answer?: string; isAborted?: boolean }
-    if (ended.agentId !== undefined) return r
+    if (ended.agentId !== undefined || !(await read($, settings)).enabled) return r
     const mine = turn
     if (ended.isAborted || !ended.answer?.trim()) {
       if ((await read($, mode)) === 'reading') {
@@ -441,6 +476,7 @@ export const register: Register = on => {
     const m = await read($, mode)
     const s = await read($, speech)
     const cfg = await read($, settings)
+    if (!cfg.enabled) return next(e)
     const source = sceneSvg(PALETTES[paletteOf(cfg)], { mode: m, env: s?.env, delayMs: s?.delayMs, clock: clock(), layout: cfg.side, motion: cfg.motion })
     return <Svg source={source} alt={`Raphael voice core, ${m}`} />
   })
@@ -474,6 +510,21 @@ export const register: Register = on => {
             <Text mono color={P.hot}>RAPHAEL // CONFIG</Text>
             <Box flexGrow={1} />
             <Button key="cfg-close" role="dismiss" label="Close settings" onPress={() => void openConfig($, false)} />
+          </Box>
+          <Box key="r-power" flexDirection="row">
+            {col(
+              'r-power-a',
+              <Select
+                key="enabled"
+                label="Raphael Core"
+                value={s.enabled ? 'on' : 'off'}
+                options={onOff}
+                onSelect={v => {
+                  void applySettings($, { enabled: v === 'on' })
+                  if (v !== 'on') $.ui.toast(`Raphael Core is off. ${OFF_HINT}`)
+                }}
+              />,
+            )}
           </Box>
           {row('r-voice', flag('voice', 'Voice'), flag('cues', 'Work cues spoken'))}
           {row(
@@ -528,6 +579,7 @@ export const register: Register = on => {
         </Box>
       )
     }
+    if (!s.enabled) return next(e)
     const source = hudSvg(P, {
       motion: s.motion,
       mode: await read($, mode),

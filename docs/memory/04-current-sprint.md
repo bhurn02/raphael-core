@@ -1,6 +1,6 @@
 # Raphael Core Current Sprint
 
-**Updated:** 2026-12-11 17:30:00
+**Updated:** 2026-12-24 09:17:00
 **Branch:** main
 **Read when:** at session start and before any change. Batch detail lives in `log/`; closed history in `archive/`.
 
@@ -32,6 +32,7 @@
 - [x] 4.1 to 4.2 settings ([log](log/2026-12.md)): voice, Call me Sensei, motion, palette, core side and voice folder in `$.store`, applied at once; `/raphael` and a RAPHAEL // CONFIG pane
 - [x] 4.2b settings moved from the docked pane into Raphael's band: a cog beside the HUD and `/raphael` open them in place ([log](log/2026-12.md))
 - [x] Settings in the app: cog and band panel checked by the owner 2026-12-10; Great Sage (teal), side left and right, motion off checked by the owner 2026-12-11 ("all look right")
+- [x] Master switch `/raphael on`, `/raphael off` and in the panel (ADR-024, [log](log/2026-12.md)): built, gate passed, commands checked with `claude -p`; owner check in the desktop app passed 2026-12-24 09:57:08
 
 ## Next: Phase 4B, persona lines round 2
 

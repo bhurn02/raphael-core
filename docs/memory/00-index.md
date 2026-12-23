@@ -1,6 +1,6 @@
 # 00 Memory Index (always loaded)
 
-**Updated:** 2026-12-12 19:00:00
+**Updated:** 2026-12-24 09:17:00
 **How it works:** like a skill. This file and `03-rules.md` load every session through `CLAUDE.md`. The index files below hold one line per item; detail files open only when the task touches them.
 
 ## Files
@@ -24,6 +24,7 @@
 - **2026-12-11:** boot line plays once per session across reloads (`claimBoot`), owner check passed, unit test in `mod/tests/boot.test.tsx`
 - **Open items:** in `04-current-sprint.md`: mic (BL-VOICE-003), dictation and terminal origins wait on Phase 5 or the platform
 - **Done 2026-12-12:** launch run L1 to L4 (BL-REL-001): plan signed, MIT license, README roadmap, v1.0.0 released (https://github.com/bhurn02/raphael-core/releases/tag/v1.0.0), drafts in `docs/raphael-core/04-launch-plan.md` waiting for the owner's word-for-word approval; bridge leave fix for engines without `$.fs.remove`, owner check passed 2026-12-12 19:02:23 after a reinstall (settings kept)
+- **Built 2026-12-24:** master switch `/raphael on`, `/raphael off` (ADR-024); gate passed, commands and saved setting checked with `claude -p`; owner check in the desktop app passed 2026-12-24 09:57:08
 - **Next session:** approve and send the launch drafts, then Phase 5 Terminal; after it, BL-UI-002 (Flightdeck HUD options) and BL-SUITE-001 (effort, cache, keep-warm). Clean-machine install passed on the personal laptop 2026-12-12. Work laptop loads the mod through `CLAUDE_CODE_PLUGIN_DIRS`; `docs/demo/demo.mp4` stays there.
 
 ## Conventions
