@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-26)
 
-- `/raphael on` and `/raphael off`, also in the settings panel: turns the whole mod on or off
+- `/raphael on` and `/raphael off`, also in the settings panel: turns the whole mod on or off; every other setting is kept
+- Plugin icon made from the gold core
 
 ## 1.0.0 (2026-12-12)
 
